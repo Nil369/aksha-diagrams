@@ -1,0 +1,367 @@
+import type { DiagramDomain, DslCommand, DslValue, ParsedAdScript } from '../types.js';
+
+const DOMAIN_HINTS: Record<string, DiagramDomain> = {
+  wall: 'physics',
+  spring: 'physics',
+  mass: 'physics',
+  box: 'physics',
+  pulley: 'physics',
+  incline: 'physics',
+  vector: 'physics',
+  resistor: 'physics',
+  capacitor: 'physics',
+  lens: 'physics',
+
+  axes: 'math',
+  plot: 'math',
+  area: 'math',
+  tangent: 'math',
+  triangle: 'math',
+  anglearc: 'math',
+
+  molecule: 'chem',
+  reactionarrow: 'chem',
+  electronarrow: 'chem',
+
+  bilayer: 'bio',
+  dna: 'bio',
+  pathwaynode: 'bio',
+  pathwayedge: 'bio',
+
+  node: 'arch',
+  edge: 'arch',
+
+  barchart: 'data',
+  linechart: 'data',
+  stackedarea: 'data',
+  histogram: 'data',
+  heatmap: 'data',
+  flowsteps: 'data',
+  comparecards: 'data',
+  perspective: 'data',
+  texturesphere: 'data',
+  series: 'data',
+
+  strata: 'geo',
+  fault: 'geo',
+  earthlayers: 'geo',
+  geoblock: 'geo',
+  contourmap: 'geo',
+  layer: 'geo',
+};
+
+const VALID_DOMAINS = new Set<DiagramDomain>(['core', 'physics', 'math', 'chem', 'bio', 'arch', 'data', 'geo']);
+
+/**
+ * Splits a raw argument string at top-level separators (spaces or commas),
+ * respecting quotes (`"..."`, `'...'`) and bracket pairs (`[...]`, `(...)`).
+ */
+function splitTopLevelTokens(input: string): string[] {
+  const tokens: string[] = [];
+  let current = '';
+  let quote: '"' | "'" | null = null;
+  let bracketDepth = 0;
+  let parenDepth = 0;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    const prev = i > 0 ? input[i - 1] : '';
+
+    if (quote) {
+      current += ch;
+      if (ch === quote && prev !== '\\') {
+        quote = null;
+      }
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+
+    if (ch === '[') bracketDepth++;
+    else if (ch === ']') bracketDepth = Math.max(0, bracketDepth - 1);
+    else if (ch === '(') parenDepth++;
+    else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+
+    if (bracketDepth === 0 && parenDepth === 0 && (ch === ',' || /\s/.test(ch))) {
+      // Keep `key = value` together if spaces surround `=`
+      if (ch !== ',') {
+        const trimmedCur = current.trim();
+        const rest = input.slice(i).trimStart();
+        if (trimmedCur.endsWith('=') || rest.startsWith('=')) {
+          current += ch;
+          continue;
+        }
+      }
+      if (current.trim().length > 0) {
+        tokens.push(current.trim());
+      }
+      current = '';
+      continue;
+    }
+
+    current += ch;
+  }
+
+  if (current.trim().length > 0) {
+    tokens.push(current.trim());
+  }
+
+  return tokens;
+}
+
+function parseDslValue(raw: string): DslValue {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+
+  // Quoted string
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+  ) {
+    const inner = trimmed.slice(1, -1);
+    return inner.replace(/\\(["'\\])/g, '$1').replace(/\\n/g, '\n');
+  }
+
+  // Booleans / null
+  if (trimmed === 'true') return true;
+  if (trimmed === 'false') return false;
+  if (trimmed === 'null') return null;
+
+  // Array / point `[a, b]` or `(a, b)`
+  if (
+    (trimmed.startsWith('[') && trimmed.endsWith(']')) ||
+    (trimmed.startsWith('(') && trimmed.endsWith(')'))
+  ) {
+    const inner = trimmed.slice(1, -1).trim();
+    if (!inner) return [];
+    const items = splitTopLevelTokens(inner);
+    return items.map(parseDslValue);
+  }
+
+  // Numeric literal
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
+    const n = Number(trimmed);
+    if (!Number.isNaN(n)) return n;
+  }
+
+  // Shorthand point `x,y` without brackets (e.g. `40,120`)
+  if (/^[+-]?\d+(?:\.\d+)?,[+-]?\d+(?:\.\d+)?$/.test(trimmed)) {
+    return trimmed.split(',').map(Number);
+  }
+
+  return trimmed;
+}
+
+/**
+ * Finds the index of the `=` separator in a `key=value` token outside quotes/brackets.
+ */
+function findKeyEqualsIndex(token: string): number {
+  let quote: '"' | "'" | null = null;
+  let depth = 0;
+  for (let i = 0; i < token.length; i++) {
+    const ch = token[i];
+    if (quote) {
+      if (ch === quote && token[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '[' || ch === '(') depth++;
+    else if (ch === ']' || ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === '=' && depth === 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function stripInlineComment(line: string): string {
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === quote && line[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '#' && (i === 0 || /\s/.test(line[i - 1]))) {
+      return line.slice(0, i);
+    }
+    if (ch === '/' && line[i + 1] === '/' && (i === 0 || /\s/.test(line[i - 1]))) {
+      return line.slice(0, i);
+    }
+  }
+  return line;
+}
+
+function parseCommandLine(
+  rawLine: string,
+  lineNumber: number
+): { cmd: DslCommand; opensBlock: boolean } | null {
+  let clean = stripInlineComment(rawLine).trim();
+  if (!clean) return null;
+
+  let opensBlock = false;
+  if (clean.endsWith('{')) {
+    opensBlock = true;
+    clean = clean.slice(0, -1).trim();
+  }
+
+  // Handle `cmd(args...)` or `cmd args...` or `key=value` directives
+  let name = '';
+  let argSource = '';
+
+  const callMatch = clean.match(/^([a-zA-Z_][\w-]*)\s*\(([\s\S]*)\)$/);
+  if (callMatch) {
+    name = callMatch[1];
+    argSource = callMatch[2].trim();
+  } else {
+    const spaceMatch = clean.match(/^([a-zA-Z_][\w-]*)(?:\s+([\s\S]*))?$/);
+    if (spaceMatch) {
+      name = spaceMatch[1];
+      argSource = (spaceMatch[2] ?? '').trim();
+    } else {
+      // Directive like `domain="physics"` without space
+      const eqMatch = clean.match(/^([a-zA-Z_][\w-]*)\s*=\s*([\s\S]+)$/);
+      if (!eqMatch) return null;
+      name = eqMatch[1];
+      argSource = eqMatch[2].trim();
+    }
+  }
+
+  if (name.toLowerCase() === 'group') {
+    opensBlock = true;
+  }
+
+  const args: DslValue[] = [];
+  const kwargs: Record<string, DslValue> = {};
+
+  if (argSource) {
+    const tokens = splitTopLevelTokens(argSource);
+    for (const tok of tokens) {
+      const eqIdx = findKeyEqualsIndex(tok);
+      if (eqIdx > 0) {
+        const key = tok.slice(0, eqIdx).trim();
+        const rawVal = tok.slice(eqIdx + 1).trim();
+        if (/^[a-zA-Z_][\w-]*$/.test(key)) {
+          kwargs[key] = parseDslValue(rawVal);
+          continue;
+        }
+      }
+      args.push(parseDslValue(tok));
+    }
+  }
+
+  return {
+    cmd: {
+      name,
+      line: lineNumber,
+      args,
+      kwargs,
+      children: opensBlock ? [] : undefined,
+    },
+    opensBlock,
+  };
+}
+
+/**
+ * Parses a forgiving line-based `.ad` script into structured commands and diagram metadata.
+ */
+export function parseAdScript(script: string): ParsedAdScript {
+  const result: ParsedAdScript = {
+    commands: [],
+  };
+
+  const stack: DslCommand[][] = [result.commands];
+  const lines = script.replace(/\r\n?/g, '\n').split('\n');
+  let inferredDomain: DiagramDomain | undefined;
+
+  for (let i = 0; i < lines.length; i++) {
+    const lineNo = i + 1;
+    const trimmed = stripInlineComment(lines[i]).trim();
+    if (!trimmed) continue;
+
+    if (trimmed === '}' || trimmed.toLowerCase() === 'end') {
+      if (stack.length > 1) {
+        stack.pop();
+      }
+      continue;
+    }
+
+    const parsed = parseCommandLine(lines[i], lineNo);
+    if (!parsed) continue;
+
+    const { cmd, opensBlock } = parsed;
+    const lower = cmd.name.toLowerCase();
+
+    // Top-level header directives
+    if (stack.length === 1) {
+      if (lower === 'domain') {
+        const d = String(cmd.kwargs.domain ?? cmd.args[0] ?? '').toLowerCase() as DiagramDomain;
+        if (VALID_DOMAINS.has(d)) result.domain = d;
+        continue;
+      }
+      if (lower === 'theme') {
+        const t = String(cmd.kwargs.theme ?? cmd.args[0] ?? '').trim();
+        if (t) result.theme = t;
+        continue;
+      }
+      if (lower === 'size' || lower === 'canvas') {
+        const w = Number(cmd.kwargs.width ?? cmd.kwargs.w ?? cmd.args[0]);
+        const h = Number(cmd.kwargs.height ?? cmd.kwargs.h ?? cmd.args[1]);
+        if (Number.isFinite(w) && w > 0) result.width = w;
+        if (Number.isFinite(h) && h > 0) result.height = h;
+        continue;
+      }
+      if (lower === 'viewbox') {
+        const w = Number(cmd.args[2] ?? cmd.args[0]);
+        const h = Number(cmd.args[3] ?? cmd.args[1]);
+        if (Number.isFinite(w) && w > 0) result.width = w;
+        if (Number.isFinite(h) && h > 0) result.height = h;
+        continue;
+      }
+      if (lower === 'padding') {
+        const p = Number(cmd.args[0] ?? cmd.kwargs.padding);
+        if (Number.isFinite(p) && p >= 0) result.padding = p;
+        continue;
+      }
+      if (lower === 'title') {
+        const title = String(cmd.kwargs.title ?? cmd.args[0] ?? '');
+        if (title) result.title = title;
+        continue;
+      }
+      if (lower === 'direction') {
+        const dir = String(cmd.args[0] ?? cmd.kwargs.direction ?? '').toUpperCase();
+        if (dir === 'RIGHT' || dir === 'DOWN' || dir === 'LEFT' || dir === 'UP') {
+          result.direction = dir;
+        }
+        continue;
+      }
+    }
+
+    if (!inferredDomain && DOMAIN_HINTS[lower]) {
+      inferredDomain = DOMAIN_HINTS[lower];
+    }
+
+    stack[stack.length - 1].push(cmd);
+
+    if (opensBlock && cmd.children) {
+      stack.push(cmd.children);
+    }
+  }
+
+  if (!result.domain && inferredDomain) {
+    result.domain = inferredDomain;
+  }
+
+  return result;
+}

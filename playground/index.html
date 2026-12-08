@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aksha-diagrams — Interactive Playground</title>
+  <link rel="icon" type="image/svg+xml" href="./aksha-diagrams-logo.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="pg-topbar no-print">
+    <div class="pg-brand">
+      <img class="pg-logo-img" src="./aksha-diagrams-logo.svg" alt="aksha-diagrams logo" width="32" height="32" />
+      <span class="pg-logo">aksha-diagrams</span>
+      <span class="pg-badge">PCMB + Arch DSL</span>
+    </div>
+
+    <div class="pg-controls">
+      <label class="pg-select-wrap">
+        <span>Preset:</span>
+        <select id="presetSelect">
+          <option value="all">Full Multi-Domain Showcase</option>
+          <option value="physics">Physics (Mechanics &amp; Optics)</option>
+          <option value="math">Mathematics (Calculus &amp; Geometry)</option>
+          <option value="chem">Chemistry (SMILES &amp; Mechanisms)</option>
+          <option value="bio">Biology (Membrane, DNA &amp; Pathways)</option>
+          <option value="data">Data Visualization &amp; Charts</option>
+          <option value="geo">Geology &amp; Earth Sciences</option>
+          <option value="arch">Software Architecture (ELK Auto-Layout)</option>
+        </select>
+      </label>
+
+      <button id="themeToggle" class="pg-btn" type="button" title="Toggle Light / Dark theme">
+        🌙 Dark Mode
+      </button>
+
+      <button id="printBtn" class="pg-btn pg-btn-primary" type="button" title="Print or Export PDF">
+        🖨️ Print / Export PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="pg-workspace">
+    <section class="pg-pane pg-editor-pane no-print">
+      <div class="pg-pane-header">
+        <span>Markdown + <code>```ad</code> Editor</span>
+        <span id="renderStatus" class="pg-status">Ready</span>
+      </div>
+      <textarea id="mdEditor" spellcheck="false" aria-label="Markdown editor"></textarea>
+    </section>
+
+    <section class="pg-pane pg-preview-pane">
+      <div class="pg-pane-header no-print">
+        <span>Live Preview (Text-Wrapped &amp; Print-Ready)</span>
+        <span class="pg-hint">Resize window or click Print / Export PDF</span>
+      </div>
+      <article id="mdPreview" class="pg-preview-content"></article>
+    </section>
+  </main>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

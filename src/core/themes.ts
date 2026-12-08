@@ -1,0 +1,92 @@
+import type { ThemeTokens } from '../types.js';
+
+const THEMES: Record<string, ThemeTokens> = {
+  default: {
+    name: 'default',
+    fg: 'var(--ad-fg, currentColor)',
+    bg: 'var(--ad-bg, transparent)',
+    accent: 'var(--ad-accent, #2563eb)',
+    accentSecondary: 'var(--ad-accent-2, #7c3aed)',
+    muted: 'var(--ad-muted, #64748b)',
+    surface: 'var(--ad-surface, rgba(148, 163, 184, 0.12))',
+    border: 'var(--ad-border, rgba(148, 163, 184, 0.45))',
+    grid: 'var(--ad-grid, rgba(148, 163, 184, 0.25))',
+    danger: 'var(--ad-danger, #dc2626)',
+    success: 'var(--ad-success, #059669)',
+    warning: 'var(--ad-warning, #d97706)',
+    fontFamily: 'var(--ad-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif)',
+    monoFamily: 'var(--ad-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)',
+  },
+  light: {
+    name: 'light',
+    fg: 'var(--ad-fg, #0f172a)',
+    bg: 'var(--ad-bg, #ffffff)',
+    accent: 'var(--ad-accent, #2563eb)',
+    accentSecondary: 'var(--ad-accent-2, #7c3aed)',
+    muted: 'var(--ad-muted, #475569)',
+    surface: 'var(--ad-surface, #f8fafc)',
+    border: 'var(--ad-border, #cbd5e1)',
+    grid: 'var(--ad-grid, #e2e8f0)',
+    danger: 'var(--ad-danger, #dc2626)',
+    success: 'var(--ad-success, #059669)',
+    warning: 'var(--ad-warning, #d97706)',
+    fontFamily: 'var(--ad-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif)',
+    monoFamily: 'var(--ad-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)',
+  },
+  dark: {
+    name: 'dark',
+    fg: 'var(--ad-fg, #f1f5f9)',
+    bg: 'var(--ad-bg, #0f172a)',
+    accent: 'var(--ad-accent, #60a5fa)',
+    accentSecondary: 'var(--ad-accent-2, #a78bfa)',
+    muted: 'var(--ad-muted, #94a3b8)',
+    surface: 'var(--ad-surface, #1e293b)',
+    border: 'var(--ad-border, #334155)',
+    grid: 'var(--ad-grid, rgba(148, 163, 184, 0.2))',
+    danger: 'var(--ad-danger, #f87171)',
+    success: 'var(--ad-success, #34d399)',
+    warning: 'var(--ad-warning, #fbbf24)',
+    fontFamily: 'var(--ad-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif)',
+    monoFamily: 'var(--ad-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)',
+  },
+  blueprint: {
+    name: 'blueprint',
+    fg: '#e0f2fe',
+    bg: '#0c2d57',
+    accent: '#38bdf8',
+    accentSecondary: '#fde047',
+    muted: '#93c5fd',
+    surface: 'rgba(56, 189, 248, 0.12)',
+    border: 'rgba(125, 211, 252, 0.5)',
+    grid: 'rgba(125, 211, 252, 0.18)',
+    danger: '#fda4af',
+    success: '#6ee7b7',
+    warning: '#fde047',
+    fontFamily: 'var(--ad-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)',
+    monoFamily: 'var(--ad-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)',
+  },
+  paper: {
+    name: 'paper',
+    fg: '#1c1917',
+    bg: '#fffbeb',
+    accent: '#b45309',
+    accentSecondary: '#1d4ed8',
+    muted: '#57534e',
+    surface: '#fef3c7',
+    border: '#d6d3d1',
+    grid: '#e7e5e4',
+    danger: '#b91c1c',
+    success: '#15803d',
+    warning: '#b45309',
+    fontFamily: 'Georgia, "Times New Roman", serif',
+    monoFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  },
+};
+
+export function resolveTheme(name?: string): ThemeTokens {
+  if (!name) return THEMES.default;
+  const key = name.trim().toLowerCase();
+  return THEMES[key] ?? THEMES.default;
+}
+
+export { THEMES };

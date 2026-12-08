@@ -1,0 +1,93 @@
+---
+title: Introduction & Quick Start
+description: Install aksha-diagrams and render your first vector diagram in Markdown or TypeScript.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`aksha-diagrams` is a zero-config TypeScript library that compiles concise line-based DSL scripts (inside ```` ```ad ```` Markdown code fences) or fluent TypeScript calls (`new AkshaDiagram()`) into publication-quality vector SVGs.
+
+It is designed specifically for:
+- **React Markdown Editors** (such as [Aksha MD Editor](https://aksha-md-editor-docs.akashhalder.in/))
+- **Static Documentation Sites** (Astro, MDX, Docusaurus, Next.js)
+- **HTML-to-PDF Pipelines** (`md-to-pdf`, Puppeteer, Playwright, WeasyPrint)
+- **Zero-Build Browser Pages** via the standalone `dist/auto.global.js` IIFE bundle
+
+## Installation
+
+```bash
+npm install aksha-diagrams
+```
+
+For Markdown integrations, install the corresponding optional peer dependency if not already present:
+
+<Tabs>
+  <TabItem label="markdown-it">
+```bash
+npm install markdown-it
+```
+  </TabItem>
+  <TabItem label="unified / remark">
+```bash
+npm install unified remark-parse remark-rehype rehype-stringify
+```
+  </TabItem>
+</Tabs>
+
+## Quick Start
+
+### 1. Using the Core Compiler
+
+```ts {1, 11} title="quick-start.ts"
+import { renderAd } from 'aksha-diagrams';
+
+const script = `
+domain physics
+size 500 240
+wall(40, 40, 160)
+spring(from=[40, 120], to=[200, 120], coils=8, label="$k$")
+mass(200, 90, 72, 60, label="$m$")
+vector([272, 120], [380, 120], label="$F = -kx$", color="#ef4444")
+`;
+
+const result = await renderAd(script, {}, 'right width="45%" caption="Fig 1: Hooke\'s Law"');
+console.log(result.svg);  // Standalone <svg viewBox="0 0 500 240" ...>
+console.log(result.html); // <figure class="ad-figure ad-align-right" ...>...</figure>
+```
+
+### 2. Using Synchronous Rendering
+
+If your pipeline requires synchronous output (such as `markdown-it` fence rules), use `renderAdSync`:
+
+```ts
+import { renderAdSync } from 'aksha-diagrams';
+
+const result = renderAdSync(`
+  domain math
+  axes(x=[-3, 3], y=[-2, 2], grid=true)
+  plot("sin(x)", color="#2563eb", label="$\\\\sin(x)$")
+`);
+```
+
+### 3. Importing the Layout Stylesheet
+
+Import `aksha-diagrams/styles.css` once in your application or HTML document to enable left/right text wrapping, dark mode CSS variables, mobile stacking, and print/PDF safety:
+
+```ts
+import 'aksha-diagrams/styles.css';
+```
+
+## Return Shape (`RenderResult`)
+
+Both `renderAd()` and `renderAdSync()` resolve to a `RenderResult` object:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `svg` | `string` | Serialized `<svg>` markup with `viewBox`, deterministic `<defs>` IDs, and inline attributes |
+| `html` | `string` | Semantic `<figure class="ad-figure ...">` wrapper containing the SVG and optional `<figcaption>` |
+| `width` | `number` | Logical canvas width from `viewBox` |
+| `height` | `number` | Logical canvas height from `viewBox` |
+| `domain` | `DiagramDomain` | Resolved domain (`core`, `physics`, `math`, `chem`, `bio`, or `arch`) |
+| `theme` | `string` | Resolved theme name (`default`, `light`, `dark`, `blueprint`, `paper`) |
+| `idPrefix` | `string` | Deterministic FNV-1a ID prefix (e.g. `ad-1a2b3c4`) |
+| `meta` | `FenceMeta` | Parsed fence alignment, width, caption, theme, and class metadata |

@@ -1,0 +1,159 @@
+---
+title: aksha-diagrams
+description: Zero-config TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, Data Visualization, Geology, and Software Engineering.
+template: splash
+hero:
+  title: Publication-Quality Vector Diagrams in Markdown
+  tagline: Zero-config TypeScript library for Physics, Chemistry, Math, Biology, Data Visualization, Geology & Software Architecture using concise ```ad code blocks—built for React Markdown editors, static docs, CDN scripts, and PDF engines.
+  image:
+    file: ../../assets/logo.svg
+    alt: aksha-diagrams logo
+  actions:
+    - text: Get Started
+      link: ./guides/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: Explore Domains
+      link: ./domains/physics/
+      icon: open-book
+      variant: secondary
+---
+
+import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import bannerSvg from '../../assets/banner.svg';
+
+<div class="aksha-pill-row">
+  <a class="aksha-pill" href="./domains/physics/">⚛️ Physics</a>
+  <a class="aksha-pill" href="./domains/math/">📐 Mathematics</a>
+  <a class="aksha-pill" href="./domains/chemistry/">🧪 Chemistry</a>
+  <a class="aksha-pill" href="./domains/biology/">🧬 Biology</a>
+  <a class="aksha-pill" href="./domains/data-viz/">📊 Data Viz</a>
+  <a class="aksha-pill" href="./domains/geology/">🪨 Geology</a>
+  <a class="aksha-pill" href="./domains/architecture/">🏗️ Architecture</a>
+</div>
+
+<div class="aksha-banner-frame">
+  <img src={bannerSvg.src} alt="aksha-diagrams showcase banner across Physics, Chemistry, Math, Biology, and Architecture" />
+</div>
+
+## One Fence Tag. Seven Scientific & Engineering Domains.
+
+Write clean, readable text inside fenced ```` ```ad ```` blocks—complete with newspaper-style text wrapping (`left`, `right`, `center`), captions, and themes—or build diagrams programmatically in TypeScript with `new AkshaDiagram()`.
+
+<Tabs>
+  <TabItem label="Markdown Fence (```ad)">
+````markdown {1} title="article.md"
+```ad right width="45%" caption="Fig 1: Harmonic Oscillator"
+domain physics
+wall(40, 50, 160, orientation="vertical")
+spring(from=[40, 130], to=[210, 130], coils=9, label="$k$")
+mass(210, 96, 86, 68, label="$m$")
+vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")
+```
+
+Surrounding Markdown text wraps naturally around the diagram in both live editors and HTML-to-PDF exports.
+````
+  </TabItem>
+  <TabItem label="TypeScript API">
+```ts {3, 10-16} title="oscillator.ts"
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = await AkshaDiagram.create({
+  width: 520,
+  height: 260,
+  domain: 'physics',
+  theme: 'blueprint',
+});
+
+diagram
+  .wall(40, 50, 160)
+  .spring([40, 130], [210, 130], 9, { label: '$k$' })
+  .mass(210, 96, 86, 68, { label: '$m$' })
+  .vector([296, 130], [420, 130], '$F = -kx$', '#ef4444');
+
+const { svg, html } = await diagram.render();
+```
+  </TabItem>
+  <TabItem label="Markdown-it / Remark">
+```ts {2, 6, 9} title="plugins.ts"
+// Markdown-it (live editors & md-to-pdf)
+import MarkdownIt from 'markdown-it';
+import { markdownItAkshaDiagrams } from 'aksha-diagrams/markdown-it';
+import 'aksha-diagrams/styles.css';
+
+const md = new MarkdownIt().use(markdownItAkshaDiagrams);
+
+// Unified / Remark (react-markdown, Astro, MDX)
+import { remarkAkshaDiagrams } from 'aksha-diagrams/remark';
+```
+  </TabItem>
+</Tabs>
+
+## Why `aksha-diagrams`?
+
+<CardGrid stagger>
+  <Card title="Text-Wrapping & PDF Safe" icon="document">
+    Float diagrams `left`, `right`, or `center` with explicit `width` and `caption`. Ships `break-inside: avoid`, heading `clear: both`, responsive mobile stacking below `640px`, and preserved `@media print` floats.
+  </Card>
+  <Card title="Zero <foreignObject> Equations" icon="pencil">
+    LaTeX formulas via `math(...)` or `$...$` labels compile directly to inline SVG `<path>` elements via MathJax (`fontCache: 'none'`), preventing broken text in HTML-to-PDF engines.
+  </Card>
+  <Card title="Isomorphic Browser & Node DOM" icon="laptop">
+    Uses native `window.document` in browsers and dynamically loads `svgdom` in Node.js, keeping browser bundles lean while supporting SSR and CLI pipelines.
+  </Card>
+  <Card title="Deterministic Hashed IDs" icon="approve-check-circle">
+    Every `<defs>` marker and pattern ID is deterministically derived with FNV-1a hashing (`ad-<hash>-...`), guaranteeing zero ID collisions across multi-diagram pages.
+  </Card>
+</CardGrid>
+
+## Explore Domain Guides
+
+<CardGrid>
+  <LinkCard
+    title="Physics"
+    href="./domains/physics/"
+    description="Walls, springs, masses, pulleys, inclines, perpendicular-offset vectors, resistors, capacitors, and convex/concave lenses."
+  />
+  <LinkCard
+    title="Mathematics"
+    href="./domains/math/"
+    description="d3-scale coordinate axes, mathjs function plots, integral area shading, symbolic tangents, triangles, and angle arcs."
+  />
+  <LinkCard
+    title="Chemistry"
+    href="./domains/chemistry/"
+    description="openchemlib SMILES-to-SVG molecular structures, forward/reversible reaction arrows, and curved electron-pushing arrows."
+  />
+  <LinkCard
+    title="Biology"
+    href="./domains/biology/"
+    description="Procedural phospholipid bilayers, DNA double helices, enzyme/receptor/metabolite nodes, and activate/inhibit edges."
+  />
+  <LinkCard
+    title="Data Visualization & Charts"
+    href="./domains/data-viz/"
+    description="Grouped & stacked bar charts, correlation heatmaps, stacked area charts, histograms, flow steps, comparison cards, and 3D texture spheres."
+  />
+  <LinkCard
+    title="Geology & Earth Sciences"
+    href="./domains/geology/"
+    description="Sedimentary strata with USGS lithology patterns, normal/reverse/strike-slip faults, Earth interior wedges, 3D intrusion blocks, and contour maps."
+  />
+  <LinkCard
+    title="Software Architecture"
+    href="./domains/architecture/"
+    description="Distinct service, db, queue, client, and cache shapes with elkjs layered auto-layout and weighted edges."
+  />
+  <LinkCard
+    title="Integrations & Entry Points"
+    href="./guides/entry-points/"
+    description="Use via aksha-diagrams, /remark, /markdown-it, /auto (CDN IIFE), and /styles.css."
+  />
+</CardGrid>
+
+<div class="aksha-cta-box">
+  <h3>Open Source (MIT) — Contributions &amp; Stars Welcome</h3>
+  <p>
+    Built for scientists, educators, students, and technical writers. If <code>aksha-diagrams</code> powers your notes, textbooks, or Markdown editor, consider starring the repository and contributing new domain primitives!
+  </p>
+</div>

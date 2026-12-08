@@ -1,0 +1,239 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --pg-bg: #f8fafc;
+  --pg-panel: #ffffff;
+  --pg-text: #0f172a;
+  --pg-muted: #64748b;
+  --pg-border: #e2e8f0;
+  --pg-accent: #2563eb;
+  --pg-code-bg: #f1f5f9;
+}
+
+[data-theme='dark'] {
+  --pg-bg: #020617;
+  --pg-panel: #0f172a;
+  --pg-text: #f1f5f9;
+  --pg-muted: #94a3b8;
+  --pg-border: #1e293b;
+  --pg-accent: #60a5fa;
+  --pg-code-bg: #1e293b;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--pg-bg);
+  color: var(--pg-text);
+  line-height: 1.65;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pg-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--pg-panel);
+  border-bottom: 1px solid var(--pg-border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.pg-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pg-logo-img {
+  width: 32px;
+  height: 32px;
+  display: block;
+  border-radius: 50%;
+}
+
+.pg-logo {
+  font-weight: 750;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.pg-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--pg-accent);
+}
+
+.pg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pg-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--pg-muted);
+}
+
+.pg-select-wrap select {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--pg-border);
+  background: var(--pg-panel);
+  color: var(--pg-text);
+  font-size: 0.85rem;
+}
+
+.pg-btn {
+  cursor: pointer;
+  padding: 0.42rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid var(--pg-border);
+  background: var(--pg-panel);
+  color: var(--pg-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pg-btn:hover {
+  border-color: var(--pg-accent);
+}
+
+.pg-btn-primary {
+  background: var(--pg-accent);
+  border-color: var(--pg-accent);
+  color: #ffffff;
+}
+
+.pg-workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 44%) 1fr;
+  height: calc(100vh - 58px);
+}
+
+.pg-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pg-editor-pane {
+  border-right: 1px solid var(--pg-border);
+}
+
+.pg-pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pg-muted);
+  border-bottom: 1px solid var(--pg-border);
+  background: var(--pg-panel);
+}
+
+.pg-status {
+  color: #10b981;
+}
+
+#mdEditor {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 1rem 1.15rem;
+  background: var(--pg-panel);
+  color: var(--pg-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.pg-preview-pane {
+  overflow-y: auto;
+  background: var(--pg-bg);
+}
+
+.pg-preview-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.75rem 2.25rem 4rem;
+  background: var(--pg-panel);
+  min-height: 100%;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.pg-preview-content h1,
+.pg-preview-content h2,
+.pg-preview-content h3 {
+  line-height: 1.25;
+  margin-top: 1.75rem;
+}
+
+.pg-preview-content code {
+  background: var(--pg-code-bg);
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.88em;
+}
+
+.pg-preview-content pre {
+  background: var(--pg-code-bg);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+@media screen and (max-width: 900px) {
+  .pg-workspace {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  #mdEditor {
+    min-height: 320px;
+  }
+
+  .pg-editor-pane {
+    border-right: none;
+    border-bottom: 1px solid var(--pg-border);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .pg-preview-pane,
+  .pg-preview-content {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .pg-workspace {
+    display: block !important;
+    height: auto !important;
+  }
+}

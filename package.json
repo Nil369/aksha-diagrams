@@ -1,0 +1,101 @@
+{
+  "name": "aksha-diagrams",
+  "version": "1.0.0",
+  "description": "Zero-config JS/TS library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, and Software Engineering.",
+  "type": "module",
+  "keywords": [
+    "svg",
+    "diagrams",
+    "markdown",
+    "remark",
+    "markdown-it",
+    "physics",
+    "chemistry",
+    "mathematics",
+    "biology",
+    "architecture",
+    "scientific-diagrams",
+    "aksha"
+  ],
+  "license": "MIT",
+  "sideEffects": [
+    "./dist/styles.css",
+    "./src/styles.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./remark": {
+      "types": "./dist/remark.d.ts",
+      "import": "./dist/remark.js",
+      "require": "./dist/remark.cjs"
+    },
+    "./markdown-it": {
+      "types": "./dist/markdown-it.d.ts",
+      "import": "./dist/markdown-it.js",
+      "require": "./dist/markdown-it.cjs"
+    },
+    "./auto": {
+      "types": "./dist/auto.d.ts",
+      "import": "./dist/auto.js",
+      "browser": "./dist/auto.global.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "vite playground",
+    "docs:dev": "npm --prefix docs run dev",
+    "docs:build": "npm --prefix docs run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "d3-scale": "^4.0.2",
+    "elkjs": "^0.9.3",
+    "mathjax-full": "^3.2.2",
+    "mathjs": "^13.2.0",
+    "openchemlib": "^8.11.0",
+    "svgdom": "^0.1.19",
+    "unist-util-visit": "^5.0.0"
+  },
+  "peerDependencies": {
+    "markdown-it": ">=13.0.0",
+    "unified": ">=10.0.0"
+  },
+  "peerDependenciesMeta": {
+    "markdown-it": {
+      "optional": true
+    },
+    "unified": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/d3-scale": "^4.0.8",
+    "@types/markdown-it": "^14.1.2",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.10.0",
+    "markdown-it": "^14.1.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.1",
+    "rehype-stringify": "^10.0.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "unified": "^11.0.5",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}

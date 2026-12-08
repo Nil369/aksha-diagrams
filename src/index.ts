@@ -1,0 +1,31 @@
+export { AkshaDiagram } from './diagram.js';
+export { renderAd, renderAdSync } from './core/renderer.js';
+export { parseAdScript } from './core/parser.js';
+export { parseFenceMeta, wrapFigure, escapeHtml } from './core/layout.js';
+export { ensureSvgDocument, getSvgDocumentSync } from './core/dom.js';
+export { fnv1aHash, createIdFactory } from './core/hash.js';
+export { resolveTheme, THEMES } from './core/themes.js';
+export { renderLatexToSvg } from './core/mathjax.js';
+
+export * from './domains/physics.js';
+export * from './domains/math.js';
+export * from './domains/chem.js';
+export * from './domains/bio.js';
+export * from './domains/arch.js';
+export * from './domains/data.js';
+export * from './domains/geo.js';
+
+export type {
+  DiagramAlignment,
+  DiagramDomain,
+  DslCommand,
+  DslValue,
+  FenceMeta,
+  ParsedAdScript,
+  Point2D,
+  PointInput,
+  RenderOptions,
+  RenderResult,
+  ThemeName,
+  ThemeTokens,
+} from './types.js';

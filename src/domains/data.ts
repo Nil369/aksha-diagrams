@@ -1,0 +1,747 @@
+import { scaleLinear } from 'd3-scale';
+import { AkshaDiagram } from '../core/canvas.js';
+
+const DEFAULT_PALETTE = ['#0072b2', '#e69f00', '#009e73', '#d55e00', '#cc79a7', '#56b4e9'];
+
+export interface DataSeries {
+  name: string;
+  values: number[];
+  color?: string;
+}
+
+export interface BarChartOptions {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  title?: string;
+  yLabel?: string;
+  stacked?: boolean;
+  colors?: string[];
+  showLegend?: boolean;
+}
+
+/**
+ * Renders a publication-quality single-series, grouped, or stacked vertical bar chart.
+ */
+export function drawBarChart(
+  d: AkshaDiagram,
+  categories: string[],
+  series: DataSeries[],
+  opts: BarChartOptions = {}
+): void {
+  if (categories.length === 0 || series.length === 0) return;
+
+  const boxX = opts.x ?? 62;
+  const boxY = opts.y ?? 42;
+  const boxW = opts.width ?? d.width - 90;
+  const boxH = opts.height ?? d.height - 108;
+  const palette = opts.colors ?? DEFAULT_PALETTE;
+
+  let maxVal = 0;
+  if (opts.stacked) {
+    for (let ci = 0; ci < categories.length; ci++) {
+      let sum = 0;
+      for (const s of series) sum += Math.max(0, s.values[ci] ?? 0);
+      if (sum > maxVal) maxVal = sum;
+    }
+  } else {
+    for (const s of series) {
+      for (const v of s.values) {
+        if (v > maxVal) maxVal = v;
+      }
+    }
+  }
+  maxVal = maxVal <= 0 ? 10 : maxVal * 1.12;
+
+  const yScale = scaleLinear().domain([0, maxVal]).range([boxY + boxH, boxY]);
+  const ticks = yScale.ticks(5);
+  const slotW = boxW / categories.length;
+
+  d.group({ className: 'ad-data-barchart' }, () => {
+    if (opts.title) {
+      d.text(boxX + boxW / 2, boxY - 20, opts.title, { fontSize: 14, weight: 700 });
+    }
+
+    // Horizontal grid & Y ticks
+    for (const t of ticks) {
+      const py = yScale(t);
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
+      d.text(boxX - 8, py, String(t), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+    }
+
+    // Axes
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+
+    if (opts.yLabel) {
+      d.text(18, boxY + boxH / 2, opts.yLabel, {
+        fontSize: 11.5,
+        fill: d.theme.muted,
+        rotate: -90,
+      });
+    }
+
+    // Bars
+    categories.forEach((cat, ci) => {
+      const catX = boxX + ci * slotW;
+      if (opts.stacked) {
+        const barW = Math.min(48, slotW * 0.56);
+        const bx = catX + (slotW - barW) / 2;
+        let cum = 0;
+        series.forEach((s, si) => {
+          const val = Math.max(0, s.values[ci] ?? 0);
+          const yBot = yScale(cum);
+          const yTop = yScale(cum + val);
+          const col = s.color ?? palette[si % palette.length];
+          d.rect(bx, yTop, barW, Math.max(0, yBot - yTop), {
+            rx: 2,
+            fill: col,
+            stroke: 'none',
+          });
+          cum += val;
+        });
+      } else {
+        const innerPad = slotW * 0.16;
+        const groupW = slotW - innerPad * 2;
+        const gap = Math.min(4, groupW * 0.08);
+        const barW = Math.max(4, (groupW - gap * (series.length - 1)) / series.length);
+        series.forEach((s, si) => {
+          const val = Math.max(0, s.values[ci] ?? 0);
+          const bx = catX + innerPad + si * (barW + gap);
+          const by = yScale(val);
+          const bh = Math.max(0, boxY + boxH - by);
+          const col = s.color ?? palette[si % palette.length];
+          d.rect(bx, by, barW, bh, { rx: 2, fill: col, stroke: 'none' });
+        });
+      }
+
+      d.text(catX + slotW / 2, boxY + boxH + 16, cat, { fontSize: 11.5, fill: d.theme.fg });
+    });
+
+    // Legend
+    if (opts.showLegend !== false && series.length > 1) {
+      const legY = boxY + boxH + 38;
+      const itemW = Math.min(125, boxW / series.length);
+      const startX = boxX + (boxW - itemW * series.length) / 2;
+      series.forEach((s, si) => {
+        const lx = startX + si * itemW;
+        const col = s.color ?? palette[si % palette.length];
+        d.rect(lx, legY - 5, 14, 10, { rx: 2, fill: col, stroke: 'none' });
+        d.text(lx + 20, legY, s.name, { fontSize: 11, anchor: 'start', fill: d.theme.fg });
+      });
+    }
+  });
+}
+
+export interface LineChartOptions {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  title?: string;
+  xLabel?: string;
+  yLabel?: string;
+  area?: boolean;
+  stacked?: boolean;
+  colors?: string[];
+  showPoints?: boolean;
+  showLegend?: boolean;
+}
+
+/**
+ * Renders a multi-series line chart, area chart, or stacked area chart.
+ */
+export function drawLineChart(
+  d: AkshaDiagram,
+  xLabels: Array<string | number>,
+  series: DataSeries[],
+  opts: LineChartOptions = {}
+): void {
+  if (xLabels.length < 2 || series.length === 0) return;
+
+  const boxX = opts.x ?? 62;
+  const boxY = opts.y ?? 42;
+  const boxW = opts.width ?? d.width - 90;
+  const boxH = opts.height ?? d.height - 104;
+  const palette = opts.colors ?? DEFAULT_PALETTE;
+
+  let maxVal = 0;
+  if (opts.stacked) {
+    for (let i = 0; i < xLabels.length; i++) {
+      let sum = 0;
+      for (const s of series) sum += Math.max(0, s.values[i] ?? 0);
+      if (sum > maxVal) maxVal = sum;
+    }
+  } else {
+    for (const s of series) {
+      for (const v of s.values) {
+        if (v > maxVal) maxVal = v;
+      }
+    }
+  }
+  maxVal = maxVal <= 0 ? 10 : maxVal * 1.1;
+
+  const xScale = scaleLinear().domain([0, xLabels.length - 1]).range([boxX, boxX + boxW]);
+  const yScale = scaleLinear().domain([0, maxVal]).range([boxY + boxH, boxY]);
+  const ticks = yScale.ticks(5);
+
+  d.group({ className: 'ad-data-linechart' }, () => {
+    if (opts.title) {
+      d.text(boxX + boxW / 2, boxY - 20, opts.title, { fontSize: 14, weight: 700 });
+    }
+
+    for (const t of ticks) {
+      const py = yScale(t);
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
+      d.text(boxX - 8, py, String(t), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+    }
+
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+
+    xLabels.forEach((lbl, idx) => {
+      const px = xScale(idx);
+      d.line(px, boxY + boxH, px, boxY + boxH + 4, { stroke: d.theme.fg, strokeWidth: 1 });
+      d.text(px, boxY + boxH + 15, String(lbl), { fontSize: 10.5, fill: d.theme.muted });
+    });
+
+    if (opts.xLabel) {
+      d.text(boxX + boxW / 2, boxY + boxH + 34, opts.xLabel, { fontSize: 11.5, fill: d.theme.muted });
+    }
+    if (opts.yLabel) {
+      d.text(18, boxY + boxH / 2, opts.yLabel, { fontSize: 11.5, fill: d.theme.muted, rotate: -90 });
+    }
+
+    const cumulative = new Array(xLabels.length).fill(0);
+
+    series.forEach((s, si) => {
+      const col = s.color ?? palette[si % palette.length];
+      const upperPts = xLabels.map((_, idx) => {
+        const v = s.values[idx] ?? 0;
+        const topVal = opts.stacked ? cumulative[idx] + v : v;
+        return { x: xScale(idx), y: yScale(topVal), baseVal: cumulative[idx], topVal };
+      });
+
+      if (opts.stacked || opts.area) {
+        const lowerPts = xLabels.map((_, idx) => ({
+          x: xScale(idx),
+          y: yScale(opts.stacked ? cumulative[idx] : 0),
+        }));
+        const areaPath = [
+          `M ${upperPts[0].x.toFixed(2)} ${upperPts[0].y.toFixed(2)}`,
+          ...upperPts.slice(1).map((p) => `L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`),
+          ...lowerPts.reverse().map((p) => `L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`),
+          'Z',
+        ].join(' ');
+        d.path(areaPath, {
+          fill: col,
+          stroke: 'none',
+          opacity: opts.stacked ? 0.88 : 0.25,
+        });
+      }
+
+      const linePath = upperPts
+        .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+        .join(' ');
+      d.path(linePath, { stroke: col, strokeWidth: 2.3 });
+
+      if (opts.showPoints && !opts.stacked) {
+        for (const p of upperPts) {
+          d.circle(p.x, p.y, 3.2, { fill: col, stroke: '#ffffff', strokeWidth: 1.2 });
+        }
+      }
+
+      if (opts.stacked) {
+        for (let i = 0; i < xLabels.length; i++) {
+          cumulative[i] += Math.max(0, s.values[i] ?? 0);
+        }
+      }
+    });
+
+    if (opts.showLegend !== false && series.length > 1) {
+      const legY = boxY - 4;
+      const itemW = Math.min(120, boxW / series.length);
+      const startX = boxX + 10;
+      series.forEach((s, si) => {
+        const lx = startX + si * itemW;
+        const col = s.color ?? palette[si % palette.length];
+        d.rect(lx, legY - 4, 14, 8, { rx: 2, fill: col, stroke: 'none' });
+        d.text(lx + 18, legY, s.name, { fontSize: 10.5, anchor: 'start', fill: d.theme.fg });
+      });
+    }
+  });
+}
+
+export interface HistogramOptions {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  title?: string;
+  color?: string;
+  xLabel?: string;
+  yLabel?: string;
+  binLabels?: string[];
+}
+
+export function drawHistogram(
+  d: AkshaDiagram,
+  counts: number[],
+  opts: HistogramOptions = {}
+): void {
+  if (counts.length === 0) return;
+  const boxX = opts.x ?? 56;
+  const boxY = opts.y ?? 42;
+  const boxW = opts.width ?? d.width - 84;
+  const boxH = opts.height ?? d.height - 92;
+  const maxVal = Math.max(1, ...counts) * 1.12;
+  const yScale = scaleLinear().domain([0, maxVal]).range([boxY + boxH, boxY]);
+  const barW = boxW / counts.length;
+  const color = opts.color ?? '#0284c7';
+
+  d.group({ className: 'ad-data-histogram' }, () => {
+    if (opts.title) {
+      d.text(boxX + boxW / 2, boxY - 18, opts.title, { fontSize: 13.5, weight: 700 });
+    }
+    for (const t of yScale.ticks(4)) {
+      const py = yScale(t);
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
+      d.text(boxX - 8, py, String(t), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+    }
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+
+    counts.forEach((v, idx) => {
+      const bx = boxX + idx * barW;
+      const by = yScale(Math.max(0, v));
+      d.rect(bx + 0.5, by, Math.max(1, barW - 1), boxY + boxH - by, {
+        rx: 0,
+        fill: color,
+        stroke: '#ffffff',
+        strokeWidth: 0.7,
+      });
+      if (opts.binLabels?.[idx]) {
+        d.text(bx + barW / 2, boxY + boxH + 14, opts.binLabels[idx], { fontSize: 10, fill: d.theme.muted });
+      }
+    });
+
+    if (opts.xLabel) {
+      d.text(boxX + boxW / 2, boxY + boxH + 30, opts.xLabel, { fontSize: 11, fill: d.theme.muted });
+    }
+    if (opts.yLabel) {
+      d.text(18, boxY + boxH / 2, opts.yLabel, { fontSize: 11, fill: d.theme.muted, rotate: -90 });
+    }
+  });
+}
+
+export interface HeatmapOptions {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  rowLabels?: string[];
+  colLabels?: string[];
+  title?: string;
+  palette?: 'diverging' | 'sequential';
+  showValues?: boolean;
+  min?: number;
+  max?: number;
+  scaleLabel?: string;
+}
+
+function lerpColor(c1: [number, number, number], c2: [number, number, number], t: number): string {
+  const clamp = Math.max(0, Math.min(1, t));
+  const r = Math.round(c1[0] + (c2[0] - c1[0]) * clamp);
+  const g = Math.round(c1[1] + (c2[1] - c1[1]) * clamp);
+  const b = Math.round(c1[2] + (c2[2] - c1[2]) * clamp);
+  return `rgb(${r},${g},${b})`;
+}
+
+function mapHeatmapColor(val: number, min: number, max: number, palette: 'diverging' | 'sequential'): { fill: string; text: string } {
+  const norm = max === min ? 0.5 : (val - min) / (max - min);
+  if (palette === 'sequential') {
+    const fill = lerpColor([239, 246, 255], [12, 45, 107], norm);
+    return { fill, text: norm > 0.55 ? '#ffffff' : '#0f172a' };
+  }
+  // Diverging blue -> cream -> crimson (Seaborn RdBu_r style)
+  if (norm < 0.5) {
+    const fill = lerpColor([8, 48, 107], [247, 244, 240], norm * 2);
+    return { fill, text: norm < 0.22 ? '#ffffff' : '#0f172a' };
+  }
+  const fill = lerpColor([247, 244, 240], [103, 0, 31], (norm - 0.5) * 2);
+  return { fill, text: norm > 0.78 ? '#ffffff' : '#0f172a' };
+}
+
+/**
+ * Renders a correlation or magnitude heatmap matrix with numeric cell annotations and colorbar.
+ */
+export function drawHeatmap(
+  d: AkshaDiagram,
+  matrix: number[][],
+  opts: HeatmapOptions = {}
+): void {
+  const rows = matrix.length;
+  const cols = matrix[0]?.length ?? 0;
+  if (rows === 0 || cols === 0) return;
+
+  const palette = opts.palette ?? 'diverging';
+  let minV = opts.min ?? (palette === 'diverging' ? -1 : Infinity);
+  let maxV = opts.max ?? (palette === 'diverging' ? 1 : -Infinity);
+  if (opts.min === undefined || opts.max === undefined) {
+    for (const row of matrix) {
+      for (const v of row) {
+        if (opts.min === undefined && v < minV) minV = v;
+        if (opts.max === undefined && v > maxV) maxV = v;
+      }
+    }
+  }
+
+  const gridX = opts.x ?? 95;
+  const gridY = opts.y ?? 42;
+  const gridW = opts.width ?? d.width - 190;
+  const gridH = opts.height ?? d.height - 104;
+  const cellW = gridW / cols;
+  const cellH = gridH / rows;
+
+  d.group({ className: 'ad-data-heatmap' }, () => {
+    if (opts.title) {
+      d.text(gridX + gridW / 2, gridY - 20, opts.title, { fontSize: 14, weight: 700 });
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const val = matrix[r][c] ?? 0;
+        const { fill, text } = mapHeatmapColor(val, minV, maxV, palette);
+        const cx = gridX + c * cellW;
+        const cy = gridY + r * cellH;
+        d.rect(cx, cy, cellW, cellH, {
+          rx: 0,
+          fill,
+          stroke: 'rgba(255,255,255,0.45)',
+          strokeWidth: 1,
+        });
+        if (opts.showValues !== false) {
+          d.text(cx + cellW / 2, cy + cellH / 2, Number.isInteger(val) ? String(val) : val.toFixed(1), {
+            fontSize: Math.min(13, Math.max(9.5, cellH * 0.34)),
+            fill: text,
+            weight: 600,
+          });
+        }
+      }
+
+      if (opts.rowLabels?.[r]) {
+        d.text(gridX - 10, gridY + r * cellH + cellH / 2, opts.rowLabels[r], {
+          fontSize: 11,
+          anchor: 'end',
+          fill: d.theme.fg,
+        });
+      }
+    }
+
+    for (let c = 0; c < cols; c++) {
+      if (opts.colLabels?.[c]) {
+        d.text(gridX + c * cellW + cellW / 2, gridY + gridH + 14, opts.colLabels[c], {
+          fontSize: 11,
+          fill: d.theme.fg,
+          rotate: -28,
+        });
+      }
+    }
+
+    // Colorbar legend on right
+    const cbX = gridX + gridW + 18;
+    const cbW = 16;
+    const steps = 20;
+    const stepH = gridH / steps;
+    for (let s = 0; s < steps; s++) {
+      const frac = 1 - s / (steps - 1);
+      const v = minV + frac * (maxV - minV);
+      const { fill } = mapHeatmapColor(v, minV, maxV, palette);
+      d.rect(cbX, gridY + s * stepH, cbW, stepH + 0.6, { rx: 0, fill, stroke: 'none' });
+    }
+    d.rect(cbX, gridY, cbW, gridH, { rx: 0, fill: 'none', stroke: d.theme.border, strokeWidth: 1 });
+
+    for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
+      const val = minV + frac * (maxV - minV);
+      const py = gridY + (1 - frac) * gridH;
+      d.text(cbX + cbW + 6, py, val.toFixed(2).replace(/\.00$/, ''), {
+        fontSize: 10,
+        anchor: 'start',
+        fill: d.theme.muted,
+      });
+    }
+
+    if (opts.scaleLabel) {
+      d.text(cbX + cbW + 44, gridY + gridH / 2, opts.scaleLabel, {
+        fontSize: 11,
+        fill: d.theme.muted,
+        rotate: 90,
+      });
+    }
+  });
+}
+
+export interface FlowStep {
+  label: string;
+  color?: string;
+}
+
+/**
+ * Renders a horizontal or vertical workflow / pipeline of colored rounded step boxes connected by arrows.
+ */
+export function drawFlowSteps(
+  d: AkshaDiagram,
+  steps: Array<string | FlowStep>,
+  opts: {
+    x?: number;
+    y?: number;
+    width?: number;
+    height?: number;
+    direction?: 'horizontal' | 'vertical';
+    colors?: string[];
+  } = {}
+): void {
+  if (steps.length === 0) return;
+  const palette = opts.colors ?? ['#2563eb', '#eab308', '#10b981', '#ea580c', '#8b5cf6'];
+  const horizontal = (opts.direction ?? 'horizontal') === 'horizontal';
+  const startX = opts.x ?? 32;
+  const startY = opts.y ?? (horizontal ? d.height / 2 - 42 : 30);
+  const totalW = opts.width ?? d.width - 64;
+  const totalH = opts.height ?? (horizontal ? 84 : d.height - 60);
+
+  d.group({ className: 'ad-data-flowsteps' }, () => {
+    const gap = 24;
+    if (horizontal) {
+      const boxW = (totalW - gap * (steps.length - 1)) / steps.length;
+      const boxH = totalH;
+      steps.forEach((st, i) => {
+        const spec = typeof st === 'string' ? { label: st } : st;
+        const col = spec.color ?? palette[i % palette.length];
+        const bx = startX + i * (boxW + gap);
+        d.rect(bx, startY, boxW, boxH, {
+          rx: 10,
+          fill: d.theme.surface,
+          stroke: col,
+          strokeWidth: 2.2,
+          label: spec.label,
+          fontSize: 12,
+        });
+        if (i < steps.length - 1) {
+          d.arrow([bx + boxW + 2, startY + boxH / 2], [bx + boxW + gap - 2, startY + boxH / 2], {
+            stroke: d.theme.muted,
+            strokeWidth: 1.8,
+            headSize: 6,
+          });
+        }
+      });
+    } else {
+      const boxH = (totalH - gap * (steps.length - 1)) / steps.length;
+      const boxW = Math.min(260, totalW);
+      const bx = startX + (totalW - boxW) / 2;
+      steps.forEach((st, i) => {
+        const spec = typeof st === 'string' ? { label: st } : st;
+        const col = spec.color ?? palette[i % palette.length];
+        const by = startY + i * (boxH + gap);
+        d.rect(bx, by, boxW, boxH, {
+          rx: 10,
+          fill: d.theme.surface,
+          stroke: col,
+          strokeWidth: 2.2,
+          label: spec.label,
+          fontSize: 12,
+        });
+        if (i < steps.length - 1) {
+          d.arrow([bx + boxW / 2, by + boxH + 2], [bx + boxW / 2, by + boxH + gap - 2], {
+            stroke: d.theme.muted,
+            strokeWidth: 1.8,
+            headSize: 6,
+          });
+        }
+      });
+    }
+  });
+}
+
+export interface CompareCardSpec {
+  title: string;
+  subtitle?: string;
+  bullets?: string[];
+  color?: string;
+}
+
+/**
+ * Renders side-by-side comparison cards with titles, subtitles, and pros/cons lists.
+ */
+export function drawCompareCards(
+  d: AkshaDiagram,
+  left: CompareCardSpec,
+  right: CompareCardSpec,
+  opts: { y?: number; cardWidth?: number; cardHeight?: number; gap?: number } = {}
+): void {
+  const gap = opts.gap ?? 36;
+  const cardW = opts.cardWidth ?? (d.width - 80 - gap) / 2;
+  const cardH = opts.cardHeight ?? 78;
+  const topY = opts.y ?? 42;
+  const leftX = (d.width - (cardW * 2 + gap)) / 2;
+  const rightX = leftX + cardW + gap;
+
+  d.group({ className: 'ad-data-compare' }, () => {
+    const cards: Array<{ spec: CompareCardSpec; x: number; defaultColor: string }> = [
+      { spec: left, x: leftX, defaultColor: '#2563eb' },
+      { spec: right, x: rightX, defaultColor: '#d97706' },
+    ];
+
+    for (const item of cards) {
+      const col = item.spec.color ?? item.defaultColor;
+      d.rect(item.x, topY, cardW, cardH, {
+        rx: 8,
+        fill: d.theme.surface,
+        stroke: col,
+        strokeWidth: 2.2,
+      });
+      d.text(item.x + cardW / 2, topY + (item.spec.subtitle ? 22 : cardH / 2), item.spec.title, {
+        fontSize: 14,
+        weight: 700,
+        fill: d.theme.fg,
+      });
+      if (item.spec.subtitle) {
+        d.text(item.x + cardW / 2, topY + 46, item.spec.subtitle, {
+          fontSize: 11.5,
+          fill: d.theme.muted,
+        });
+      }
+
+      (item.spec.bullets ?? []).forEach((line, idx) => {
+        const isPro = line.trim().startsWith('+');
+        const isCon = line.trim().startsWith('-');
+        d.text(item.x + 12, topY + cardH + 24 + idx * 20, line, {
+          fontSize: 11.5,
+          anchor: 'start',
+          fill: isPro ? d.theme.success : isCon ? d.theme.danger : d.theme.fg,
+        });
+      });
+    }
+  });
+}
+
+/**
+ * Renders a 1-point perspective projection diagram with horizon line, vanishing point,
+ * dashed perspective rays, and receding boxes.
+ */
+export function drawPerspective(
+  d: AkshaDiagram,
+  opts: {
+    horizonY?: number;
+    vpX?: number;
+    count?: number;
+    color?: string;
+    label?: string;
+  } = {}
+): void {
+  const hy = opts.horizonY ?? 68;
+  const vpX = opts.vpX ?? d.width * 0.52;
+  const count = Math.max(2, opts.count ?? 3);
+  const col = opts.color ?? '#d97706';
+
+  d.group({ className: 'ad-data-perspective' }, () => {
+    d.line(36, hy, d.width - 36, hy, { stroke: d.theme.muted, strokeWidth: 1.4 });
+    d.text(46, hy - 14, 'Horizon line', { fontSize: 11.5, anchor: 'start', fill: d.theme.muted });
+
+    // Perspective rays
+    const basePts = [
+      [110, d.height - 28],
+      [250, d.height - 28],
+      [d.width - 100, d.height - 28],
+    ];
+    for (const [bx, by] of basePts) {
+      d.line(bx, by, vpX, hy, { stroke: d.theme.accent, strokeWidth: 1.5, dash: '5 4' });
+    }
+
+    // Receding boxes along left ray
+    for (let i = 0; i < count; i++) {
+      const t = 0.18 + i * 0.24;
+      const size = (1 - t * 0.72) * 86;
+      const cx = 170 + (vpX - 170) * t;
+      const cy = d.height - 80 - (d.height - 80 - hy) * t;
+      d.rect(cx - size / 2, cy - size / 2, size, size, {
+        rx: 2,
+        fill: col,
+        stroke: d.theme.fg,
+        strokeWidth: 1.4,
+        opacity: 0.9,
+      });
+    }
+
+    d.circle(vpX, hy, 5, { fill: col, stroke: '#ffffff', strokeWidth: 1.5 });
+    d.text(vpX + 12, hy - 14, opts.label ?? 'Vanishing point', {
+      fontSize: 11.5,
+      anchor: 'start',
+      fill: col,
+      weight: 600,
+    });
+  });
+}
+
+/**
+ * Renders a 2D-to-3D texture mapping sphere with latitude/longitude wireframe curves.
+ */
+export function drawTextureSphere(
+  d: AkshaDiagram,
+  cx = d.width * 0.72,
+  cy = d.height * 0.52,
+  r = 78,
+  opts: {
+    fill?: string;
+    gridColor?: string;
+    label?: string;
+    showSourceGrid?: boolean;
+  } = {}
+): void {
+  const fill = opts.fill ?? '#d4a348';
+  const gridCol = opts.gridColor ?? '#713f12';
+
+  d.group({ className: 'ad-data-texturesphere' }, () => {
+    if (opts.showSourceGrid !== false) {
+      const gx = 46;
+      const gy = cy - r;
+      const cell = (r * 2) / 6;
+      d.text(gx + r, gy - 16, '2-D texture image', { fontSize: 12.5, weight: 700 });
+      for (let row = 0; row < 6; row++) {
+        for (let col = 0; col < 6; col++) {
+          d.rect(gx + col * cell, gy + row * cell, cell, cell, {
+            rx: 0,
+            fill: (row + col) % 2 === 0 ? '#5c240c' : '#fef9c3',
+            stroke: 'none',
+          });
+        }
+      }
+      d.rect(gx, gy, r * 2, r * 2, { rx: 0, fill: 'none', stroke: d.theme.fg, strokeWidth: 1.2 });
+      d.arrow([gx + r * 2 + 22, cy], [cx - r - 22, cy], {
+        label: 'wrap onto surface',
+        stroke: d.theme.fg,
+        strokeWidth: 1.8,
+      });
+    }
+
+    d.text(cx, cy - r - 16, opts.label ?? '3-D textured sphere', { fontSize: 12.5, weight: 700 });
+    d.circle(cx, cy, r, { fill, stroke: d.theme.fg, strokeWidth: 1.8 });
+
+    // Latitude ellipses/curves
+    for (const frac of [-0.65, -0.32, 0, 0.32, 0.65]) {
+      const ly = cy + frac * r;
+      const halfW = Math.sqrt(Math.max(0, 1 - frac * frac)) * r;
+      d.line(cx - halfW, ly, cx + halfW, ly, { stroke: gridCol, strokeWidth: 1, opacity: 0.75 });
+    }
+    // Longitude ellipses
+    for (const rxFrac of [0.28, 0.58, 0.84]) {
+      d.ellipse(cx, cy, r * rxFrac, r, {
+        fill: 'none',
+        stroke: gridCol,
+        strokeWidth: 1,
+        opacity: 0.75,
+      });
+    }
+    d.line(cx, cy - r, cx, cy + r, { stroke: gridCol, strokeWidth: 1, opacity: 0.75 });
+  });
+}
