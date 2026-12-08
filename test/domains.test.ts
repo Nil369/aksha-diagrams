@@ -149,6 +149,21 @@ describe('Domain Modules (PCMB + Software Engineering)', () => {
     expect(extraRes.svg).toContain('ad-data-compare');
     expect(extraRes.svg).toContain('ad-data-perspective');
     expect(extraRes.svg).toContain('ad-data-texturesphere');
+
+    const chartRes = await renderAd(`
+      domain data
+      slice("Desktop", 52)
+      slice("Mobile", 33)
+      slice("Tablet", 15)
+      pieChart(title="Traffic", donut=true)
+      bubble(1, 20, 10, "A")
+      bubble(3, 50, 24, "B")
+      bubblePlot(title="Bubble Matrix", xLabel="Cost", yLabel="Impact")
+    `);
+    expect(chartRes.svg).toContain('ad-data-piechart');
+    expect(chartRes.svg).toContain('ad-data-bubbleplot');
+    expect(chartRes.svg).toContain('Desktop');
+    expect(chartRes.svg).toContain('Bubble Matrix');
   });
 
   it('renders Geological strata, faults, Earth interior layers, 3D blocks, and contour maps', async () => {

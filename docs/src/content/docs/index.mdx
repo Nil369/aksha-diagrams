@@ -21,8 +21,116 @@ hero:
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import bannerSvg from '../../assets/banner.svg';
+import AdLivePreview from '../../components/AdLivePreview.astro';
+
+export const heroPresets = [
+  {
+    id: 'physics',
+    label: 'Physics: Harmonic Oscillator',
+    meta: 'center width="90%" caption="Fig 1: Harmonic Oscillator"',
+    code: `domain physics
+size 500 240
+wall(40, 40, 160, orientation="vertical")
+spring(from=[40, 120], to=[210, 120], coils=9, label="$k$")
+mass(210, 86, 86, 68, label="$m$")
+vector([296, 120], [420, 120], label="$F = -kx$", color="#ef4444")`,
+  },
+  {
+    id: 'math',
+    label: 'Math: Damped Wave & Tangent',
+    meta: 'center width="92%" caption="Fig 2: Underdamped Oscillation"',
+    code: `domain math
+size 540 300
+axes(x=[0, 10], y=[-1.2, 1.2], grid=true, xLabel="t", yLabel="x(t)")
+area("sin(x) * exp(-0.2*x)", from=0, to=3.14159, color="#2563eb")
+plot("sin(x) * exp(-0.2*x)", label="$e^{-0.2t}\\\\sin(t)$", color="#2563eb")
+tangent("sin(x) * exp(-0.2*x)", at=1.2, label="Slope")`,
+  },
+  {
+    id: 'chem',
+    label: 'Chemistry: Esterification',
+    meta: 'center width="92%" caption="Fig 3: Fischer Esterification"',
+    code: `domain chem
+size 540 230
+molecule("CC(=O)O", x=105, y=105, scale=0.85, label="Acetic Acid")
+reactionArrow([180, 105], [335, 105], top="EtOH, H+", bottom="reflux", reversible=true)
+molecule("CC(=O)OCC", x=430, y=105, scale=0.85, label="Ethyl Acetate")`,
+  },
+  {
+    id: 'bio',
+    label: 'Biology: Bilayer & DNA',
+    meta: 'center width="95%" caption="Fig 4: Membrane & Signaling"',
+    code: `domain bio
+size 600 230
+bilayer(from=[30, 62], to=[280, 62], spacing=15, wave=5)
+dna(x=320, y=62, length=250, turns=3)
+pathwayNode("r", "RTK", shape="receptor", x=160, y=170)
+pathwayNode("e", "MAPK", shape="enzyme", x=380, y=170)
+pathwayEdge("r", "e", type="activate", label="phosphorylate")`,
+  },
+  {
+    id: 'data',
+    label: 'Data Viz: Correlation Heatmap',
+    meta: 'center width="92%" caption="Fig 5: Correlation Matrix"',
+    code: `domain data
+size 540 320
+heatmap(matrix=[[1.0,0.6,0.4,-0.2],[0.6,1.0,0.8,-0.5],[0.4,0.8,1.0,0.1],[-0.2,-0.5,0.1,1.0]], rows=["Age","Income","Spend","Debt"], cols=["Age","Income","Spend","Debt"], title="Correlation Heatmap", scaleLabel="r")`,
+  },
+  {
+    id: 'pie',
+    label: 'Charts: Pie & Donut Share',
+    meta: 'center width="90%" caption="Fig 6: Device Traffic Share"',
+    code: `domain data
+size 540 300
+slice("Desktop", 48)
+slice("Mobile", 34)
+slice("Tablet", 12)
+slice("Other", 6)
+pieChart(title="Device Traffic Breakdown")`,
+  },
+  {
+    id: 'bubble',
+    label: 'Charts: Bubble Plot',
+    meta: 'center width="90%" caption="Fig 7: Feature Impact vs Effort"',
+    code: `domain data
+size 540 300
+bubble(1.2, 24, 14, "Search")
+bubble(2.6, 58, 28, "Editor")
+bubble(3.8, 42, 19, "PDF")
+bubble(4.5, 76, 34, "Diagrams")
+bubblePlot(title="Impact vs Effort", xLabel="Effort", yLabel="Adoption")`,
+  },
+  {
+    id: 'geo',
+    label: 'Geology: Folded Strata',
+    meta: 'center width="94%" caption="Fig 6: Folded Sedimentary Strata"',
+    code: `domain geo
+size 580 300
+layer("Alluvium", lithology="alluvium", thickness=0.9)
+layer("Sandstone", lithology="sandstone", thickness=1.3)
+layer("Limestone", lithology="limestone", thickness=1.4)
+layer("Shale", lithology="shale", thickness=1.2)
+strata(foldAmplitude=14, foldFrequency=1.8, title="Folded Anticline & Syncline")`,
+  },
+  {
+    id: 'arch',
+    label: 'Architecture: Microservices',
+    meta: 'center width="95%" theme="blueprint" caption="Fig 7: ELK Auto-Layout"',
+    code: `domain arch
+direction RIGHT
+size 620 260
+node("web", "Web App", type="client")
+node("gw", "API Gateway", type="service")
+node("mq", "Kafka", type="queue")
+node("db", "Postgres", type="db")
+edge("web", "gw", weight=2, label="HTTPS")
+edge("gw", "mq", weight=3, label="Publish")
+edge("mq", "db", weight=2, label="Persist")`,
+  },
+];
 
 <div class="aksha-pill-row">
+  <a class="aksha-pill" href="./charts/bar-charts/">📈 Charts &amp; Plots</a>
   <a class="aksha-pill" href="./domains/physics/">⚛️ Physics</a>
   <a class="aksha-pill" href="./domains/math/">📐 Mathematics</a>
   <a class="aksha-pill" href="./domains/chemistry/">🧪 Chemistry</a>
@@ -41,6 +149,14 @@ import bannerSvg from '../../assets/banner.svg';
 Write clean, readable text inside fenced ```` ```ad ```` blocks—complete with newspaper-style text wrapping (`left`, `right`, `center`), captions, and themes—or build diagrams programmatically in TypeScript with `new AkshaDiagram()`.
 
 <Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Interactive Sandbox (aksha-diagrams@latest)"
+      code={heroPresets[0].code}
+      meta={heroPresets[0].meta}
+      presets={heroPresets}
+    />
+  </TabItem>
   <TabItem label="Markdown Fence (```ad)" icon="seti:markdown">
 ````markdown {1} title="article.md"
 ```ad right width="45%" caption="Fig 1: Harmonic Oscillator"

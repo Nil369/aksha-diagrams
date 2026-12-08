@@ -62,20 +62,26 @@ import {
 } from './domains/arch.js';
 import {
   drawBarChart,
+  drawBubblePlot,
   drawCompareCards,
   drawFlowSteps,
   drawHeatmap,
   drawHistogram,
   drawLineChart,
   drawPerspective,
+  drawPieChart,
   drawTextureSphere,
   type BarChartOptions,
+  type BubblePoint,
+  type BubblePlotOptions,
   type CompareCardSpec,
   type DataSeries,
   type FlowStep,
   type HeatmapOptions,
   type HistogramOptions,
   type LineChartOptions,
+  type PieChartOptions,
+  type PieSlice,
 } from './domains/data.js';
 import {
   drawContourMap,
@@ -336,6 +342,16 @@ export class AkshaDiagram extends BaseDiagram {
     opts?: { fill?: string; gridColor?: string; label?: string; showSourceGrid?: boolean }
   ): this {
     drawTextureSphere(this, cx, cy, r, opts);
+    return this;
+  }
+
+  public pieChart(slices: PieSlice[], opts?: PieChartOptions): this {
+    drawPieChart(this, slices, opts);
+    return this;
+  }
+
+  public bubblePlot(points: BubblePoint[], opts?: BubblePlotOptions): this {
+    drawBubblePlot(this, points, opts);
     return this;
   }
 

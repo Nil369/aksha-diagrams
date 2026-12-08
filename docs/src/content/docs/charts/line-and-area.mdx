@@ -1,0 +1,63 @@
+---
+title: Line & Area Charts
+description: Multi-series KPI line charts, shaded area plots, and stacked area charts with Live Preview.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Visualize continuous time-series trends and cumulative compositions using `lineChart(...)` and `stackedArea(...)`.
+
+## Multi-Series Line Chart
+
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="KPI Line Chart — Live Preview"
+      meta='center width="92%" caption="Fig 1: Monthly Active Users & Revenue"'
+      code={`domain data
+size 600 320
+series("Organic", [18, 24, 29, 35, 42, 54])
+series("Referral", [10, 14, 17, 21, 26, 33])
+lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], title="Growth Trend", xLabel="Month", yLabel="Users (k)")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
+````markdown {1, 6} title="line-chart.md"
+```ad center width="85%" caption="Fig 1: Monthly Active Users & Revenue"
+domain data
+size 600 320
+series("Organic", [18, 24, 29, 35, 42, 54])
+series("Referral", [10, 14, 17, 21, 26, 33])
+lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], title="Growth Trend", xLabel="Month", yLabel="Users (k)")
+```
+````
+  </TabItem>
+</Tabs>
+
+## Stacked Area Chart
+
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Stacked Area Chart — Live Preview"
+      meta='center width="92%" caption="Fig 2: Stacked Revenue Composition"'
+      code={`domain data
+size 600 320
+series("Product A", [18, 24, 16, 22, 11, 20, 16, 23])
+series("Product B", [17, 11, 21, 20, 11, 12, 15, 20])
+series("Product C", [20, 10, 14, 24, 21, 10, 20, 22])
+stackedArea(x=[1,2,3,4,5,6,7,8], title="Stacked area: top edge = total", xLabel="Quarter", yLabel="Revenue")`}
+    />
+  </TabItem>
+  <TabItem label="DSL Code" icon="seti:markdown">
+```ad {7} title="stacked-area.ad"
+domain data
+size 600 320
+series("Product A", [18, 24, 16, 22, 11, 20, 16, 23])
+series("Product B", [17, 11, 21, 20, 11, 12, 15, 20])
+series("Product C", [20, 10, 14, 24, 21, 10, 20, 22])
+stackedArea(x=[1,2,3,4,5,6,7,8], title="Stacked area: top edge = total", xLabel="Quarter", yLabel="Revenue")
+```
+  </TabItem>
+</Tabs>

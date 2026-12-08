@@ -3,12 +3,31 @@ title: Geology & Earth Sciences Domain
 description: Stratigraphic rock cross-sections, USGS lithology patterns, faults, Earth interior wedges, 3D block diagrams, and topographic contour maps.
 ---
 
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
 Use `domain geo` inside ```` ```ad ```` fences or `domain: 'geo'` in `AkshaDiagram`.
 
 ## Stratigraphic Cross-Sections (`strata`)
 
 Supports authentic SVG `<pattern>` lithologies (`sandstone`, `limestone`, `shale`, `conglomerate`, `granite`, `basalt`, `coal`, `alluvium`), tectonic folding (`foldAmplitude`, `foldFrequency`), and dip angles (`dip`).
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Folded Sedimentary Strata — Live Preview"
+      meta='center width="92%" caption="Fig 1: Folded Sedimentary Strata"'
+      code={`domain geo
+size 620 320
+layer("Alluvium", lithology="alluvium", thickness=0.9)
+layer("Sandstone", lithology="sandstone", thickness=1.3)
+layer("Limestone", lithology="limestone", thickness=1.4)
+layer("Shale", lithology="shale", thickness=1.2)
+layer("Conglomerate", lithology="conglomerate", thickness=1.2)
+strata(foldAmplitude=16, foldFrequency=1.8, title="Folded Anticline & Syncline")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1, 9} title="folded-strata.md"
 ```ad center width="88%" caption="Fig 1: Folded Sedimentary Strata"
 domain geo
@@ -21,11 +40,24 @@ layer("Conglomerate", lithology="conglomerate", thickness=1.2)
 strata(foldAmplitude=16, foldFrequency=1.8, title="Folded Anticline & Syncline")
 ```
 ````
+  </TabItem>
+</Tabs>
 
 ## Geological Faults (`fault`)
 
 Render `normal`, `reverse`, or `strike-slip` faults with displaced hanging wall / footwall strata and slip direction arrows:
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Normal Fault — Live Preview"
+      meta='center width="88%" caption="Fig 2: Normal Faulting"'
+      code={`domain geo
+size 540 320
+fault(type="normal", throw=28, label="Normal Fault")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1, 4} title="normal-fault.md"
 ```ad right width="48%" caption="Fig 2: Normal vs Reverse Faulting"
 domain geo
@@ -33,6 +65,8 @@ size 540 320
 fault(type="normal", throw=28, label="Normal Fault")
 ```
 ````
+  </TabItem>
+</Tabs>
 
 ## Earth Interior Cross-Section (`earthLayers`)
 

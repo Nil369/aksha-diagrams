@@ -55,7 +55,7 @@ const { svg, html } = diagram.renderSync();
 - **Mathematics**: `.axes()`, `.plot()`, `.area()`, `.tangent()`, `.triangle()`, `.angleArc()`
 - **Chemistry**: `.molecule()`, `.reactionArrow()`, `.electronArrow()`
 - **Biology**: `.bilayer()`, `.dna()`, `.pathwayNode()`, `.pathwayEdge()`
-- **Data Visualization**: `.barChart()`, `.lineChart()`, `.histogram()`, `.heatmap()`, `.flowSteps()`, `.compareCards()`, `.perspective()`, `.textureSphere()`
+- **Data Visualization**: `.barChart()`, `.lineChart()`, `.histogram()`, `.heatmap()`, `.pieChart()`, `.bubblePlot()`, `.flowSteps()`, `.compareCards()`, `.perspective()`, `.textureSphere()`
 - **Geology**: `.strata()`, `.fault()`, `.earthLayers()`, `.geoBlock()`, `.contourMap()`
 - **Architecture**: `.direction()`, `.node()`, `.edge()`
 - **Output**: `.toSvg()`, `.render()`, `.renderSync()`, `.toResult()`

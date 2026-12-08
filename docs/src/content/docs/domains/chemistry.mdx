@@ -3,10 +3,26 @@ title: Chemistry Domain
 description: SMILES-to-SVG molecular structures via OpenChemLib, reaction arrows, and electron-pushing mechanisms.
 ---
 
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
 Use `domain chem`. Powered by `openchemlib` (`Molecule.fromSmiles`), turning SMILES strings directly into crisp 2D vector structures with theme-aware carbon/bond strokes.
 
 ## Example: Esterification Reaction
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Fischer Esterification — Live Preview"
+      meta='center width="92%" caption="Fig 3: Fischer Esterification"'
+      code={`domain chem
+size 540 240
+molecule("CC(=O)O", x=105, y=110, scale=0.85, label="Acetic Acid")
+reactionArrow([180, 110], [335, 110], top="EtOH, H+", bottom="reflux", reversible=true)
+molecule("CC(=O)OCC", x=430, y=110, scale=0.85, label="Ethyl Acetate")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1} title="esterification.md"
 ```ad center width="90%" caption="Fig 3: Fischer Esterification"
 domain chem
@@ -16,12 +32,8 @@ reactionArrow([180, 110], [335, 110], top="EtOH, H+", bottom="reflux", reversibl
 molecule("CC(=O)OCC", x=430, y=110, scale=0.85, label="Ethyl Acetate")
 ```
 ````
-
-```ad {3} title="mechanism.ad"
-domain chem
-molecule("OC(=O)c1ccccc1O", x=120, y=135, scale=0.85, label="Salicylic Acid")
-electronArrow([240, 85], [330, 85], bend=0.45, color="#dc2626")
-```
+  </TabItem>
+</Tabs>
 
 ## Primitives Reference
 

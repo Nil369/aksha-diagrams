@@ -48,14 +48,18 @@ import {
 } from '../domains/arch.js';
 import {
   drawBarChart,
+  drawBubblePlot,
   drawCompareCards,
   drawFlowSteps,
   drawHeatmap,
   drawHistogram,
   drawLineChart,
   drawPerspective,
+  drawPieChart,
   drawTextureSphere,
+  type BubblePoint,
   type DataSeries,
+  type PieSlice,
 } from '../domains/data.js';
 import {
   drawContourMap,
@@ -802,6 +806,91 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
         gridColor: str(k.gridColor),
         label: str(k.label),
         showSourceGrid: bool(k.showSourceGrid, true),
+      });
+      break;
+    }
+
+    case 'slice': {
+      const list = (d.state.pieSlices as PieSlice[] | undefined) ?? [];
+      list.push({
+        label: str(k.label ?? k.name ?? a[0]) ?? `Slice ${list.length + 1}`,
+        value: num(k.value ?? a[1], 1),
+        color: str(k.color ?? a[2]),
+      });
+      d.state.pieSlices = list;
+      break;
+    }
+
+    case 'piechart':
+    case 'donutchart': {
+      const rawSlices = k.slices ?? a[0];
+      let slices: PieSlice[] = [];
+      if (Array.isArray(rawSlices)) {
+        slices = rawSlices
+          .filter((item) => Array.isArray(item) && item.length >= 2)
+          .map((item) => {
+            const arr = item as DslValue[];
+            return {
+              label: String(arr[0]),
+              value: num(arr[1], 0),
+              color: arr[2] ? String(arr[2]) : undefined,
+            };
+          });
+      } else {
+        slices = (d.state.pieSlices as PieSlice[] | undefined) ?? [];
+        d.state.pieSlices = [];
+      }
+      drawPieChart(d, slices, {
+        title: str(k.title),
+        donut: name === 'donutchart' || bool(k.donut, false),
+        showPercentages: bool(k.percentages ?? k.showPercentages, true),
+        showLegend: bool(k.legend ?? k.showLegend, true),
+        colors: k.colors ? strArray(k.colors) : undefined,
+      });
+      break;
+    }
+
+    case 'bubble': {
+      const list = (d.state.bubblePoints as BubblePoint[] | undefined) ?? [];
+      list.push({
+        x: num(k.x ?? a[0], 0),
+        y: num(k.y ?? a[1], 0),
+        size: num(k.size ?? k.r ?? a[2], 12),
+        label: str(k.label ?? a[3]),
+        color: str(k.color ?? a[4]),
+      });
+      d.state.bubblePoints = list;
+      break;
+    }
+
+    case 'bubbleplot':
+    case 'scatterplot': {
+      const rawPts = k.points ?? a[0];
+      let points: BubblePoint[] = [];
+      if (Array.isArray(rawPts)) {
+        points = rawPts
+          .filter((item) => Array.isArray(item) && item.length >= 2)
+          .map((item) => {
+            const arr = item as DslValue[];
+            return {
+              x: num(arr[0], 0),
+              y: num(arr[1], 0),
+              size: arr[2] !== undefined ? num(arr[2], 10) : 10,
+              label: arr[3] ? String(arr[3]) : undefined,
+              color: arr[4] ? String(arr[4]) : undefined,
+            };
+          });
+      } else {
+        points = (d.state.bubblePoints as BubblePoint[] | undefined) ?? [];
+        d.state.bubblePoints = [];
+      }
+      drawBubblePlot(d, points, {
+        title: str(k.title),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+        minRadius: optNum(k.minRadius),
+        maxRadius: optNum(k.maxRadius),
+        colors: k.colors ? strArray(k.colors) : undefined,
       });
       break;
     }

@@ -1,0 +1,49 @@
+---
+title: Bubble Plots
+description: 2D quantitative bubble and scatter plots with scaled radii, gridlines, and point labels.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Use `bubble(x, y, size, label?, color?)` and `bubblePlot(...)` to plot 3-dimensional data across `x`, `y`, and bubble radius `size`.
+
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Bubble Plot — Live Preview"
+      meta='center width="92%" caption="Fig 1: Product Impact vs Effort"'
+      code={`domain data
+size 600 340
+bubble(1.2, 24, 14, "Search")
+bubble(2.6, 58, 28, "Editor")
+bubble(3.8, 42, 19, "PDF")
+bubble(4.5, 76, 34, "Diagrams")
+bubble(2.1, 36, 11, "CLI")
+bubblePlot(title="Feature Impact vs Engineering Effort", xLabel="Effort (weeks)", yLabel="Adoption Score")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
+````markdown {1, 8} title="bubble-plot.md"
+```ad center width="85%" caption="Fig 1: Product Impact vs Effort"
+domain data
+size 600 340
+bubble(1.2, 24, 14, "Search")
+bubble(2.6, 58, 28, "Editor")
+bubble(3.8, 42, 19, "PDF")
+bubble(4.5, 76, 34, "Diagrams")
+bubble(2.1, 36, 11, "CLI")
+bubblePlot(title="Feature Impact vs Engineering Effort", xLabel="Effort (weeks)", yLabel="Adoption Score")
+```
+````
+  </TabItem>
+</Tabs>
+
+## Inline Matrix Shorthand
+
+You can also pass points inline:
+
+```ad {2} title="inline-bubbles.ad"
+domain data
+bubblePlot(points=[[1, 20, 10, "A"], [2.5, 45, 22, "B"], [4, 30, 16, "C"]], title="Inline Bubbles", xLabel="X", yLabel="Y")
+```

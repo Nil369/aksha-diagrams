@@ -745,3 +745,228 @@ export function drawTextureSphere(
     d.line(cx, cy - r, cx, cy + r, { stroke: gridCol, strokeWidth: 1, opacity: 0.75 });
   });
 }
+
+export interface PieSlice {
+  label: string;
+  value: number;
+  color?: string;
+}
+
+export interface PieChartOptions {
+  cx?: number;
+  cy?: number;
+  radius?: number;
+  donut?: boolean;
+  innerRadiusRatio?: number;
+  title?: string;
+  showPercentages?: boolean;
+  showLegend?: boolean;
+  colors?: string[];
+}
+
+/**
+ * Renders a publication-quality Pie or Donut chart with percentage annotations and legend.
+ */
+export function drawPieChart(
+  d: AkshaDiagram,
+  slices: PieSlice[],
+  opts: PieChartOptions = {}
+): void {
+  const valid = slices.filter((s) => s.value > 0);
+  if (valid.length === 0) return;
+
+  const total = valid.reduce((sum, s) => sum + s.value, 0);
+  const palette = opts.colors ?? DEFAULT_PALETTE;
+  const showLegend = opts.showLegend !== false;
+  const r = opts.radius ?? Math.min(d.width * 0.28, d.height * 0.36);
+  const cx = opts.cx ?? (showLegend ? d.width * 0.36 : d.width / 2);
+  const cy = opts.cy ?? d.height * 0.54;
+  const innerR = opts.donut ? r * (opts.innerRadiusRatio ?? 0.52) : 0;
+
+  d.group({ className: 'ad-data-piechart' }, () => {
+    if (opts.title) {
+      d.text(d.width / 2, 26, opts.title, { fontSize: 14.5, weight: 700 });
+    }
+
+    let angle = -Math.PI / 2;
+    valid.forEach((slice, idx) => {
+      const frac = slice.value / total;
+      const span = frac * Math.PI * 2;
+      const endAngle = angle + span;
+      const col = slice.color ?? palette[idx % palette.length];
+      const largeArc = span > Math.PI ? 1 : 0;
+
+      const x1 = cx + r * Math.cos(angle);
+      const y1 = cy + r * Math.sin(angle);
+      const x2 = cx + r * Math.cos(endAngle);
+      const y2 = cy + r * Math.sin(endAngle);
+
+      let pathD: string;
+      if (valid.length === 1) {
+        pathD = `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+      } else if (innerR > 0) {
+        const ix1 = cx + innerR * Math.cos(endAngle);
+        const iy1 = cy + innerR * Math.sin(endAngle);
+        const ix2 = cx + innerR * Math.cos(angle);
+        const iy2 = cy + innerR * Math.sin(angle);
+        pathD = [
+          `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+          `A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+          `L ${ix1.toFixed(2)} ${iy1.toFixed(2)}`,
+          `A ${innerR} ${innerR} 0 ${largeArc} 0 ${ix2.toFixed(2)} ${iy2.toFixed(2)}`,
+          'Z',
+        ].join(' ');
+      } else {
+        pathD = [
+          `M ${cx.toFixed(2)} ${cy.toFixed(2)}`,
+          `L ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+          `A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+          'Z',
+        ].join(' ');
+      }
+
+      d.path(pathD, {
+        fill: col,
+        stroke: d.theme.bg === 'transparent' ? '#ffffff' : d.theme.bg,
+        strokeWidth: 1.8,
+      });
+
+      if (opts.showPercentages !== false && frac >= 0.06) {
+        const midAng = angle + span / 2;
+        const labelR = innerR > 0 ? (r + innerR) / 2 : r * 0.64;
+        d.text(cx + labelR * Math.cos(midAng), cy + labelR * Math.sin(midAng), `${Math.round(frac * 100)}%`, {
+          fontSize: 11.5,
+          fill: '#ffffff',
+          weight: 700,
+        });
+      }
+
+      angle = endAngle;
+    });
+
+    if (showLegend) {
+      const legX = cx + r + 34;
+      const startY = cy - ((valid.length - 1) * 26) / 2;
+      valid.forEach((slice, idx) => {
+        const col = slice.color ?? palette[idx % palette.length];
+        const ly = startY + idx * 26;
+        const pct = Math.round((slice.value / total) * 100);
+        d.rect(legX, ly - 6, 14, 12, { rx: 3, fill: col, stroke: 'none' });
+        d.text(legX + 22, ly, `${slice.label} (${pct}%)`, {
+          fontSize: 11.5,
+          anchor: 'start',
+          fill: d.theme.fg,
+        });
+      });
+    }
+  });
+}
+
+export interface BubblePoint {
+  x: number;
+  y: number;
+  size: number;
+  label?: string;
+  color?: string;
+}
+
+export interface BubblePlotOptions {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  title?: string;
+  xLabel?: string;
+  yLabel?: string;
+  minRadius?: number;
+  maxRadius?: number;
+  colors?: string[];
+}
+
+/**
+ * Renders a 2D bubble / scatter plot with linear axes, gridlines, scaled bubble radii, and labels.
+ */
+export function drawBubblePlot(
+  d: AkshaDiagram,
+  points: BubblePoint[],
+  opts: BubblePlotOptions = {}
+): void {
+  if (points.length === 0) return;
+
+  const boxX = opts.x ?? 64;
+  const boxY = opts.y ?? 44;
+  const boxW = opts.width ?? d.width - 96;
+  const boxH = opts.height ?? d.height - 96;
+  const palette = opts.colors ?? DEFAULT_PALETTE;
+
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const sizes = points.map((p) => Math.max(0.1, p.size));
+
+  const xMin = Math.min(...xs);
+  const xMax = Math.max(...xs);
+  const yMin = Math.min(...ys);
+  const yMax = Math.max(...ys);
+  const xPad = (xMax - xMin || 1) * 0.16;
+  const yPad = (yMax - yMin || 1) * 0.18;
+
+  const xScale = scaleLinear().domain([xMin - xPad, xMax + xPad]).range([boxX, boxX + boxW]);
+  const yScale = scaleLinear().domain([yMin - yPad, yMax + yPad]).range([boxY + boxH, boxY]);
+  const rScale = scaleLinear()
+    .domain([Math.min(...sizes), Math.max(...sizes) === Math.min(...sizes) ? Math.min(...sizes) + 1 : Math.max(...sizes)])
+    .range([opts.minRadius ?? 8, opts.maxRadius ?? 30]);
+
+  d.group({ className: 'ad-data-bubbleplot' }, () => {
+    if (opts.title) {
+      d.text(boxX + boxW / 2, boxY - 20, opts.title, { fontSize: 14, weight: 700 });
+    }
+
+    for (const tx of xScale.ticks(5)) {
+      const px = xScale(tx);
+      d.line(px, boxY, px, boxY + boxH, { stroke: d.theme.grid, strokeWidth: 1 });
+      d.text(px, boxY + boxH + 15, String(tx), { fontSize: 10.5, fill: d.theme.muted });
+    }
+    for (const ty of yScale.ticks(5)) {
+      const py = yScale(ty);
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
+      d.text(boxX - 8, py, String(ty), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+    }
+
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+
+    if (opts.xLabel) {
+      d.text(boxX + boxW / 2, boxY + boxH + 34, opts.xLabel, { fontSize: 11.5, fill: d.theme.muted });
+    }
+    if (opts.yLabel) {
+      d.text(18, boxY + boxH / 2, opts.yLabel, { fontSize: 11.5, fill: d.theme.muted, rotate: -90 });
+    }
+
+    points.forEach((pt, idx) => {
+      const px = xScale(pt.x);
+      const py = yScale(pt.y);
+      const pr = rScale(Math.max(0.1, pt.size));
+      const col = pt.color ?? palette[idx % palette.length];
+
+      d.circle(px, py, pr, {
+        fill: col,
+        stroke: col,
+        strokeWidth: 2,
+        opacity: 0.55,
+      });
+      d.circle(px, py, pr, {
+        fill: 'none',
+        stroke: col,
+        strokeWidth: 1.8,
+      });
+
+      if (pt.label) {
+        d.text(px, py, pt.label, {
+          fontSize: 10.5,
+          fill: d.theme.fg,
+          weight: 700,
+        });
+      }
+    });
+  });
+}

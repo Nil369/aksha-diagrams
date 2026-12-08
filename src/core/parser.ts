@@ -40,6 +40,12 @@ const DOMAIN_HINTS: Record<string, DiagramDomain> = {
   comparecards: 'data',
   perspective: 'data',
   texturesphere: 'data',
+  piechart: 'data',
+  donutchart: 'data',
+  bubbleplot: 'data',
+  scatterplot: 'data',
+  slice: 'data',
+  bubble: 'data',
   series: 'data',
 
   strata: 'geo',

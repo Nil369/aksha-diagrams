@@ -1,7 +1,7 @@
 {
   "name": "aksha-diagrams",
-  "version": "1.0.0",
-  "description": "Zero-config JS/TS library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, and Software Engineering.",
+  "version": "1.0.1",
+  "description": "A JavaScript/TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, and Software Engineering.",
   "type": "module",
   "keywords": [
     "svg",
@@ -18,7 +18,7 @@
     "aksha"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/Nil369/aksha-diagram",
+  "homepage": "https://aksha-diagrams.akashhalder.in/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Nil369/aksha-diagram.git"

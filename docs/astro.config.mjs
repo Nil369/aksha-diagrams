@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeObsidian from 'starlight-theme-obsidian';
@@ -36,7 +38,7 @@ const adLanguageGrammar = {
     {
       name: 'support.function.primitive.ad',
       match:
-        '\\b(?:rect|circle|ellipse|line|arrow|path|polygon|text|math|wall|spring|mass|box|pulley|incline|vector|resistor|capacitor|lens|axes|plot|area|tangent|triangle|angleArc|molecule|reactionArrow|electronArrow|bilayer|dna|pathwayNode|pathwayEdge|node|edge|series|barChart|lineChart|stackedArea|histogram|heatmap|flowSteps|compareCards|perspective|textureSphere|layer|strata|fault|earthLayers|geoBlock|contourMap)\\b',
+        '\\b(?:rect|circle|ellipse|line|arrow|path|polygon|text|math|wall|spring|mass|box|pulley|incline|vector|resistor|capacitor|lens|axes|plot|area|tangent|triangle|angleArc|molecule|reactionArrow|electronArrow|bilayer|dna|pathwayNode|pathwayEdge|node|edge|series|barChart|lineChart|stackedArea|histogram|heatmap|flowSteps|compareCards|perspective|textureSphere|slice|pieChart|donutChart|bubble|bubblePlot|scatterPlot|layer|strata|fault|earthLayers|geoBlock|contourMap)\\b',
     },
     {
       name: 'variable.parameter.ad',
@@ -156,8 +158,16 @@ const fileIconsPlugin = {
   },
 };
 
-const siteUrl = process.env.SITE_URL || 'https://aksha-diagrams.github.io';
-const basePath = process.env.BASE_PATH || '/';
+const cnameCandidates = [
+  path.resolve(process.cwd(), 'public/CNAME'),
+  path.resolve(process.cwd(), 'docs/public/CNAME'),
+];
+const cnameFile = cnameCandidates.find((p) => fs.existsSync(p));
+const customDomain = cnameFile ? fs.readFileSync(cnameFile, 'utf8').trim() : '';
+const siteUrl = customDomain
+  ? `https://${customDomain}`
+  : process.env.SITE_URL || 'https://aksha-diagrams.akashhalder.in';
+const basePath = customDomain ? '/' : process.env.BASE_PATH || '/';
 
 const structuredData = JSON.stringify({
   '@context': 'https://schema.org',
@@ -178,6 +188,11 @@ const structuredData = JSON.stringify({
 export default defineConfig({
   site: siteUrl,
   base: basePath,
+  vite: {
+    optimizeDeps: {
+      exclude: ['svgdom'],
+    },
+  },
   integrations: [
     starlight({
       title: 'aksha-diagrams',
@@ -246,7 +261,7 @@ export default defineConfig({
           langs: [adLanguageGrammar],
         },
       },
-      customCss: ['./src/styles/custom.css'],
+      customCss: ['aksha-diagrams/styles.css', './src/styles/custom.css'],
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       sidebar: [
         {
@@ -264,6 +279,15 @@ export default defineConfig({
             { label: 'DSL Syntax & Parser', slug: 'api/dsl-syntax' },
             { label: 'Core Primitives', slug: 'api/core-primitives' },
             { label: 'Programmatic TypeScript API', slug: 'api/programmatic-api' },
+          ],
+        },
+        {
+          label: 'Charts & Data Plots',
+          items: [
+            { label: 'Bar & Grouped Charts', slug: 'charts/bar-charts' },
+            { label: 'Line & Area Charts', slug: 'charts/line-and-area' },
+            { label: 'Bubble Plots', slug: 'charts/bubble-plots' },
+            { label: 'Pie & Donut Charts', slug: 'charts/pie-charts' },
           ],
         },
         {

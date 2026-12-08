@@ -3,10 +3,27 @@ title: Mathematics Domain
 description: Function plotting with mathjs + d3-scale, definite integrals, tangents, and Euclidean geometry.
 ---
 
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
 Use `domain math`. Powered by `mathjs` for expression compilation/symbolic differentiation and `d3-scale` (`scaleLinear`) for coordinate mapping.
 
 ## Example: Damped Oscillation, Area & Tangent
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Damped Sine & Tangent — Live Preview"
+      meta='center width="90%" caption="Fig 2: Damped Sine & Integral Area"'
+      code={`domain math
+size 560 320
+axes(x=[0, 10], y=[-1.2, 1.2], grid=true, xLabel="t", yLabel="x(t)")
+area("sin(x) * exp(-0.2*x)", from=0, to=3.14159, color="#2563eb")
+plot("sin(x) * exp(-0.2*x)", label="$x(t) = e^{-0.2t}\\\\sin(t)$", color="#2563eb")
+tangent("sin(x) * exp(-0.2*x)", at=1.2, label="Slope")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1} title="damped-sine.md"
 ```ad center width="85%" caption="Fig 2: Damped Sine & Integral Area"
 domain math
@@ -17,12 +34,26 @@ plot("sin(x) * exp(-0.2*x)", label="$x(t) = e^{-0.2t}\\sin(t)$", color="#2563eb"
 tangent("sin(x) * exp(-0.2*x)", at=1.2, label="Slope")
 ```
 ````
+  </TabItem>
+</Tabs>
 
+<Tabs>
+  <TabItem label="Geometry Preview" icon="laptop">
+    <AdLivePreview
+      title="Triangle & Angle Arc — Live Preview"
+      meta='center width="85%" caption="Fig 3: Interior Angle Arcs"'
+      code={`domain math
+size 480 280
+triangle([70, 230], [390, 230], [210, 60], angles=true, coords="canvas", labels=["A", "B", "C"])`}
+    />
+  </TabItem>
+  <TabItem label="DSL Code" icon="seti:markdown">
 ```ad {2-3} title="geometry.ad"
 domain math
 triangle([70, 230], [390, 230], [210, 60], angles=true, coords="canvas", labels=["A", "B", "C"])
-angleArc([70, 230], [390, 230], [210, 60], coords="canvas", label="$\\theta$")
 ```
+  </TabItem>
+</Tabs>
 
 ## Primitives Reference
 

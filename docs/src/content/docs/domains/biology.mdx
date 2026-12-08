@@ -3,10 +3,30 @@ title: Biology Domain
 description: Procedural phospholipid bilayers, DNA double helices, and metabolic/signaling pathways.
 ---
 
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
 Use `domain bio` to render cellular membranes, nucleic acids, and signaling cascades.
 
 ## Example: Membrane & Signaling Cascade
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Membrane & Signaling — Live Preview"
+      meta='center width="94%" caption="Fig 4: Lipid Bilayer, DNA & Signaling Pathway"'
+      code={`domain bio
+size 640 240
+bilayer(from=[30, 62], to=[290, 62], spacing=15, wave=5)
+dna(x=340, y=62, length=260, turns=3)
+pathwayNode("ligand", "Growth Factor", shape="metabolite", x=105, y=180)
+pathwayNode("rtk", "RTK Receptor", shape="receptor", x=290, y=180)
+pathwayNode("mapk", "MAPK Kinase", shape="enzyme", x=485, y=180)
+pathwayEdge("ligand", "rtk", type="activate", label="bind")
+pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1} title="signaling.md"
 ```ad center width="92%" caption="Fig 4: Lipid Bilayer, DNA & Signaling Pathway"
 domain bio
@@ -20,6 +40,8 @@ pathwayEdge("ligand", "rtk", type="activate", label="bind")
 pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")
 ```
 ````
+  </TabItem>
+</Tabs>
 
 ## Primitives Reference
 

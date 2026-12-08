@@ -1,0 +1,71 @@
+---
+title: Pie & Donut Charts
+description: Proportional pie and donut charts with automatic percentage labels and legends.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Use `slice(label, value, color?)` followed by `pieChart(...)` or `donutChart(...)` to render crisp proportional charts.
+
+## Pie Chart
+
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Pie Chart — Live Preview"
+      meta='center width="90%" caption="Fig 1: Device Traffic Share"'
+      code={`domain data
+size 580 320
+slice("Desktop", 48)
+slice("Mobile", 34)
+slice("Tablet", 12)
+slice("Other", 6)
+pieChart(title="Device Traffic Breakdown")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
+````markdown {1, 8} title="pie-chart.md"
+```ad center width="80%" caption="Fig 1: Device Traffic Share"
+domain data
+size 580 320
+slice("Desktop", 48)
+slice("Mobile", 34)
+slice("Tablet", 12)
+slice("Other", 6)
+pieChart(title="Device Traffic Breakdown")
+```
+````
+  </TabItem>
+</Tabs>
+
+## Donut Chart
+
+Pass `donut=true` (or use `donutChart(...)`):
+
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Donut Chart — Live Preview"
+      meta='center width="90%" caption="Fig 2: Cloud Cost Allocation"'
+      code={`domain data
+size 580 320
+slice("Compute", 44)
+slice("Storage", 26)
+slice("Network", 18)
+slice("Database", 12)
+donutChart(title="Monthly Cloud Spend")`}
+    />
+  </TabItem>
+  <TabItem label="DSL Code" icon="seti:markdown">
+```ad {7} title="donut-chart.ad"
+domain data
+size 580 320
+slice("Compute", 44)
+slice("Storage", 26)
+slice("Network", 18)
+slice("Database", 12)
+donutChart(title="Monthly Cloud Spend")
+```
+  </TabItem>
+</Tabs>

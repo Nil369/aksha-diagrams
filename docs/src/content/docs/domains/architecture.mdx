@@ -3,10 +3,34 @@ title: Software Architecture Domain
 description: Automated layered layout powered by elkjs with weighted edges and distinct infrastructure shapes.
 ---
 
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
 Use `domain arch` to render microservice topologies, data pipelines, and system diagrams without manual coordinate math.
 
 ## Example: Event-Driven Pipeline
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Microservice Architecture — Live Preview"
+      theme="blueprint"
+      meta='center width="95%" theme="blueprint" caption="Fig 5: Microservice Architecture"'
+      code={`domain arch
+direction RIGHT
+size 680 280
+node("web", "Web App", type="client", sublabel="React + MD")
+node("gw", "API Gateway", type="service", sublabel="Auth & Rate Limit")
+node("redis", "Redis Cache", type="cache", sublabel="TTL 60s")
+node("mq", "Kafka Queue", type="queue", sublabel="events.diagram")
+node("pg", "PostgreSQL", type="db", sublabel="Primary Store")
+edge("web", "gw", weight=2, label="HTTPS")
+edge("gw", "redis", weight=1, label="Lookup", style="dashed")
+edge("gw", "mq", weight=3, label="Publish")
+edge("mq", "pg", weight=2, label="Persist")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1} title="architecture.md"
 ```ad center width="92%" theme="blueprint" caption="Fig 5: Microservice Architecture"
 domain arch
@@ -23,6 +47,8 @@ edge("gw", "mq", weight=3, label="Publish")
 edge("mq", "pg", weight=2, label="Persist")
 ```
 ````
+  </TabItem>
+</Tabs>
 
 ## Primitives Reference
 

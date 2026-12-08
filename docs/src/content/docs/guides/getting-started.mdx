@@ -4,6 +4,7 @@ description: Install aksha-diagrams and render your first vector diagram in Mark
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
 
 `aksha-diagrams` is a zero-config TypeScript library that compiles concise line-based DSL scripts (inside ```` ```ad ```` Markdown code fences) or fluent TypeScript calls (`new AkshaDiagram()`) into publication-quality vector SVGs.
 
@@ -97,6 +98,20 @@ bun add unified remark-parse remark-rehype rehype-stringify
 
 ### 1. Using the Core Compiler
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Hooke's Law — Interactive Preview"
+      meta={`center width="90%" caption="Fig 1: Hooke's Law"`}
+      code={`domain physics
+size 500 240
+wall(40, 40, 160)
+spring(from=[40, 120], to=[200, 120], coils=8, label="$k$")
+mass(200, 90, 72, 60, label="$m$")
+vector([272, 120], [380, 120], label="$F = -kx$", color="#ef4444")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript Code" icon="seti:typescript">
 ```ts {1, 12} title="quick-start.ts"
 import { renderAd } from 'aksha-diagrams';
 
@@ -113,6 +128,8 @@ const result = await renderAd(script, {}, 'right width="45%" caption="Fig 1: Hoo
 console.log(result.svg);  // Standalone <svg viewBox="0 0 500 240" ...>
 console.log(result.html); // <figure class="ad-figure ad-align-right" ...>...</figure>
 ```
+  </TabItem>
+</Tabs>
 
 ### 2. Using Synchronous Rendering
 

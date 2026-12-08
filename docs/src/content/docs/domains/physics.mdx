@@ -3,10 +3,27 @@ title: Physics Domain
 description: Mechanics, oscillations, circuits, and geometric optics primitives.
 ---
 
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
 Use `domain physics` inside ```` ```ad ```` fences or `domain: 'physics'` in `AkshaDiagram`.
 
 ## Example: Harmonic Oscillator & Circuits
 
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Harmonic Oscillator — Live Preview"
+      meta='center width="90%" caption="Fig 1: Harmonic Oscillator"'
+      code={`domain physics
+size 500 260
+wall(40, 50, 160, orientation="vertical")
+spring(from=[40, 130], to=[210, 130], coils=9, label="$k$")
+mass(210, 96, 86, 68, label="$m$")
+vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1} title="physics-example.md"
 ```ad right width="45%" caption="Fig 1: Harmonic Oscillator"
 domain physics
@@ -17,13 +34,31 @@ mass(210, 96, 86, 68, label="$m$")
 vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")
 ```
 ````
+  </TabItem>
+</Tabs>
 
-```ad {1, 4-5} title="circuits-and-optics.ad"
+<Tabs>
+  <TabItem label="Circuits & Optics Preview" icon="laptop">
+    <AdLivePreview
+      title="RC Circuit & Convex Lens — Live Preview"
+      meta='center width="90%" caption="Fig 2: Circuits & Optics"'
+      code={`domain physics
+size 500 280
+resistor(from=[40, 75], to=[210, 75], label="$R = 10\\,\\Omega$")
+capacitor(from=[210, 75], to=[380, 75], label="$C = 22\\,\\mu F$")
+lens(250, 195, type="convex", height=120, focalLength=95, label="Convex Lens")`}
+    />
+  </TabItem>
+  <TabItem label="DSL Code" icon="seti:markdown">
+```ad {1, 3-5} title="circuits-and-optics.ad"
 domain physics
-resistor(from=[40, 80], to=[180, 80], label="$R = 10\\,\\Omega$")
-capacitor(from=[180, 80], to=[320, 80], label="$C = 22\\,\\mu F$")
-lens(240, 200, type="convex", height=120, focalLength=90, label="Convex Lens")
+size 500 280
+resistor(from=[40, 75], to=[210, 75], label="$R = 10\\,\\Omega$")
+capacitor(from=[210, 75], to=[380, 75], label="$C = 22\\,\\mu F$")
+lens(250, 195, type="convex", height=120, focalLength=95, label="Convex Lens")
 ```
+  </TabItem>
+</Tabs>
 
 ## Primitives Reference
 
