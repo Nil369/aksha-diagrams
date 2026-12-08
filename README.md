@@ -2,36 +2,65 @@
   <img src="./assets/aksha-diagrams-banner.svg" alt="aksha-diagrams banner" width="100%" />
 </p>
 
-# aksha-diagrams
+<h1 align="center">aksha-diagrams</h1>
 
-Zero-config TypeScript library generating publication-quality vector SVG diagrams across **Physics, Chemistry, Mathematics, Biology (PCMB)**, **Data Visualization**, **Geology**, and **Software Engineering** using short ```` ```ad ```` Markdown fences or a fluent TypeScript API.
+<p align="center">
+  <b>Publication-quality SVG diagrams from a few lines of Markdown.</b><br/>
+  Physics · Chemistry · Math · Biology · Data Viz · Geology · Software Engineering
+</p>
 
-Designed for seamless integration into React Markdown editors (like [Aksha MD Editor](https://aksha-md-editor-docs.akashhalder.in/)), static docs (Astro, MDX, Docusaurus), standalone browser scripts, and HTML-to-PDF engines.
+<p align="center">
+  <a href="#-installation">Installation</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-diagram-gallery">Gallery</a> ·
+  <a href="#-integrations">Integrations</a> ·
+  <a href="#-contributing">Contributing</a>
+</p>
 
-## Features
+---
 
-- **5 Entry Points**:
-  - `aksha-diagrams` — Core programmatic (`new AkshaDiagram()`) & DSL-to-SVG compiler (`renderAd`, `renderAdSync`)
-  - `aksha-diagrams/remark` — Unified / Remark plugin (`remarkAkshaDiagrams`)
-  - `aksha-diagrams/markdown-it` — Markdown-it plugin (`markdownItAkshaDiagrams`)
-  - `aksha-diagrams/auto` — Standalone browser CDN IIFE (`dist/auto.global.js`) auto-rendering `<code class="language-ad">`
-  - `aksha-diagrams/styles.css` — Print-safe, responsive text-wrapping layout & Light/Dark theme CSS
-- **Isomorphic SVG DOM**: Uses native `window.document` in the browser and dynamically loads `svgdom` in Node.js.
-- **PDF-Safe Output**: Pure inline SVG `<path>` equations via MathJax (no `<foreignObject>`), deterministic FNV-1a hashed `<defs>` IDs, responsive `viewBox`, and `break-inside: avoid` print rules.
-- **Text-Wrapping Fence Syntax**:
-  - ```` ```ad right width="45%" caption="Fig 1: Harmonic Oscillator" ````
-  - ```` ```ad left width="280px" ````
-  - ```` ```ad center theme="blueprint" ````
+## ✨ Overview
 
-## Installation
+**aksha-diagrams** is a zero-config JavaScript / TypeScript library that turns short ` ```ad ` Markdown fences, or a fluent TypeScript API, into clean, print-ready vector SVG.
+
+It is designed to drop into React Markdown editors (like [Aksha MD Editor](https://aksha-md-editor-docs.akashhalder.in/)), static docs (Astro, MDX, Docusaurus), plain browser pages, and HTML-to-PDF pipelines.
+
+## 🚀 Features
+
+| | Feature | Details |
+|---|---|---|
+| 🧩 | **5 entry points** | Core compiler, Remark plugin, markdown-it plugin, browser CDN auto-renderer, and a stylesheet |
+| 🔬 | **7 domains** | Physics, chemistry, mathematics, biology, data visualization, geology, software engineering |
+| 🌐 | **Isomorphic SVG DOM** | Uses the native `window.document` in browsers and loads `svgdom` on demand in Node.js |
+| 🖨️ | **PDF-safe output** | Pure inline SVG `<path>` equations via MathJax (no `<foreignObject>`), deterministic FNV-1a hashed `<defs>` IDs, responsive `viewBox`, `break-inside: avoid` print rules |
+| 📐 | **Text-wrapping layout** | Float diagrams `left`, `right` or `center` with custom width, caption and theme |
+| 🌗 | **Light / Dark themes** | Responsive, print-safe CSS included |
+
+### Entry points
+
+| Import | Purpose |
+|---|---|
+| `aksha-diagrams` | Programmatic API (`new AkshaDiagram()`) and DSL-to-SVG compiler (`renderAd`, `renderAdSync`) |
+| `aksha-diagrams/remark` | Unified / Remark plugin: `remarkAkshaDiagrams` |
+| `aksha-diagrams/markdown-it` | Markdown-it plugin: `markdownItAkshaDiagrams` |
+| `aksha-diagrams/auto` | Standalone browser IIFE (`dist/auto.global.js`) that auto-renders `<code class="language-ad">` |
+| `aksha-diagrams/styles.css` | Print-safe, responsive, text-wrapping layout and Light/Dark theme CSS |
+
+## 📦 Installation
 
 ```bash
-npm install aksha-diagrams
+> npm install aksha-diagrams
 ```
 
-## Diagram Examples Across Domains
+```bash
+# or
+> pnpm add aksha-diagrams
+> yarn add aksha-diagrams
+```
 
-### Physics, Math, Chemistry, Biology & Software Architecture
+## ⚡ Quick Start
+
+Write an `ad` fence in any Markdown file:
 
 ````bash
 ```ad right width="45%" caption="Fig 1: Harmonic Oscillator"
@@ -43,7 +72,42 @@ vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")
 ```
 ````
 
-### Data Visualization, Charts & Explanatory Diagrams (`domain data`)
+### Fence options
+
+The info string after ` ```ad ` controls placement and styling:
+
+````bash
+```ad right width="45%" caption="Fig 1: Harmonic Oscillator"
+```ad left width="280px"
+```ad center theme="blueprint"
+````
+
+| Option | Values | Description |
+|---|---|---|
+| alignment | `left` · `right` · `center` | Text-wrapping float position |
+| `width` | `"45%"`, `"280px"`, … | Diagram width |
+| `caption` | any string | Figure caption |
+| `theme` | e.g. `"blueprint"` | Visual theme |
+
+## 🖼️ Diagram Gallery
+
+### 🧪 Physics, Chemistry, Math & Biology
+
+Use `domain physics` (and siblings) for science primitives such as `wall`, `spring`, `mass` and `vector`, with LaTeX labels rendered to inline SVG paths.
+
+````bash
+```ad right width="45%" caption="Fig 1: Harmonic Oscillator"
+domain physics
+wall(40, 50, 160, orientation="vertical")
+spring(from=[40, 130], to=[210, 130], coils=9, label="$k$")
+mass(210, 96, 86, 68, label="$m$")
+vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")
+```
+````
+
+### 📊 Data Visualization (`domain data`)
+
+Charts, heatmaps, comparison cards and workflow pipelines.
 
 ````bash
 ```ad center width="85%" caption="Fig 2: Grouped Quarterly Bar Chart"
@@ -54,7 +118,12 @@ series("Product B", [65, 37, 53, 53])
 series("Product C", [74, 31, 51, 70])
 barChart(categories=["Q1", "Q2", "Q3", "Q4"], title="Grouped Bar Chart", yLabel="Sales (units)")
 ```
+````
 
+<details>
+<summary><b>More data examples: heatmap, stacked area, comparison cards</b></summary>
+
+````bash
 ```ad center width="85%" caption="Fig 3: Correlation Matrix Heatmap"
 domain data
 size 580 380
@@ -77,11 +146,15 @@ compareCards(leftTitle="SVG", leftSub="DOM elements (retained mode)", leftBullet
 ```
 ````
 
-Also includes `histogram(...)`, `lineChart(...)`, `flowSteps(...)`, `perspective(...)`, and `textureSphere(...)`.
+</details>
 
-### Geological & Earth Science Diagrams (`domain geo`)
+Also available: `histogram(...)`, `lineChart(...)`, `flowSteps(...)`, `perspective(...)` and `textureSphere(...)`.
 
-````markdown
+### 🌍 Geology & Earth Science (`domain geo`)
+
+Stratigraphic cross-sections, faults, Earth interior and 3D blocks.
+
+````bash
 ```ad center width="85%" caption="Fig 6: Folded Stratigraphic Cross-Section"
 domain geo
 size 620 320
@@ -92,7 +165,12 @@ layer("Shale", lithology="shale", thickness=1.2)
 layer("Conglomerate", lithology="conglomerate", thickness=1.2)
 strata(foldAmplitude=16, foldFrequency=1.8, title="Folded Sedimentary Strata")
 ```
+````
 
+<details>
+<summary><b>More geology examples: faults and Earth interior</b></summary>
+
+````bash
 ```ad right width="48%" caption="Fig 7: Normal Fault Block"
 domain geo
 size 540 320
@@ -106,9 +184,11 @@ earthLayers(title="Earth Cross-Section")
 ```
 ````
 
-Also supports `fault(type="reverse" | "strike-slip")`, `geoBlock(..., intrusion=true)`, and `contourMap(...)`.
+</details>
 
-## Programmatic Usage & Integrations
+Also supports `fault(type="reverse" | "strike-slip")`, `geoBlock(..., intrusion=true)` and `contourMap(...)`.
+
+## 🔌 Integrations
 
 ### Markdown-it
 
@@ -144,6 +224,7 @@ const file = await unified()
 import { AkshaDiagram } from 'aksha-diagrams';
 
 const diagram = await AkshaDiagram.create({ width: 520, height: 260, domain: 'physics' });
+
 diagram
   .wall(40, 50, 160)
   .spring([40, 130], [200, 130], 8, { label: '$k$' })
@@ -155,21 +236,37 @@ const { svg, html } = await diagram.render();
 
 ### Browser CDN Auto-Renderer
 
+Drop-in for plain HTML pages. It auto-renders every `<code class="language-ad">` block.
+
 ```html
-<link rel="stylesheet" href="node_modules/aksha-diagrams/dist/styles.css" />
-<script src="node_modules/aksha-diagrams/dist/auto.global.js"></script>
+<!-- jsDelivr (recommended) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aksha-diagrams/dist/styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/aksha-diagrams/dist/auto.global.js"></script>
 ```
 
-## Contributing & Community
+```html
+<link rel="stylesheet" href="https://unpkg.com/aksha-diagrams/dist/styles.css" />
+<script src="https://unpkg.com/aksha-diagrams/dist/auto.global.js"></script>
+```
 
-Contributions are warmly welcome! Whether you want to add new scientific primitives (e.g. thermodynamics, crystallography, UML, astrophysics), improve layout algorithms, or report bugs:
+## 🤝 Contributing
 
-1. Fork the repository and create your feature branch (`git checkout -b feat/new-primitive`)
+Contributions are warmly welcome. Whether you want to add new scientific primitives (thermodynamics, crystallography, UML, astrophysics), improve layout algorithms, or report bugs:
+
+1. Fork the repository and create your feature branch: `git checkout -b feat/new-primitive`
 2. Add tests in `test/` and run `npm test && npm run typecheck`
 3. Open a Pull Request describing your additions
 
-If `aksha-diagrams` helps your docs, papers, or Markdown editor, **please give the repository a star** to support continued development!
+## ⭐ Support
 
-## License
+If **aksha-diagrams** helps your docs, papers or Markdown editor, please **give the repository a star**. It supports continued development.
+
+## 📄 License
 
 Released under the [MIT License](./LICENSE).
+
+---
+
+<p align="center">
+  Made with ❤️ by <a href="https://akashhalder.in">Akash Halder</a>
+</p>

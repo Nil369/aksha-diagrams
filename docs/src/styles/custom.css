@@ -1,40 +1,111 @@
-/* Aksha Brand Polish for Starlight Obsidian Theme */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
-.hero {
-  position: relative;
-  padding-block: 2.75rem 2rem;
+/* Aksha Brand Polish for Starlight Obsidian Theme */
+@layer my-overrides {
+  :root {
+    font-family: "Inter", sans-serif;
+    /* You can override more variables if needed */
+    --sl-text-5xl: 2.5rem;
+    --sl-text-4xl: 2rem;
+    --sl-text-3xl: 1.75rem;
+    --sl-text-2xl: 1.4rem;
+    --sl-content-width: 55rem;
+  }
 }
 
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: -2rem 0 auto;
-  height: 360px;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 60% 55% at 72% 45%,
-    rgba(139, 92, 246, 0.22),
-    rgba(56, 189, 248, 0.08) 55%,
-    transparent 80%
-  );
-  z-index: -1;
+/* Constrain header & sidebar logo cleanly */
+.site-title {
+  gap: 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.site-title img {
+  width: 30px !important;
+  height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Balanced, smaller headlines across hero & documentation pages */
+.hero {
+  padding-block: 2rem 1.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.85rem, 2.8vw, 2.45rem) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.025em;
+}
+
+.hero .tagline {
+  font-size: clamp(0.95rem, 1.2vw, 1.06rem) !important;
+  line-height: 1.55;
+}
+
+/* Larger hero emblem on landing page with gentle float & tilt animation */
+@keyframes aksha-hero-float {
+  0% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
 }
 
 .hero img {
-  filter: drop-shadow(0 20px 44px rgba(124, 58, 237, 0.42));
+  width: 320px !important;
+  max-width: 100% !important;
+  height: auto !important;
+  filter: drop-shadow(0 18px 38px rgba(124, 58, 237, 0.3));
   border-radius: 50%;
-  transition: transform 0.35s ease;
+  animation: aksha-hero-float 6s ease-in-out infinite;
+  will-change: transform;
 }
 
 .hero img:hover {
-  transform: scale(1.03) rotate(-2deg);
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero img {
+    animation: none;
+  }
+}
+
+@media (max-width: 50em) {
+  .hero img {
+    width: 210px !important;
+  }
+}
+
+/* Smaller, cleaner documentation page headings */
+h1#_top {
+  font-size: clamp(1.55rem, 2.1vw, 1.95rem) !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.02em;
+}
+
+.sl-markdown-content h2 {
+  font-size: 1.32rem !important;
+  line-height: 1.3 !important;
+}
+
+.sl-markdown-content h3 {
+  font-size: 1.1rem !important;
+  line-height: 1.35 !important;
 }
 
 .aksha-pill-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin: 0.75rem 0 1.75rem;
+  margin: 0.5rem 0 1.5rem;
 }
 
 .aksha-pill {
@@ -48,24 +119,22 @@
   text-decoration: none;
   color: var(--sl-color-text);
   border: 1px solid var(--sl-color-hairline);
-  background: rgba(139, 92, 246, 0.09);
+  background: rgba(139, 92, 246, 0.08);
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
 }
 
 .aksha-pill:hover {
   border-color: var(--sl-color-accent);
-  background: rgba(139, 92, 246, 0.18);
+  background: rgba(139, 92, 246, 0.16);
   transform: translateY(-1px);
 }
 
 .aksha-banner-frame {
-  margin: 1.25rem 0 2.5rem;
-  border-radius: 16px;
+  margin: 1rem 0 2.25rem;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  box-shadow:
-    0 20px 50px rgba(2, 6, 23, 0.35),
-    0 0 0 1px rgba(56, 189, 248, 0.12);
+  border: 1px solid var(--sl-color-hairline);
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.22);
 }
 
 .aksha-banner-frame img {
@@ -75,13 +144,37 @@
 }
 
 .aksha-cta-box {
-  margin-top: 2.5rem;
+  margin-top: 2.25rem;
   padding: 1.5rem 1.75rem;
-  border-radius: 14px;
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(14, 165, 233, 0.08));
+  border-radius: 12px;
+  border: 1px solid var(--sl-color-hairline);
+  background: rgba(139, 92, 246, 0.07);
 }
 
 .aksha-cta-box h3 {
   margin-top: 0;
+}
+
+/* File icon alignment inside Expressive Code filename tabs */
+.sl-markdown-content .expressive-code .frame .header .title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ec-file-icon {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Customising the Selection color */
+::selection {
+  background-color: #5e4fff41;
+  color: #17003d;
+}
+
+/* Dark mode selection color */
+[data-theme="dark"] ::selection {
+  background-color: #7e4fff52;
+  color: #fefdff;
 }

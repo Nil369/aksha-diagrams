@@ -22,7 +22,7 @@ Draws a rectangle with optional rounded corners and centered label.
 - **DSL (`line`)**: `line(x1, y1, x2, y2, stroke?, strokeWidth?, dash?, opacity?)` or `line(from=[x1,y1], to=[x2,y2])`
 - **DSL (`arrow`)**: `arrow(from=[x1,y1], to=[x2,y2], label?, double=false, headSize=7, labelOffset=14, stroke?, dash?)`
 
-```ad {1-2} title="arrows.ad"
+```ad title="arrows.ad"
 arrow([40, 100], [240, 100], label="$v_0$", stroke="#2563eb")
 arrow([40, 160], [240, 160], label="Bidirectional", double=true)
 ```

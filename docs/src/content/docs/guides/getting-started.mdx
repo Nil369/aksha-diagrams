@@ -15,22 +15,81 @@ It is designed specifically for:
 
 ## Installation
 
+Install `aksha-diagrams` using your preferred package manager:
+
+<Tabs syncKey="pkg">
+  <TabItem label="npm" icon="npm">
 ```bash
 npm install aksha-diagrams
 ```
+  </TabItem>
+  <TabItem label="pnpm" icon="pnpm">
+```bash
+pnpm add aksha-diagrams
+```
+  </TabItem>
+  <TabItem label="yarn" icon="seti:yarn">
+```bash
+yarn add aksha-diagrams
+```
+  </TabItem>
+  <TabItem label="bun" icon="bun">
+```bash
+bun add aksha-diagrams
+```
+  </TabItem>
+</Tabs>
 
 For Markdown integrations, install the corresponding optional peer dependency if not already present:
 
 <Tabs>
-  <TabItem label="markdown-it">
+  <TabItem label="markdown-it" icon="seti:markdown">
+<Tabs syncKey="pkg">
+  <TabItem label="npm" icon="npm">
 ```bash
 npm install markdown-it
 ```
   </TabItem>
-  <TabItem label="unified / remark">
+  <TabItem label="pnpm" icon="pnpm">
+```bash
+pnpm add markdown-it
+```
+  </TabItem>
+  <TabItem label="yarn" icon="seti:yarn">
+```bash
+yarn add markdown-it
+```
+  </TabItem>
+  <TabItem label="bun" icon="bun">
+```bash
+bun add markdown-it
+```
+  </TabItem>
+</Tabs>
+  </TabItem>
+  <TabItem label="unified / remark" icon="seti:typescript">
+<Tabs syncKey="pkg">
+  <TabItem label="npm" icon="npm">
 ```bash
 npm install unified remark-parse remark-rehype rehype-stringify
 ```
+  </TabItem>
+  <TabItem label="pnpm" icon="pnpm">
+```bash
+pnpm add unified remark-parse remark-rehype rehype-stringify
+```
+  </TabItem>
+  <TabItem label="yarn" icon="seti:yarn">
+```bash
+yarn add unified remark-parse remark-rehype rehype-stringify
+```
+  </TabItem>
+  <TabItem label="bun" icon="bun">
+```bash
+bun add unified remark-parse remark-rehype rehype-stringify
+```
+  </TabItem>
+</Tabs>
   </TabItem>
 </Tabs>
 
@@ -38,7 +97,7 @@ npm install unified remark-parse remark-rehype rehype-stringify
 
 ### 1. Using the Core Compiler
 
-```ts {1, 11} title="quick-start.ts"
+```ts {1, 12} title="quick-start.ts"
 import { renderAd } from 'aksha-diagrams';
 
 const script = `

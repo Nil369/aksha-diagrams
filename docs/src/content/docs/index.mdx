@@ -1,10 +1,10 @@
 ---
-title: aksha-diagrams
-description: Zero-config TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, Data Visualization, Geology, and Software Engineering.
+title: aksha-diagrams — Vector SVG Diagrams for Markdown, React & PDF
+description: Zero-config TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, Data Visualization, Geology, and Software Architecture.
 template: splash
 hero:
   title: Publication-Quality Vector Diagrams in Markdown
-  tagline: Zero-config TypeScript library for Physics, Chemistry, Math, Biology, Data Visualization, Geology & Software Architecture using concise ```ad code blocks—built for React Markdown editors, static docs, CDN scripts, and PDF engines.
+  tagline: Zero-config TypeScript library for Physics, Chemistry, Math, Biology, Data Visualization, Geology & Software Architecture using concise ad code blocks—built for React Markdown editors, static docs, CDN scripts, and HTML-to-PDF engines.
   image:
     file: ../../assets/logo.svg
     alt: aksha-diagrams logo
@@ -13,9 +13,9 @@ hero:
       link: ./guides/getting-started/
       icon: right-arrow
       variant: primary
-    - text: Explore Domains
-      link: ./domains/physics/
-      icon: open-book
+    - text: GitHub
+      link: https://github.com/Nil369/aksha-diagram
+      icon: github
       variant: secondary
 ---
 
@@ -41,7 +41,7 @@ import bannerSvg from '../../assets/banner.svg';
 Write clean, readable text inside fenced ```` ```ad ```` blocks—complete with newspaper-style text wrapping (`left`, `right`, `center`), captions, and themes—or build diagrams programmatically in TypeScript with `new AkshaDiagram()`.
 
 <Tabs>
-  <TabItem label="Markdown Fence (```ad)">
+  <TabItem label="Markdown Fence (```ad)" icon="seti:markdown">
 ````markdown {1} title="article.md"
 ```ad right width="45%" caption="Fig 1: Harmonic Oscillator"
 domain physics
@@ -54,7 +54,7 @@ vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")
 Surrounding Markdown text wraps naturally around the diagram in both live editors and HTML-to-PDF exports.
 ````
   </TabItem>
-  <TabItem label="TypeScript API">
+  <TabItem label="TypeScript API" icon="seti:typescript">
 ```ts {3, 10-16} title="oscillator.ts"
 import { AkshaDiagram } from 'aksha-diagrams';
 
@@ -74,7 +74,7 @@ diagram
 const { svg, html } = await diagram.render();
 ```
   </TabItem>
-  <TabItem label="Markdown-it / Remark">
+  <TabItem label="Markdown-it / Remark" icon="puzzle">
 ```ts {2, 6, 9} title="plugins.ts"
 // Markdown-it (live editors & md-to-pdf)
 import MarkdownIt from 'markdown-it';
@@ -154,6 +154,6 @@ import { remarkAkshaDiagrams } from 'aksha-diagrams/remark';
 <div class="aksha-cta-box">
   <h3>Open Source (MIT) — Contributions &amp; Stars Welcome</h3>
   <p>
-    Built for scientists, educators, students, and technical writers. If <code>aksha-diagrams</code> powers your notes, textbooks, or Markdown editor, consider starring the repository and contributing new domain primitives!
+    Built for scientists, educators, students, and technical writers. If <code>aksha-diagrams</code> powers your notes, textbooks, or Markdown editor, <a href="https://github.com/Nil369/aksha-diagram">star the repository on GitHub</a> and contribute new domain primitives!
   </p>
 </div>

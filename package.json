@@ -18,6 +18,14 @@
     "aksha"
   ],
   "license": "MIT",
+  "homepage": "https://github.com/Nil369/aksha-diagram",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nil369/aksha-diagram.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nil369/aksha-diagram/issues"
+  },
   "sideEffects": [
     "./dist/styles.css",
     "./src/styles.css"

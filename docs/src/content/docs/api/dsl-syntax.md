@@ -9,7 +9,7 @@ description: How parseAdScript tokenizes directives, positional/keyword argument
 
 Every command supports **function-call**, **space-separated**, and **mixed positional + keyword** syntax:
 
-```ad {2-4} title="calling-styles.ad"
+```ad title="calling-styles.ad"
 # All three forms are equivalent:
 spring(from=[40, 120], to=[180, 120], coils=8, label="$k$")
 spring([40, 120], [180, 120], 8, label="$k$")
