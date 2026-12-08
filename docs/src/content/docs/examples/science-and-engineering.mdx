@@ -1,0 +1,117 @@
+---
+title: Science & Engineering Examples
+description: Brand-new Physics, Mathematics, Chemistry, Biology, and Geology diagram examples with live previews, PNG download, and vector PDF export.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Fresh, copy-pasteable scientific diagrams across **Physics**, **Mathematics**, **Chemistry**, **Biology**, and **Geology**. Click **Edit DSL** on any preview to tweak parameters, switch themes (`Dark`, `Light`, `Blueprint`, `Paper`), or export **PNG ↓** / **PDF ↓**.
+
+---
+
+## Physics: Inclined Plane & Force Vectors
+
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Inclined Plane Free-Body Diagram"
+      showEditorByDefault={false}
+      meta='center width="92%" caption="Fig 1: Block on a 28-degree inclined plane"'
+      code={`domain physics
+size 540 280
+incline(28, x=90, y=240, width=330, label="28° Slope", showAngle=true, hatch=true)
+mass(215, 112, 62, 42, rotate=-28, label="$m$")
+vector([246, 133], [246, 218], label="$mg$", color="#ef4444")
+vector([246, 133], [285, 59], label="$N$", color="#2563eb")
+vector([246, 133], [180, 168], label="$f_k$", color="#f59e0b")`}
+    />
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
+````markdown title="inclined-plane.md"
+```ad center width="92%" caption="Fig 1: Block on a 28-degree inclined plane"
+domain physics
+size 540 280
+incline(28, x=90, y=240, width=330, label="28° Slope", showAngle=true, hatch=true)
+mass(215, 112, 62, 42, rotate=-28, label="$m$")
+vector([246, 133], [246, 218], label="$mg$", color="#ef4444")
+vector([246, 133], [285, 59], label="$N$", color="#2563eb")
+vector([246, 133], [180, 168], label="$f_k$", color="#f59e0b")
+```
+````
+  </TabItem>
+</Tabs>
+
+## Physics: Wheatstone Bridge / Dual Resistor-Capacitor Loop
+
+<AdLivePreview
+  title="Damped RC Filter Network"
+  showEditorByDefault={false}
+  meta='center width="92%" theme="blueprint" caption="Fig 2: Low-pass RC filter stage"'
+  code={`domain physics
+size 540 240
+line([70, 75], [140, 75], strokeWidth=2)
+resistor([140, 75], [310, 75], label="$R_1 = 4.7\\,\\text{k}\\Omega$")
+line([310, 75], [450, 75], strokeWidth=2)
+capacitor([355, 75], [355, 175], label="$C = 100\\,\\text{nF}$")
+line([70, 175], [450, 175], strokeWidth=2)
+text(70, 56, "V_in", fontSize=12)
+text(450, 56, "V_out", fontSize=12)
+text(450, 194, "GND", fontSize=12)`}
+/>
+
+## Mathematics: Exponential Decay vs Growth Envelope
+
+<AdLivePreview
+  title="Exponential Envelope & Asymptotic Area"
+  showEditorByDefault={false}
+  meta='center width="92%" caption="Fig 3: Exponential growth vs decay curves"'
+  code={`domain math
+size 560 300
+axes(x=[-1, 5], y=[0, 6], grid=true, xLabel="t", yLabel="y(t)")
+area("4 * exp(-0.6 * x)", from=0, to=4.5, color="#0ea5e9", opacity=0.22)
+plot("4 * exp(-0.6 * x)", label="$4e^{-0.6t}$", color="#0ea5e9")
+plot("0.5 * exp(0.45 * x)", label="$0.5e^{0.45t}$", color="#f97316")
+tangent("4 * exp(-0.6 * x)", at=1.2, label="Decay Slope", color="#ef4444")`}
+/>
+
+## Chemistry: Curved Electron Arrows & Nucleophilic Attack
+
+<AdLivePreview
+  title="Curved Arrow Mechanism & Reaction"
+  showEditorByDefault={false}
+  meta='center width="92%" caption="Fig 4: Nucleophilic addition mechanism via SMILES + electron arrows"'
+  code={`domain chem
+size 600 260
+molecule("CC=O", x=130, y=130, scale=0.95, label="Acetaldehyde")
+electronArrow([170, 76], [135, 108], bend=-24, color="#ef4444")
+reactionArrow([235, 130], [375, 130], top="1. Nu-", bottom="2. H3O+")
+molecule("CC(O)CCO", x=485, y=130, scale=0.85, label="Aldol Adduct")`}
+/>
+
+## Biology: Enzyme Pathway with Activation & Inhibition
+
+<AdLivePreview
+  title="Metabolic Feedback Regulation"
+  showEditorByDefault={false}
+  meta='center width="94%" caption="Fig 5: Allosteric feedback inhibition loop"'
+  code={`domain bio
+size 620 240
+pathwayNode("sub", "Glucose", shape="metabolite", x=95, y=115)
+pathwayNode("enzA", "Hexokinase", shape="enzyme", x=275, y=115)
+pathwayNode("prod", "G6P", shape="metabolite", x=475, y=115)
+pathwayEdge("sub", "enzA", type="activate", label="substrate")
+pathwayEdge("enzA", "prod", type="activate", label="catalyze")
+pathwayEdge("prod", "enzA", type="inhibit", bend=-68, label="allosteric inhibition")`}
+/>
+
+## Geology: Topographic Contour Map
+
+<AdLivePreview
+  title="Elevation Contour Map"
+  showEditorByDefault={false}
+  meta='center width="90%" caption="Fig 6: Nested topographic elevation rings"'
+  code={`domain geo
+size 540 320
+contourMap(270, 165, rings=6, interval=50, baseElevation=100, title="Summit Topographic Contours (m)")`}
+/>

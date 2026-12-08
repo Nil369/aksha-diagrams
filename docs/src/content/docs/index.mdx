@@ -28,6 +28,9 @@ export const heroPresets = [
     id: 'physics',
     label: 'Physics: Harmonic Oscillator',
     meta: 'center width="90%" caption="Fig 1: Harmonic Oscillator"',
+    articleTitle: 'Simple Harmonic Motion: Restoring Force in a Mass-Spring Oscillator',
+    articleText:
+      'According to Hooke\'s Law, an ideal helical spring displaced by distance x exerts a linear restoring force F = -kx proportional and opposite to displacement, producing sinusoidal oscillation around equilibrium.',
     code: `domain physics
 size 500 240
 wall(40, 40, 160, orientation="vertical")
@@ -80,6 +83,9 @@ heatmap(matrix=[[1.0,0.6,0.4,-0.2],[0.6,1.0,0.8,-0.5],[0.4,0.8,1.0,0.1],[-0.2,-0
     id: 'pie',
     label: 'Charts: Pie & Donut Share',
     meta: 'center width="90%" caption="Fig 6: Device Traffic Share"',
+    articleTitle: 'Web Telemetry Distribution Across Client Form Factors',
+    articleText:
+      'Understanding traffic composition across desktop, mobile, and tablet clients guides responsive layout breakpoints and vector diagram viewport budgets.',
     code: `domain data
 size 540 300
 slice("Desktop", 48)
@@ -130,6 +136,8 @@ edge("mq", "db", weight=2, label="Persist")`,
 ];
 
 <div class="aksha-pill-row">
+  <a class="aksha-pill" href="./examples/playground/">🧪 Mini Playground &amp; PDF</a>
+  <a class="aksha-pill" href="./examples/all-diagrams/">✨ All Examples</a>
   <a class="aksha-pill" href="./charts/bar-charts/">📈 Charts &amp; Plots</a>
   <a class="aksha-pill" href="./domains/physics/">⚛️ Physics</a>
   <a class="aksha-pill" href="./domains/math/">📐 Mathematics</a>
@@ -146,7 +154,9 @@ edge("mq", "db", weight=2, label="Persist")`,
 
 ## One Fence Tag. Seven Scientific & Engineering Domains.
 
-Write clean, readable text inside fenced ```` ```ad ```` blocks—complete with newspaper-style text wrapping (`left`, `right`, `center`), captions, and themes—or build diagrams programmatically in TypeScript with `new AkshaDiagram()`.
+Write clean, readable **DSL (Domain-Specific Language)** text inside fenced ```` ```ad ```` blocks—complete with newspaper-style text wrapping (`left`, `right`, `center`), captions, PNG &amp; vector PDF export, and themes—or build diagrams programmatically in TypeScript with `new AkshaDiagram()`.
+
+Looking for more inspiration? Explore the [Examples Gallery](./examples/all-diagrams/) or launch the full-screen [Mini Playground &amp; PDF Export](./examples/playground/).
 
 <Tabs>
   <TabItem label="Live Preview" icon="laptop">
@@ -155,6 +165,7 @@ Write clean, readable text inside fenced ```` ```ad ```` blocks—complete with 
       code={heroPresets[0].code}
       meta={heroPresets[0].meta}
       presets={heroPresets}
+      defaultView="article"
     />
   </TabItem>
   <TabItem label="Markdown Fence (```ad)" icon="seti:markdown">

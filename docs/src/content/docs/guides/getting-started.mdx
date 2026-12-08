@@ -6,7 +6,9 @@ description: Install aksha-diagrams and render your first vector diagram in Mark
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-`aksha-diagrams` is a zero-config TypeScript library that compiles concise line-based DSL scripts (inside ```` ```ad ```` Markdown code fences) or fluent TypeScript calls (`new AkshaDiagram()`) into publication-quality vector SVGs.
+`aksha-diagrams` is a zero-config TypeScript library that compiles concise line-based **DSL (Domain-Specific Language)** scripts inside ```` ```ad ```` Markdown code fences—or fluent TypeScript calls (`new AkshaDiagram()`)—into publication-quality vector SVGs.
+
+> **What is a DSL?** **DSL** stands for **Domain-Specific Language**: a human-friendly shorthand syntax designed specifically for expressing diagrams (like `spring(...)`, `molecule("CCO")`, or `pieChart(...)`) instead of writing raw SVG markup. You can try it live in the [Mini Playground & PDF Export](/examples/playground/) or read the [DSL Syntax Reference](/api/dsl-syntax/).
 
 It is designed specifically for:
 - **React Markdown Editors** (such as [Aksha MD Editor](https://aksha-md-editor-docs.akashhalder.in/))

@@ -1,9 +1,21 @@
 ---
 title: DSL Syntax & Parser
-description: How parseAdScript tokenizes directives, positional/keyword arguments, points, and nested groups.
+description: What DSL (Domain-Specific Language) means in aksha-diagrams and how parseAdScript tokenizes directives, arguments, points, and nested groups.
 ---
 
-`parseAdScript(script)` is a forgiving, line-based DSL parser designed for humans writing diagrams inside Markdown fences.
+## What Does "DSL" Stand For?
+
+**DSL** stands for **Domain-Specific Language**—a compact, readable mini-language tailored specifically to one problem domain rather than general-purpose programming.
+
+In `aksha-diagrams`, the **Aksha Diagram DSL** lets you describe complex Physics, Chemistry, Math, Biology, Data Visualization, Geology, and Architecture illustrations in a few plain-text lines inside ```` ```ad ```` Markdown code blocks instead of hand-writing hundreds of lines of verbose `<svg>`, `<path>`, `<defs>`, and coordinate math:
+
+| Approach | Example | Best For |
+| --- | --- | --- |
+| **Raw SVG XML** | `<path d="M40 120 L55 108..." marker-end="url(#arrow)" />` | Low-level vector graphics tools |
+| **Aksha DSL** *(Domain-Specific Language)* | `spring(from=[40, 120], to=[210, 120], coils=9, label="$k$")` | Markdown docs, notes, AI/LLM generation, quick editing |
+| **Programmatic TypeScript API** | `diagram.spring([40, 120], [210, 120], 9, { label: '$k$' })` | Dynamic app state, React components, custom build scripts |
+
+`parseAdScript(script)` is a forgiving, line-based DSL parser designed for humans (and LLMs) writing diagrams inside Markdown fences. Want to experiment interactively? Try the [Interactive Mini Playground & PDF Export](/examples/playground/).
 
 ## Flexible Calling Styles
 

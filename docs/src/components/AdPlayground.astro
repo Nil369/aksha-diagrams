@@ -1,0 +1,315 @@
+---
+import { renderMarkdownArticle } from '../lib/renderMarkdownArticle';
+import { buildDefaultMarkdownDoc } from '../lib/exportMedia';
+
+export interface PlaygroundPreset {
+  id: string;
+  category: string;
+  label: string;
+  meta: string;
+  articleTitle?: string;
+  articleText?: string;
+  markdown?: string;
+  code: string;
+}
+
+interface Props {
+  presets: PlaygroundPreset[];
+  defaultPresetId?: string;
+}
+
+const { presets, defaultPresetId } = Astro.props;
+const activePreset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
+
+const getPresetMarkdown = (p: PlaygroundPreset) =>
+  p.markdown?.trim() ??
+  buildDefaultMarkdownDoc({
+    title: p.label,
+    domain: '',
+    code: p.code.trim(),
+    meta: p.meta,
+    articleTitle: p.articleTitle,
+    articleText: p.articleText,
+  });
+
+const initialMarkdown = getPresetMarkdown(activePreset);
+const initial = await renderMarkdownArticle(initialMarkdown);
+const serializedPresets = presets.map((p) => ({
+  id: p.id,
+  category: p.category,
+  label: p.label,
+  markdown: getPresetMarkdown(p),
+}));
+---
+
+<aksha-mini-playground
+  class="ad-pg-shell not-content"
+  data-presets={JSON.stringify(serializedPresets)}
+  data-default-id={activePreset.id}
+>
+  <div class="ad-pg-header">
+    <div class="ad-pg-brand">
+      <span class="ad-live-dot" aria-hidden="true"></span>
+      <strong>Markdown + <code>```ad</code> Playground</strong>
+      <span class="ad-pg-badge">PCMB + Charts + Arch</span>
+    </div>
+
+    <div class="ad-pg-controls">
+      <select class="ad-live-select ad-pg-preset" aria-label="Choose Markdown article preset">
+        {presets.map((p) => (
+          <option value={p.id} selected={p.id === activePreset.id}>
+            {p.category}: {p.label}
+          </option>
+        ))}
+      </select>
+
+      <select class="ad-live-select ad-pg-theme" aria-label="Diagram theme">
+        <option value="default" selected>Theme: Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="blueprint">Blueprint</option>
+        <option value="paper">Paper</option>
+      </select>
+
+      <button type="button" class="ad-live-btn ad-pg-reset" title="Reset Markdown">Reset</button>
+      <button type="button" class="ad-live-btn ad-pg-png" title="Download diagram PNG">
+        PNG ↓
+      </button>
+      <button
+        type="button"
+        class="ad-live-btn ad-pg-pdf-primary ad-pg-pdf"
+        title="Print / Export 1-page PDF Article"
+      >
+        Print / Export PDF ↓
+      </button>
+    </div>
+  </div>
+
+  <div class="ad-pg-grid">
+    <div class="ad-pg-editor-pane">
+      <div class="ad-pg-subbar">
+        <span>Markdown + <code>```ad</code> Editor</span>
+        <div class="ad-pg-align-bar">
+          <button type="button" class="ad-pg-chip" data-align="left" data-width="48%">
+            Left 48%
+          </button>
+          <button type="button" class="ad-pg-chip" data-align="center" data-width="92%">
+            Center 92%
+          </button>
+          <button type="button" class="ad-pg-chip" data-align="right" data-width="48%">
+            Right 48%
+          </button>
+        </div>
+      </div>
+
+      <textarea
+        class="ad-code-textarea ad-pg-textarea"
+        spellcheck="false"
+        aria-label="Markdown and Aksha Diagram DSL editor"
+      >{initialMarkdown}</textarea>
+
+      <div class="ad-live-status ad-pg-status">
+        Rendered Markdown + vector SVG in {initial.elapsedMs} ms
+      </div>
+    </div>
+
+    <div class="ad-pg-preview-pane">
+      <div class="ad-pg-subbar">
+        <span>Live Preview (Text-Wrapped &amp; Print-Ready)</span>
+        <span class="ad-pg-hint">Edit Markdown on the left or click Print / Export PDF</span>
+      </div>
+      <article
+        class="ad-md-article ad-pg-md-preview"
+        data-stage-theme="default"
+        set:html={initial.html}
+      />
+    </div>
+  </div>
+</aksha-mini-playground>
+
+<script>
+  import { renderMarkdownArticle } from '../lib/renderMarkdownArticle';
+  import {
+    exportMarkdownHtmlAsPdf,
+    exportSvgAsPng,
+    resolveEffectiveTheme,
+    THEME_PALETTES,
+  } from '../lib/exportMedia';
+
+  interface SerializedPreset {
+    id: string;
+    category: string;
+    label: string;
+    markdown: string;
+  }
+
+  function applyArticleThemeVars(el: HTMLElement, selectedTheme: string) {
+    el.setAttribute('data-stage-theme', selectedTheme);
+    if (selectedTheme === 'dark' || selectedTheme === 'light') {
+      const p = THEME_PALETTES[selectedTheme];
+      el.style.setProperty('--ad-fg', p.fg);
+      el.style.setProperty('--ad-bg', p.bg);
+      el.style.setProperty('--ad-muted', p.muted);
+      el.style.setProperty('--ad-surface', p.surface);
+      el.style.setProperty('--ad-border', p.border);
+      el.style.backgroundColor = p.bg;
+      el.style.color = p.fg;
+    } else if (selectedTheme === 'blueprint' || selectedTheme === 'paper') {
+      const p = THEME_PALETTES[selectedTheme];
+      el.style.removeProperty('--ad-fg');
+      el.style.removeProperty('--ad-bg');
+      el.style.removeProperty('--ad-muted');
+      el.style.removeProperty('--ad-surface');
+      el.style.removeProperty('--ad-border');
+      el.style.backgroundColor = p.bg;
+      el.style.color = p.fg;
+    } else {
+      el.style.removeProperty('--ad-fg');
+      el.style.removeProperty('--ad-bg');
+      el.style.removeProperty('--ad-muted');
+      el.style.removeProperty('--ad-surface');
+      el.style.removeProperty('--ad-border');
+      el.style.removeProperty('background-color');
+      el.style.removeProperty('color');
+    }
+  }
+
+  function initPlayground(root: HTMLElement) {
+    if (root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    let presets: SerializedPreset[] = [];
+    try {
+      presets = root.dataset.presets ? JSON.parse(root.dataset.presets) : [];
+    } catch {
+      presets = [];
+    }
+
+    const presetSelect = root.querySelector('.ad-pg-preset') as HTMLSelectElement | null;
+    const themeSelect = root.querySelector('.ad-pg-theme') as HTMLSelectElement | null;
+    const resetBtn = root.querySelector('.ad-pg-reset') as HTMLButtonElement | null;
+    const pngBtn = root.querySelector('.ad-pg-png') as HTMLButtonElement | null;
+    const pdfBtn = root.querySelector('.ad-pg-pdf') as HTMLButtonElement | null;
+    const textarea = root.querySelector('.ad-pg-textarea') as HTMLTextAreaElement | null;
+    const previewEl = root.querySelector('.ad-pg-md-preview') as HTMLElement | null;
+    const statusEl = root.querySelector('.ad-pg-status') as HTMLElement | null;
+    const alignChips = root.querySelectorAll('.ad-pg-chip');
+
+    if (!textarea || !previewEl) return;
+
+    let token = 0;
+    let timer: number | undefined;
+    const currentPreset = () => presets.find((p) => p.id === presetSelect?.value) ?? presets[0];
+
+    const runRender = async () => {
+      const id = ++token;
+      const selectedTheme = themeSelect?.value ?? 'default';
+      applyArticleThemeVars(previewEl, selectedTheme);
+
+      try {
+        const res = await renderMarkdownArticle(textarea.value, selectedTheme);
+        if (id !== token) return;
+        previewEl.innerHTML = res.html;
+        if (statusEl) {
+          statusEl.textContent = `Rendered Markdown + SVG in ${res.elapsedMs} ms`;
+        }
+      } catch (err) {
+        if (id !== token) return;
+        if (statusEl) {
+          statusEl.textContent = `Syntax note: ${err instanceof Error ? err.message : String(err)}`;
+        }
+      }
+    };
+
+    const scheduleRender = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void runRender(), 120);
+    };
+
+    textarea.addEventListener('input', scheduleRender);
+    themeSelect?.addEventListener('change', () => void runRender());
+
+    presetSelect?.addEventListener('change', () => {
+      const p = currentPreset();
+      if (!p) return;
+      textarea.value = p.markdown;
+      void runRender();
+    });
+
+    alignChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const align = chip.getAttribute('data-align') ?? 'right';
+        const width = chip.getAttribute('data-width') ?? '48%';
+        textarea.value = textarea.value.replace(/```ad([^\n]*)/, (_full, attrs: string) => {
+          const cleaned = attrs
+            .replace(/\b(?:left|right|center)\b/gi, '')
+            .replace(/\bwidth\s*=\s*(?:"[^"]*"|'[^']*'|\S+)/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          return `\`\`\`ad ${align} width="${width}" ${cleaned}`.trim();
+        });
+        void runRender();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      const p = currentPreset();
+      if (!p) return;
+      textarea.value = p.markdown;
+      if (themeSelect) themeSelect.value = 'default';
+      void runRender();
+    });
+
+    pngBtn?.addEventListener('click', async () => {
+      const svgEl = previewEl.querySelector('svg');
+      if (!svgEl) return;
+      try {
+        const { width, height } = await exportSvgAsPng(
+          svgEl,
+          previewEl,
+          themeSelect?.value ?? 'default',
+          `aksha-${currentPreset()?.id ?? 'diagram'}.png`
+        );
+        if (statusEl) {
+          statusEl.textContent = `Downloaded ${width}×${height} high-res PNG`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = err instanceof Error ? err.message : 'PNG export failed';
+        }
+      }
+    });
+
+    pdfBtn?.addEventListener('click', () => {
+      const svgEl = previewEl.querySelector('svg');
+      const selectedTheme = themeSelect?.value ?? 'default';
+      const effectiveTheme = svgEl ? resolveEffectiveTheme(svgEl, selectedTheme) : selectedTheme;
+      exportMarkdownHtmlAsPdf({
+        renderedHtml: previewEl.innerHTML,
+        theme: effectiveTheme,
+        documentTitle: currentPreset()?.label ?? 'aksha-diagrams Article',
+      });
+      if (statusEl) {
+        statusEl.textContent = 'Opened 1-page Print / Export PDF view';
+      }
+    });
+  }
+
+  class AkshaMiniPlayground extends HTMLElement {
+    connectedCallback() {
+      initPlayground(this);
+    }
+  }
+
+  if (!customElements.get('aksha-mini-playground')) {
+    customElements.define('aksha-mini-playground', AkshaMiniPlayground);
+  }
+
+  const initAllPlaygrounds = () => {
+    document.querySelectorAll('aksha-mini-playground').forEach((el) => {
+      initPlayground(el as HTMLElement);
+    });
+  };
+  document.addEventListener('astro:page-load', initAllPlaygrounds);
+  if (document.readyState !== 'loading') initAllPlaygrounds();
+</script>

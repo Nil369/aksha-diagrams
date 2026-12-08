@@ -199,6 +199,9 @@ export default defineConfig({
       description:
         'Zero-config TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, Data Visualization, Geology, and Software Engineering.',
       favicon: '/favicon.svg',
+      components: {
+        SocialIcons: './src/components/SocialIcons.astro',
+      },
       logo: {
         src: './src/assets/logo.svg',
         alt: 'aksha-diagrams logo',
@@ -208,7 +211,33 @@ export default defineConfig({
           icon: 'github',
           label: 'GitHub',
           href: 'https://github.com/Nil369/aksha-diagram',
+          target: '_blank',
         },
+        {
+          icon: 'x.com',
+          label: 'X (Twitter)',
+          href: 'https://x.com/HalderXi/',
+          target: '_blank',
+        },
+        {
+          icon: 'linkedin',
+          label: 'LinkedIn',
+          href: 'https://www.linkedin.com/in/akash-halder-nil/',
+          target: '_blank',
+        },
+        {
+          icon: 'youtube',
+          label: 'YouTube',
+          href: 'https://www.youtube.com/@AkashCodingHub',
+          target: '_blank',
+        },
+        {
+          icon: 'external',
+          label: 'Business Website',
+          href: 'https://akashhalder.in/',
+          target: '_blank',
+        },
+
       ],
       head: [
         {
@@ -275,6 +304,7 @@ export default defineConfig({
         },
         {
           label: 'DSL & Core API',
+          collapsed: true,
           items: [
             { label: 'DSL Syntax & Parser', slug: 'api/dsl-syntax' },
             { label: 'Core Primitives', slug: 'api/core-primitives' },
@@ -283,6 +313,8 @@ export default defineConfig({
         },
         {
           label: 'Charts & Data Plots',
+          collapsed: true,
+          badge: { text: 'New', variant: 'note' },
           items: [
             { label: 'Bar & Grouped Charts', slug: 'charts/bar-charts' },
             { label: 'Line & Area Charts', slug: 'charts/line-and-area' },
@@ -292,6 +324,7 @@ export default defineConfig({
         },
         {
           label: 'Domain Modules (PCMB + Data + Geo + Arch)',
+          collapsed: true,
           items: [
             { label: 'Physics (Mechanics, Circuits, Optics)', slug: 'domains/physics' },
             { label: 'Mathematics (Plots, Calculus, Geometry)', slug: 'domains/math' },
@@ -303,7 +336,22 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Examples',
+          badge: { text: 'New', variant: 'tip' },
+          items: [
+            {
+              label: 'Interactive Mini Playground & PDF',
+              slug: 'examples/playground',
+              badge: { text: 'New', variant: 'success' },
+            },
+            { label: 'All Diagrams Gallery', slug: 'examples/all-diagrams' },
+            { label: 'Science & Engineering Showcase', slug: 'examples/science-and-engineering' },
+            { label: 'Charts, Architecture & Visuals', slug: 'examples/charts-and-visuals' },
+          ],
+        },
+        {
           label: 'Integrations & Tooling',
+          collapsed: true,
           items: [
             { label: 'Unified / Remark Plugin', slug: 'integrations/remark' },
             { label: 'Markdown-it Plugin', slug: 'integrations/markdown-it' },

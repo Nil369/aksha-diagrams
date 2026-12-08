@@ -1,0 +1,278 @@
+---
+title: Interactive Mini Playground & PDF Export
+description: Try any aksha-diagrams DSL (Domain-Specific Language) script live, test Markdown text wrapping layouts, and export crisp PNG images or print-ready vector PDFs.
+---
+
+import AdPlayground from '../../../components/AdPlayground.astro';
+
+export const playgroundPresets = [
+  {
+    id: 'atwood-physics',
+    category: 'Physics',
+    label: 'Atwood Pulley & Hanging Masses',
+    meta: 'right width="48%" caption="Fig 1: Atwood Machine ($m_2 > m_1$)"',
+    articleTitle: 'Classical Mechanics: Tension in an Atwood Machine',
+    articleText:
+      'Consider two blocks of mass m1 and m2 connected by an inextensible massless string passing over a frictionless pulley. Because the string constraint couples both accelerations symmetrically, tension T sits strictly between m1*g and m2*g.',
+    code: `domain physics
+size 520 320
+wall(170, 28, 180, orientation="horizontal")
+pulley(260, 74, 28, anchor="top", label="Pulley")
+line([232, 74], [232, 170], stroke="#64748b", strokeWidth=2)
+line([288, 74], [288, 200], stroke="#64748b", strokeWidth=2)
+mass(204, 170, 56, 48, label="$m_1$")
+mass(260, 200, 56, 56, label="$m_2$")
+vector([232, 168], [232, 118], label="$T$", color="#2563eb")
+vector([288, 258], [288, 304], label="$m_2 g$", color="#ef4444")`,
+  },
+  {
+    id: 'rlc-circuit',
+    category: 'Physics',
+    label: 'Series RC Circuit',
+    meta: 'center width="90%" caption="Fig 2: Series Resistor-Capacitor Loop"',
+    articleTitle: 'Transient Response of a Series RC Network',
+    articleText:
+      'Charging a capacitor through resistor R follows an exponential curve governed by the time constant tau = R * C. Switch themes to Blueprint to preview schematic-style rendering.',
+    code: `domain physics
+size 540 240
+line([90, 70], [160, 70], strokeWidth=2)
+resistor([160, 70], [300, 70], label="$R = 10\\,\\Omega$")
+line([300, 70], [430, 70], strokeWidth=2)
+line([430, 70], [430, 170], strokeWidth=2)
+capacitor([430, 170], [260, 170], label="$C = 470\\,\\mu F$")
+line([260, 170], [90, 170], strokeWidth=2)
+line([90, 170], [90, 70], strokeWidth=2)
+text(120, 120, "$V_{in}$", fontSize=14)`,
+  },
+  {
+    id: 'taylor-math',
+    category: 'Math',
+    label: 'Taylor Series + Tangent Slope',
+    meta: 'left width="50%" caption="Fig 3: Sine vs 3rd-Order Taylor Polynomial"',
+    articleTitle: 'Polynomial Approximation Near the Origin',
+    articleText:
+      'Near x = 0, the third-degree Maclaurin polynomial x - x^3/6 tracks sin(x) remarkably closely before diverging near |x| > 2.5. The green shaded region highlights integrated area.',
+    code: `domain math
+size 560 320
+axes(x=[-4, 4], y=[-1.6, 1.6], grid=true, xLabel="x", yLabel="f(x)")
+area("sin(x)", from=0, to=3.14159, color="#10b981", opacity=0.22)
+plot("sin(x)", label="$\\\\sin(x)$", color="#2563eb")
+plot("x - (x^3)/6", label="$x - x^3/6$", color="#f59e0b", dash="6 4")
+tangent("sin(x)", at=1.0, label="Tangent at x=1", color="#ef4444")`,
+  },
+  {
+    id: 'geometry-triangle',
+    category: 'Math',
+    label: 'Right Triangle Trigonometry',
+    meta: 'center width="86%" caption="Fig 4: 3-4-5 Right Triangle"',
+    articleTitle: 'Euclidean Geometry & Angle Annotations',
+    articleText:
+      'Triangle and angleArc primitives render directly in mathematical coordinate space with clean vertex labels and right-angle square markers.',
+    code: `domain math
+size 500 300
+axes(x=[-1, 6], y=[-1, 4.5], grid=true)
+triangle(A=[0, 0], B=[4, 0], C=[0, 3], labels=["A", "B", "C"], coords="math", angles=true)
+angleArc(vertex=[0, 0], p1=[4, 0], p2=[0, 3], rightAngle=true, coords="math")`,
+  },
+  {
+    id: 'aspirin-chem',
+    category: 'Chemistry',
+    label: 'Aspirin & Salicylic Conversion',
+    meta: 'center width="94%" caption="Fig 5: Acetylsalicylic Acid Synthesis"',
+    articleTitle: 'Organic Synthesis from SMILES Notation',
+    articleText:
+      'aksha-diagrams converts SMILES strings synchronously via OpenChemLib into clean vector skeletal structures with heteroatom coloring and reaction arrows.',
+    code: `domain chem
+size 580 250
+molecule("O=C(O)c1ccccc1O", x=125, y=115, scale=0.85, label="Salicylic Acid")
+reactionArrow([215, 115], [365, 115], top="Ac2O", bottom="H3PO4")
+molecule("CC(=O)Oc1ccccc1C(=O)O", x=465, y=115, scale=0.8, label="Aspirin")`,
+  },
+  {
+    id: 'dna-signaling',
+    category: 'Biology',
+    label: 'Membrane Receptor & DNA Helix',
+    meta: 'right width="50%" caption="Fig 6: Signal Transduction to Transcription"',
+    articleTitle: 'Cellular Signal Cascade',
+    articleText:
+      'Extracellular ligands trigger transmembrane receptors, activating cytosolic kinases that ultimately regulate DNA transcription in the nucleus.',
+    code: `domain bio
+size 600 250
+bilayer(from=[25, 65], to=[275, 65], spacing=15, wave=5)
+dna(x=315, y=65, length=255, turns=3)
+pathwayNode("rtk", "RTK Receptor", shape="receptor", x=145, y=185)
+pathwayNode("erk", "ERK1/2 Kinase", shape="enzyme", x=350, y=185)
+pathwayNode("tf", "Gene Target", shape="metabolite", x=520, y=185)
+pathwayEdge("rtk", "erk", type="activate", label="activate")
+pathwayEdge("erk", "tf", type="activate", label="transcribe")`,
+  },
+  {
+    id: 'grouped-bars',
+    category: 'Charts',
+    label: 'Grouped Bar Chart',
+    meta: 'center width="90%" caption="Fig 7: Quarterly SaaS Product Growth"',
+    articleTitle: 'Quarterly Revenue Comparison Across Plans',
+    articleText:
+      'Multi-series categorical data can be plotted with one series(...) line per dataset followed by barChart(...), supporting grouped or stacked bars.',
+    code: `domain data
+size 600 330
+series("Starter", [28, 34, 42, 51])
+series("Pro", [46, 55, 68, 82])
+series("Enterprise", [19, 29, 41, 64])
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], title="Quarterly ARR ($k)", yLabel="USD (Thousands)")`,
+  },
+  {
+    id: 'stacked-area-chart',
+    category: 'Charts',
+    label: 'Stacked Area Trend',
+    meta: 'center width="90%" caption="Fig 8: Cloud Compute Cost Breakdown"',
+    articleTitle: 'Cumulative Infrastructure Spend by Service',
+    articleText:
+      'Stacked area charts visualize both individual service contributions and the overall cumulative envelope across sprint milestones.',
+    code: `domain data
+size 600 320
+series("Compute", [30, 34, 38, 45, 48, 52])
+series("Storage", [14, 16, 19, 22, 24, 27])
+series("Bandwidth", [8, 11, 13, 12, 16, 19])
+stackedArea(x=["Jan", "Feb", "Mar", "Apr", "May", "Jun"], title="Cumulative Cloud Spend", xLabel="Month", yLabel="$k / month")`,
+  },
+  {
+    id: 'donut-share',
+    category: 'Charts',
+    label: 'Donut Share Chart',
+    meta: 'left width="48%" caption="Fig 9: Traffic Source Mix"',
+    articleTitle: 'Organic vs Referral Acquisition Mix',
+    articleText:
+      'Donut charts automatically compute percentage labels, slice arc geometry, and color-coordinated legends from concise slice(...) entries.',
+    code: `domain data
+size 540 300
+slice("Organic Search", 46, "#2563eb")
+slice("GitHub", 26, "#7c3aed")
+slice("Docs Direct", 18, "#059669")
+slice("Social", 10, "#f59e0b")
+donutChart(title="Developer Acquisition Channels")`,
+  },
+  {
+    id: 'bubble-portfolio',
+    category: 'Charts',
+    label: '3D Bubble Plot',
+    meta: 'center width="92%" caption="Fig 10: Roadmap Impact vs Effort vs Reach"',
+    articleTitle: 'Prioritizing Features Across Three Dimensions',
+    articleText:
+      'Bubble plots encode X effort, Y adoption score, and Z user reach simultaneously via proportional circle area scaling.',
+    code: `domain data
+size 580 330
+bubble(1.4, 32, 16, "CLI")
+bubble(2.3, 64, 32, "Playground")
+bubble(3.6, 52, 24, "Remark")
+bubble(4.4, 84, 42, "Charts")
+bubble(2.9, 44, 12, "Themes")
+bubblePlot(title="Feature Impact vs Engineering Effort", xLabel="Effort (Weeks)", yLabel="User Impact Score")`,
+  },
+  {
+    id: 'heatmap-matrix',
+    category: 'Data Viz',
+    label: 'Correlation Heatmap',
+    meta: 'center width="90%" caption="Fig 11: Sensor Telemetry Correlation Matrix"',
+    articleTitle: 'Multivariate Sensor Correlation',
+    articleText:
+      'Diverging color scales map strong positive correlations to crimson and negative correlations to deep cobalt with crisp cell annotations.',
+    code: `domain data
+size 560 360
+heatmap(matrix=[[1.0,0.82,-0.35,0.44],[-0.2,1.0,-0.68,0.31],[-0.35,-0.68,1.0,-0.49],[0.44,0.31,-0.49,1.0]], rows=["Temp","Humidity","Wind","Solar"], cols=["Temp","Humidity","Wind","Solar"], title="Weather Telemetry Correlation", scaleLabel="r")`,
+  },
+  {
+    id: 'flow-compare',
+    category: 'Data Viz',
+    label: 'Workflow Pipeline Steps',
+    meta: 'center width="95%" caption="Fig 12: Compilation Pipeline"',
+    articleTitle: 'Zero-DOM Compiler Pipeline',
+    articleText:
+      'Explanatory diagrams like flowSteps, compareCards, perspective, and textureSphere turn architecture notes into clear visual summaries.',
+    code: `domain data
+size 640 200
+flowSteps(steps=["Markdown ad", "DSL Parser", "Domain Layout", "Vector SVG", "PNG / PDF"], direction="horizontal")`,
+  },
+  {
+    id: 'geology-fault',
+    category: 'Geology',
+    label: 'Reverse Fault & Folded Strata',
+    meta: 'center width="94%" caption="Fig 13: Thrust Faulted Sedimentary Sequence"',
+    articleTitle: 'Structural Geology Cross-Section',
+    articleText:
+      'Lithologic patterns for sandstone, limestone, shale, and conglomerate are built into vector SVG hatch fills with clean hanging-wall displacement.',
+    code: `domain geo
+size 580 320
+layer("Alluvium", lithology="alluvium", thickness=0.9)
+layer("Sandstone", lithology="sandstone", thickness=1.2)
+layer("Limestone", lithology="limestone", thickness=1.3)
+layer("Shale", lithology="shale", thickness=1.1)
+fault("reverse", throw=28, title="Compressional Reverse Fault Cross-Section")`,
+  },
+  {
+    id: 'geology-block',
+    category: 'Geology',
+    label: '3D Block Diagram + Magma Intrusion',
+    meta: 'center width="92%" caption="Fig 14: Isometric Crustal Block"',
+    articleTitle: '3D Isometric Stratigraphy',
+    articleText:
+      'Render three-dimensional block models complete with optional plutonic magma intrusions and depth projections.',
+    code: `domain geo
+size 580 320
+layer("Sandstone", lithology="sandstone", thickness=1.1)
+layer("Limestone", lithology="limestone", thickness=1.2)
+layer("Shale", lithology="shale", thickness=1.1)
+layer("Granite", lithology="granite", thickness=1.4)
+geoBlock(depth=60, intrusion=true, title="3D Crustal Block with Pluton Intrusion")`,
+  },
+  {
+    id: 'arch-elk',
+    category: 'Architecture',
+    label: 'Event-Driven Cloud Mesh (ELK)',
+    meta: 'center width="95%" theme="blueprint" caption="Fig 15: Automatic ELK Layout"',
+    articleTitle: 'Auto-Routed Service Topology',
+    articleText:
+      'Instead of guessing manual box coordinates, declare nodes and edges once—Eclipse Layout Kernel computes orthogonal routing and spacing automatically.',
+    code: `domain arch
+direction RIGHT
+size 640 280
+node("cdn", "Edge CDN", type="client", sublabel="Cloudflare")
+node("api", "API Gateway", type="service", sublabel="REST / GraphQL")
+node("cache", "Redis", type="cache", sublabel="Hot Keys")
+node("mq", "Kafka", type="queue", sublabel="Events")
+node("db", "Postgres", type="db", sublabel="Primary")
+edge("cdn", "api", weight=2, label="TLS")
+edge("api", "cache", weight=1, label="Lookup", style="dashed")
+edge("api", "mq", weight=3, label="Emit")
+edge("mq", "db", weight=2, label="Commit")`,
+  },
+  {
+    id: 'core-primitives',
+    category: 'Core Primitives',
+    label: 'Groups, Shapes & LaTeX Math',
+    meta: 'center width="90%" caption="Fig 16: Vector Primitives & Native MathJax"',
+    articleTitle: 'Composing Custom Figures with Groups & Math',
+    articleText:
+      'Combine rect, circle, arrow, and math(...) inside transformed group blocks whenever you need bespoke custom schematics.',
+    code: `domain core
+size 540 250
+rect(30, 50, 140, 120, rx=10, label="Input Vector")
+arrow([175, 110], [280, 110], label="Matrix T")
+group(x=295, y=45, rotate=0) {
+  rect(0, 0, 210, 130, rx=12, dash="5 4")
+  math(105, 52, "y = \\\\sigma(Wx + b)", size=17)
+  text(105, 98, "Vector Math Output", fontSize=12)
+}`,
+  },
+];
+
+Try **aksha-diagrams** live in your browser. Choose any domain or chart preset, edit the **DSL (Domain-Specific Language)** script and ```` ```ad ```` header attributes, toggle **View: Article + PDF Wrap** to preview real newspaper-style Markdown text wrapping (`left` / `right` / `center`), and download a **2x PNG** or **clean Vector PDF**.
+
+<AdPlayground presets={playgroundPresets} defaultPresetId="atwood-physics" />
+
+## How PDF Export Works
+
+1. Switch **View** to **Article + PDF Wrap** (or keep **Diagram** for standalone figures) and optionally click **Left 48%**, **Right 48%**, or **Center 92%** to test float wrapping.
+2. Pick any theme (**Auto**, **Light**, **Dark**, **Blueprint**, **Paper**).
+3. Click **Export PDF ↓** to open your browser's print dialog pre-configured with exact color preservation (`print-color-adjust: exact`), A4 margins, and zero sidebar/navbar clutter—then choose **Save as PDF**.
+4. Or click **PNG ↓** at any time to immediately download a high-resolution `2x` retina PNG image with solid theme background.

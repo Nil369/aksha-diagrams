@@ -1,0 +1,57 @@
+---
+import config from 'virtual:starlight/user-config';
+import { Icon } from '@astrojs/starlight/components';
+
+const links = config.social || [];
+---
+
+{
+  links.length > 0 && (
+    <>
+      {links.map(({ label, href, icon }) => {
+        const isWeb =
+          label.toLowerCase().includes('website') ||
+          label.toLowerCase().includes('web') ||
+          href.includes('akashhalder.in');
+        return (
+          <a {href} target="_blank" rel="noopener noreferrer me" class="sl-flex" title={label}>
+            <span class="sr-only">{label}</span>
+            {isWeb ? (
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="width: 1em; height: 1em; font-size: var(--sl-icon-size, 1em);"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              </svg>
+            ) : (
+              <Icon name={icon} />
+            )}
+          </a>
+        );
+      })}
+    </>
+  )
+}
+
+<style>
+  @layer starlight.core {
+    a {
+      color: var(--sl-color-text-accent);
+      padding: 0.5em;
+      margin: -0.5em;
+    }
+    a:hover {
+      opacity: 0.66;
+    }
+  }
+</style>

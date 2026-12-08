@@ -1,0 +1,113 @@
+---
+title: Charts, Architecture & Explanatory Visuals
+description: Brand-new stacked bars, histograms, multi-line trends, pie/donut charts, bubble plots, explanatory cards, 3D spheres, and ELK architecture diagrams.
+---
+
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Explore every chart, explanatory visual, and software architecture layout built into `aksha-diagrams`. Click **Edit DSL**, switch themes, or download **PNG ↓** / **PDF ↓** on any card.
+
+---
+
+## 1. Stacked Bar Chart
+
+<AdLivePreview
+  title="Stacked Release Effort Breakdown"
+  showEditorByDefault={false}
+  meta='center width="90%" caption="Fig 1: Quarterly Engineering Allocation (Stacked)"'
+  code={`domain data
+size 600 340
+series("Core", [32, 38, 44, 40])
+series("Docs", [18, 22, 26, 30])
+series("Testing", [14, 18, 20, 24])
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], stacked=true, title="Engineering Hours by Track", yLabel="Hours")`}
+/>
+
+## 2. Frequency Distribution Histogram
+
+<AdLivePreview
+  title="API Latency Distribution"
+  showEditorByDefault={false}
+  meta='center width="90%" caption="Fig 2: Request latency histogram across 5ms buckets"'
+  code={`domain data
+size 580 310
+histogram(counts=[12, 38, 64, 48, 22, 11, 5], labels=["5ms","10ms","15ms","20ms","25ms","30ms","35ms"], title="API Response Latency Distribution", xLabel="Bucket", yLabel="Requests", color="#7c3aed")`}
+/>
+
+## 3. Multi-Line Trend Chart
+
+<AdLivePreview
+  title="Regional Latency Trend"
+  showEditorByDefault={false}
+  meta='center width="90%" caption="Fig 3: Multi-region p95 response times"'
+  code={`domain data
+size 600 320
+series("US-East", [42, 39, 36, 34, 31, 29])
+series("EU-West", [58, 52, 48, 45, 41, 38])
+series("AP-South", [74, 68, 61, 55, 49, 44])
+lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], title="Global p95 Latency Improvement", xLabel="Month", yLabel="Latency (ms)")`}
+/>
+
+## 4. Sequential Heatmap (Feature Adoption)
+
+<AdLivePreview
+  title="Monthly Cohort Retention Heatmap"
+  showEditorByDefault={false}
+  meta='center width="90%" caption="Fig 4: Sequential blue cohort retention matrix"'
+  code={`domain data
+size 580 340
+heatmap(matrix=[[100,72,58,49,44],[100,76,63,54,48],[100,81,69,61,55],[100,85,74,66,60]], rows=["Q1","Q2","Q3","Q4"], cols=["M0","M1","M2","M3","M4"], palette="sequential", title="Cohort Retention (%)", scaleLabel="%")`}
+/>
+
+## 5. Side-by-Side Comparison Cards & Perspective Depth
+
+<AdLivePreview
+  title="DSL vs Raw SVG Comparison Cards"
+  showEditorByDefault={false}
+  meta='center width="94%" caption="Fig 5: Authoring ergonomics comparison"'
+  code={`domain data
+size 620 250
+compareCards(leftTitle="Aksha DSL", leftSub="Markdown ad fences", leftBullets=["3-8 readable lines", "Automatic ELK & MathJax", "Print/PDF color safe"], leftColor="#7c3aed", rightTitle="Hand-Coded SVG", rightSub="Raw XML paths", rightBullets=["Verbose path coordinates", "Manual defs ID management", "Hard to edit in Markdown"], rightColor="#64748b")`}
+/>
+
+## 6. 3D Geodesic UV Texture Sphere
+
+<AdLivePreview
+  title="3D Texture Sphere Mapping"
+  showEditorByDefault={false}
+  meta='center width="92%" caption="Fig 6: Parametric 2D-to-3D UV sphere texture mapping"'
+  code={`domain data
+size 600 280
+textureSphere(435, 148, 78, label="3-D Textured Sphere", showSourceGrid=true)`}
+/>
+
+## 7. One-Point Perspective Depth Projection
+
+<AdLivePreview
+  title="One-Point Linear Perspective"
+  showEditorByDefault={false}
+  meta='center width="92%" caption="Fig 7: Horizon line and vanishing-point ray projection"'
+  code={`domain data
+size 580 280
+perspective(horizonY=68, vpX=420, count=3, label="Vanishing Point")`}
+/>
+
+## 8. Top-Down Cloud Architecture (`direction DOWN`)
+
+<AdLivePreview
+  title="Kubernetes Ingress & Worker Pipeline"
+  showEditorByDefault={false}
+  meta='center width="94%" theme="dark" caption="Fig 8: Vertical ELK layout (direction DOWN)"'
+  code={`domain arch
+direction DOWN
+size 580 380
+node("lb", "Cloud Load Balancer", type="client")
+node("ing", "API Ingress", type="service")
+node("redis", "Session Cache", type="cache")
+node("worker", "PDF Worker", type="queue")
+node("pg", "Primary DB", type="db")
+edge("lb", "ing", weight=2, label="HTTPS")
+edge("ing", "redis", weight=1, label="Auth", style="dashed")
+edge("ing", "worker", weight=2, label="Render Job")
+edge("worker", "pg", weight=2, label="Audit Log")`}
+/>

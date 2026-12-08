@@ -1,0 +1,109 @@
+---
+title: All Diagrams Gallery
+description: Complete visual tour of every diagram, chart, scientific schematic, and architecture layout you can create with aksha-diagrams.
+---
+
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Here is a complete overview of **everything you can build** in `aksha-diagrams`—using concise **DSL (Domain-Specific Language)** commands inside ```` ```ad ```` fences. Every diagram below is live: click **Edit DSL**, switch themes, or download **PNG ↓** / **PDF ↓**.
+
+Want one unified sandbox with Article Wrapping + PDF preview? Open the [Interactive Mini Playground & PDF Export](/examples/playground/).
+
+## Supported Diagram Capabilities at a Glance
+
+| Category | Built-in Commands | Examples Page |
+| --- | --- | --- |
+| **Physics** | `wall`, `spring`, `mass`, `box`, `pulley`, `incline`, `vector`, `resistor`, `capacitor`, `lens` | [Science & Engineering](/examples/science-and-engineering/) |
+| **Mathematics** | `axes`, `plot`, `area`, `tangent`, `triangle`, `angleArc`, `math` | [Science & Engineering](/examples/science-and-engineering/) |
+| **Chemistry** | `molecule` (SMILES → SVG), `reactionArrow`, `electronArrow` | [Science & Engineering](/examples/science-and-engineering/) |
+| **Biology** | `bilayer`, `dna`, `pathwayNode`, `pathwayEdge` | [Science & Engineering](/examples/science-and-engineering/) |
+| **Geology** | `layer`, `strata`, `fault`, `earthLayers`, `geoBlock`, `contourMap` | [Science & Engineering](/examples/science-and-engineering/) |
+| **Charts & Plots** | `series`, `barChart`, `lineChart`, `stackedArea`, `histogram`, `heatmap`, `pieChart`, `donutChart`, `bubblePlot`, `scatterPlot` | [Charts & Visuals](/examples/charts-and-visuals/) |
+| **Explanatory Visuals** | `flowSteps`, `compareCards`, `perspective`, `textureSphere` | [Charts & Visuals](/examples/charts-and-visuals/) |
+| **Architecture** | `direction`, `node`, `edge` (ELK orthogonal auto-layout) | [Charts & Visuals](/examples/charts-and-visuals/) |
+| **Core Primitives** | `group`, `rect`, `circle`, `ellipse`, `line`, `arrow`, `path`, `text`, `math` | [Core Primitives Reference](/api/core-primitives/) |
+
+---
+
+## 1. Physics: Optical Ray & Lens System
+
+<AdLivePreview
+  title="Converging Convex Lens"
+  showEditorByDefault={false}
+  meta='center width="92%" caption="Converging convex lens with focal length annotations"'
+  code={`domain physics
+size 560 240
+lens(280, 120, type="convex", height=150, focalLength=110, label="Convex Lens (f)")
+arrow([90, 75], [278, 75], color="#ef4444", label="Parallel Ray")
+arrow([282, 75], [470, 165], color="#ef4444")
+arrow([90, 165], [470, 75], color="#2563eb", label="Center Ray")`}
+/>
+
+## 2. Mathematics: Shaded Integral & Tangent
+
+<AdLivePreview
+  title="Calculus: Polynomial Area & Slope"
+  showEditorByDefault={false}
+  meta='center width="92%" caption="Definite integral area under a cubic curve"'
+  code={`domain math
+size 560 300
+axes(x=[-3, 4], y=[-2, 5], grid=true, xLabel="x", yLabel="y")
+area("0.25*x^3 - 0.5*x + 2", from=-1.5, to=2.2, color="#7c3aed", opacity=0.22)
+plot("0.25*x^3 - 0.5*x + 2", label="$\\\\frac{1}{4}x^3 - \\\\frac{1}{2}x + 2$", color="#7c3aed")
+tangent("0.25*x^3 - 0.5*x + 2", at=1.6, label="Tangent Slope", color="#ef4444")`}
+/>
+
+## 3. Chemistry: Aromatic Molecule (Caffeine)
+
+<AdLivePreview
+  title="Caffeine Structure via SMILES"
+  showEditorByDefault={false}
+  meta='center width="88%" caption="Caffeine rendered synchronously from SMILES"'
+  code={`domain chem
+size 500 260
+molecule("CN1C=NC2=C1C(=O)N(C(=O)N2C)C", x=250, y=126, scale=1.05, label="Caffeine (C8H10N4O2)")`}
+/>
+
+## 4. Charts: Multi-Series Bar + Donut + Bubble
+
+<AdLivePreview
+  title="Product Telemetry Bubble Plot"
+  showEditorByDefault={false}
+  meta='center width="92%" caption="3D Bubble Plot encoding Effort, Satisfaction, and Adoption"'
+  code={`domain data
+size 580 320
+bubble(1.3, 44, 18, "Docs")
+bubble(2.4, 72, 34, "Sandbox")
+bubble(3.5, 58, 26, "CLI")
+bubble(4.4, 86, 44, "Diagrams")
+bubblePlot(title="Feature Reach Matrix", xLabel="Complexity", yLabel="Satisfaction")`}
+/>
+
+## 5. Geology: Earth's Concentric Layers
+
+<AdLivePreview
+  title="Internal Structure of the Earth"
+  showEditorByDefault={false}
+  meta='center width="90%" caption="Core, mantle, and crust cross-section"'
+  code={`domain geo
+size 540 330
+earthLayers(270, 175, 130, title="Earth Interior Cross-Section")`}
+/>
+
+## 6. Software Architecture: Service Graph
+
+<AdLivePreview
+  title="Full-Stack Request Flow (ELK Auto-Layout)"
+  showEditorByDefault={false}
+  meta='center width="95%" theme="blueprint" caption="Auto-routed backend architecture"'
+  code={`domain arch
+direction RIGHT
+size 640 260
+node("ui", "Web UI", type="client")
+node("auth", "Auth", type="service")
+node("cache", "Redis", type="cache")
+node("db", "Postgres", type="db")
+edge("ui", "auth", weight=2, label="JWT")
+edge("auth", "cache", weight=1, label="Session", style="dashed")
+edge("auth", "db", weight=2, label="Users")`}
+/>
