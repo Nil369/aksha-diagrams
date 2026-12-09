@@ -1,4 +1,5 @@
 import { AkshaDiagram, normalizePoint } from '../core/canvas.js';
+import { addRadialGradient } from '../core/svgDefs.js';
 import type { Point2D, PointInput } from '../types.js';
 
 export interface BilayerOptions {
@@ -8,6 +9,7 @@ export interface BilayerOptions {
   wave?: number;
   headColor?: string;
   tailColor?: string;
+  proteins?: boolean;
 }
 
 /**
@@ -35,6 +37,16 @@ export function drawBilayer(
 
   const headColor = opts.headColor ?? d.theme.accent;
   const tailColor = opts.tailColor ?? d.theme.muted;
+  const headGrad = addRadialGradient(
+    d,
+    `bilayer-hd-${headColor.replace(/[^a-zA-Z0-9]/g, '')}`,
+    [
+      { offset: '0%', color: '#ffffff', opacity: 0.9 },
+      { offset: '45%', color: headColor, opacity: 0.95 },
+      { offset: '100%', color: d.theme.fg, opacity: 0.75 },
+    ],
+    { cx: '35%', cy: '30%', r: '65%' }
+  );
 
   const ux = dx / len;
   const uy = dy / len;
@@ -42,9 +54,11 @@ export function drawBilayer(
   const ny = ux;
 
   const count = Math.max(2, Math.floor(len / spacing));
+  const midIdx = Math.floor(count / 2);
 
   d.group({ className: 'ad-bio-bilayer' }, () => {
     for (let i = 0; i <= count; i++) {
+      if (opts.proteins && Math.abs(i - midIdx) <= 1) continue;
       const t = i / count;
       const waveOffset = waveAmp ? Math.sin(t * Math.PI * 2) * waveAmp : 0;
       const cx = p1.x + dx * t + nx * waveOffset;
@@ -66,16 +80,30 @@ export function drawBilayer(
 
           d.path(
             `M ${tx0.toFixed(2)} ${ty0.toFixed(2)} Q ${tx1.toFixed(2)} ${ty1.toFixed(2)} ${tx2.toFixed(2)} ${ty2.toFixed(2)}`,
-            { stroke: tailColor, strokeWidth: 1.3 }
+            { stroke: tailColor, strokeWidth: 1.35 }
           );
         }
 
         d.circle(hx, hy, headR, {
-          fill: headColor,
+          fill: headGrad,
           stroke: d.theme.fg,
-          strokeWidth: 1.1,
+          strokeWidth: 0.95,
         });
       }
+    }
+
+    if (opts.proteins) {
+      const tMid = midIdx / count;
+      const wOff = waveAmp ? Math.sin(tMid * Math.PI * 2) * waveAmp : 0;
+      const px = p1.x + dx * tMid + nx * wOff;
+      const py = p1.y + dy * tMid + ny * wOff;
+      const pw = spacing * 2.2;
+      const ph = (halfGap + headR + 6) * 2;
+      const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+      d.group({ transform: `rotate(${ang.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})` }, () => {
+        d.rect(px - pw / 2, py - ph / 2, pw * 0.42, ph, { rx: 6, fill: d.theme.accentSecondary, stroke: d.theme.fg, strokeWidth: 1.3, opacity: 0.9 });
+        d.rect(px + pw * 0.08, py - ph / 2, pw * 0.42, ph, { rx: 6, fill: d.theme.accentSecondary, stroke: d.theme.fg, strokeWidth: 1.3, opacity: 0.9 });
+      });
     }
   });
 }
@@ -132,14 +160,20 @@ export function drawDna(
 
   d.group({ className: 'ad-bio-dna' }, () => {
     for (const rung of rungs) {
-      const mx = (rung.p1.x + rung.p2.x) / 2;
-      const my = (rung.p1.y + rung.p2.y) / 2;
-      d.line(rung.p1.x, rung.p1.y, mx, my, { stroke: d.theme.success, strokeWidth: 1.6 });
-      d.line(mx, my, rung.p2.x, rung.p2.y, { stroke: d.theme.warning, strokeWidth: 1.6 });
+      // Purine (60%) + Pyrimidine (40%) asymmetric base-pair lengths with H-bond gap
+      const split = rung.phase >= 0 ? 0.58 : 0.42;
+      const mx = rung.p1.x + (rung.p2.x - rung.p1.x) * split;
+      const my = rung.p1.y + (rung.p2.y - rung.p1.y) * split;
+      d.line(rung.p1.x, rung.p1.y, mx, my, { stroke: d.theme.success, strokeWidth: 2.1 });
+      d.line(mx, my, rung.p2.x, rung.p2.y, { stroke: d.theme.warning, strokeWidth: 2.1 });
+      d.circle(mx, my, 1.5, { fill: d.theme.bg === 'transparent' ? '#ffffff' : d.theme.bg, stroke: 'none' });
     }
 
-    d.path(strand1.join(' '), { stroke: colorA, strokeWidth: 3.2 });
-    d.path(strand2.join(' '), { stroke: colorB, strokeWidth: 3.2 });
+    // Back-to-front strand shading for crisp 3D double-helix depth
+    d.path(strand1.join(' '), { stroke: colorA, strokeWidth: 4.2, opacity: 0.92 });
+    d.path(strand2.join(' '), { stroke: colorB, strokeWidth: 4.2, opacity: 0.92 });
+    d.path(strand1.join(' '), { stroke: '#ffffff', strokeWidth: 1.1, opacity: 0.35 });
+    d.path(strand2.join(' '), { stroke: '#ffffff', strokeWidth: 1.1, opacity: 0.35 });
   });
 }
 
@@ -321,4 +355,195 @@ export function drawPathwayEdge(
   }
 }
 
+export * from './bioTheme.js';
 export * from './bioAnatomy.js';
+export * from './bioSystems.js';
+export * from './bioPhd.js';
+
+import { drawFigureHeader } from '../core/svgDefs.js';
+import { scopeSvgIds } from '../core/svgFragment.js';
+import { drawSchematicFallback } from '../core/fallback.js';
+import { EBI_ORGAN_ASSETS } from './bioEbiAssets.js';
+import { getBioPalette, isRegionHighlighted, type AnatomyOptions } from './bioTheme.js';
+import {
+  drawDigestiveSystem,
+  drawHumanBrain,
+  drawHumanHeart,
+  drawReproductiveSystem,
+  drawRespiratorySystem,
+} from './bioAnatomy.js';
+import {
+  drawLymphaticSystem,
+  drawMuscularSystem,
+  drawPlantDiagram,
+  drawSkeletalSystem,
+} from './bioSystems.js';
+import {
+  drawActionPotential,
+  drawNephron,
+  drawNeuron,
+  drawSarcomere,
+} from './bioPhd.js';
+
+export type AnatomogramOrgan = keyof typeof EBI_ORGAN_ASSETS;
+
+export interface AnatomogramOptions extends AnatomyOptions {
+  /** Organ key from the bundled EMBL-EBI Apache-2.0 anatomogram dictionary. */
+  organ?: AnatomogramOrgan;
+}
+
+/**
+ * Renders an EMBL-EBI Organ Anatomogram (`brain`, `lung`, `gut`, `nephron`, `kidney`, `liver`, `pancreas`)
+ * with all hardcoded fills/strokes remapped to active `aksha-diagrams` theme tokens and `highlight` support.
+ */
+export function drawAnatomogram(
+  d: AkshaDiagram,
+  organ: AnatomogramOrgan = 'kidney',
+  opts: AnatomogramOptions = {}
+): void {
+  const asset = EBI_ORGAN_ASSETS[organ];
+  if (!asset) {
+    drawSchematicFallback(d, {
+      topic: String(organ),
+      title: opts.title ?? `${String(organ)} — Schematic Fallback`,
+    });
+    return;
+  }
+
+  const pal = getBioPalette(d);
+  const [vx, vy, vw, vh] = asset.viewBox;
+  const availW = d.width - d.padding * 2;
+  const availH = d.height - 64;
+  const scale = opts.scale ?? Math.min(availW / Math.max(1, vw), availH / Math.max(1, vh));
+  const cx = opts.cx ?? d.width / 2;
+  const cy = opts.cy ?? d.height / 2 + 12;
+  const tx = cx - (vw * scale) / 2;
+  const ty = cy - (vh * scale) / 2;
+
+  d.group({ className: `ad-bio-anatomogram ad-bio-anatomogram-${organ}` }, () => {
+    drawFigureHeader(
+      d,
+      opts.title ?? `Organ Anatomogram: ${organ.charAt(0).toUpperCase() + organ.slice(1)}`,
+      'EMBL-EBI Vector Organ Atlas (Theme-Mapped)'
+    );
+
+    const gEl = d.pushGroup({
+      className: 'ad-bio-anatomogram-paths',
+      transform: `translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${scale.toFixed(4)}) translate(${-vx}, ${-vy})`,
+    });
+
+    const scopedMarkup = scopeSvgIds(asset.markup, (raw) => d.nextId(`ebi-${raw}`));
+
+    d.appendMarkup(scopedMarkup, gEl, (tag, attrs) => {
+      if (tag === 'a') return null;
+      const next: Record<string, string> = { ...attrs };
+      const idOrTitle = next.id ?? '';
+      const isHighlighted = isRegionHighlighted(opts.highlight, idOrTitle);
+      const hasHi = Boolean(opts.highlight && opts.highlight.length > 0);
+      if (next.style) {
+        let s = next.style;
+        if (s.includes('#6b5344')) {
+          s = s.replace(/#6b5344/gi, pal.inkMuted);
+        }
+        if (s.includes('#fff')) {
+          s = s.replace(/#fff/gi, pal.paperBg);
+        }
+        if (isHighlighted) {
+          s = `fill:${pal.highlightStroke};fill-opacity:0.65;stroke:${pal.highlightStroke};stroke-width:1.6`;
+        } else if (hasHi && idOrTitle.startsWith('UBERON_')) {
+          s = s.replace(/fill-opacity:\s*[\d.]+/gi, 'fill-opacity:0.18');
+        }
+        next.style = s;
+      }
+      return next;
+    });
+    d.popGroup();
+  });
+}
+
+/**
+ * Unified Biology & Anatomy dispatcher used by `diagram.biology.anatomy(system, opts)`.
+ * Supports all built-in organ systems and anatomical plates, EMBL-EBI organ anatomograms,
+ * and gracefully falls back to an `elkjs`-routed schematic flow diagram for unknown sub-structures.
+ */
+export function drawAnatomy(
+  d: AkshaDiagram,
+  system: string,
+  opts: AnatomyOptions = {}
+): void {
+  const key = system.trim().toLowerCase().replace(/[\s_]+/g, '-');
+  switch (key) {
+    case 'heart':
+    case 'cardiovascular':
+    case 'circulatory':
+      drawHumanHeart(d, opts);
+      return;
+    case 'respiratory':
+    case 'lungs':
+    case 'lung':
+      drawRespiratorySystem(d, opts);
+      return;
+    case 'digestive':
+    case 'gi':
+    case 'gi-tract':
+      drawDigestiveSystem(d, opts);
+      return;
+    case 'brain':
+    case 'nervous':
+      drawHumanBrain(d, opts);
+      return;
+    case 'reproductive':
+    case 'female-reproductive':
+      drawReproductiveSystem(d, { ...opts, type: 'female' });
+      return;
+    case 'male-reproductive':
+      drawReproductiveSystem(d, { ...opts, type: 'male' });
+      return;
+    case 'skeletal':
+    case 'skeleton':
+      drawSkeletalSystem(d, opts);
+      return;
+    case 'muscular':
+    case 'muscles':
+      drawMuscularSystem(d, opts);
+      return;
+    case 'lymphatic':
+    case 'immune':
+      drawLymphaticSystem(d, opts);
+      return;
+    case 'neuron':
+      drawNeuron(d, opts);
+      return;
+    case 'sarcomere':
+      drawSarcomere(d, opts);
+      return;
+    case 'action-potential':
+      drawActionPotential(d, opts);
+      return;
+    case 'nephron':
+      drawNephron(d, opts);
+      return;
+    case 'kidney':
+    case 'liver':
+    case 'pancreas':
+    case 'gut':
+      drawAnatomogram(d, key, opts);
+      return;
+    case 'plant-cell':
+    case 'animal-cell':
+    case 'cell-comparison':
+    case 'plant-vs-animal':
+    case 'leaf':
+    case 'flower':
+    case 'root':
+      drawPlantDiagram(d, { ...opts, type: key === 'plant-cell' ? 'cell' : key });
+      return;
+    default:
+      // Graceful schematic node-edge fallback for unknown anatomical sub-structures
+      drawSchematicFallback(d, {
+        topic: system,
+        title: opts.title ?? `${system} — Anatomical Pathway Schematic`,
+        subtitle: 'Detailed anatomical plate unavailable; auto-routed schematic fallback',
+      });
+  }
+}

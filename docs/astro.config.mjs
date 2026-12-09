@@ -38,7 +38,7 @@ const adLanguageGrammar = {
     {
       name: 'support.function.primitive.ad',
       match:
-        '\\b(?:rect|circle|ellipse|line|arrow|path|polygon|text|math|wall|spring|mass|box|pulley|incline|vector|resistor|capacitor|lens|battery|inductor|diode|transistor|logicGate|pendulum|axes|plot|area|tangent|triangle|angleArc|venn|numberLine|conic|molecule|reactionArrow|electronArrow|orbital|energyDiagram|titrationCurve|bilayer|dna|pathwayNode|pathwayEdge|heart|respiratory|digestive|brain|reproductive|skeletal|muscular|lymphatic|plant|node|edge|series|barChart|lineChart|stackedArea|histogram|heatmap|flowSteps|compareCards|perspective|textureSphere|slice|pieChart|donutChart|bubble|bubblePlot|scatterPlot|layer|strata|fault|earthLayers|geoBlock|contourMap)\\b',
+        '\\b(?:rect|circle|ellipse|line|arrow|path|polygon|text|math|customSvg|embedPath|schematicFallback|wall|spring|mass|box|pulley|incline|freeBody|rayOptics|waveform|fieldLines|vector|resistor|capacitor|lens|battery|inductor|voltageSource|currentSource|ground|diode|transistor|pnJunction|bjt|mosfet|cmosInverter|logicGate|logicCircuit|pendulum|feynman|quantumWell|bandDiagram|spacetime|axes|axes3d|plot|area|riemannSum|tangent|unitCircle|triangle|circleGeometry|angleArc|venn|numberLine|conic|vectorField|surface3d|complexPlane|distribution|commDiagram|molecule|bohr|hybridization|galvanicCell|glassware|reactionArrow|electronArrow|orbital|energyDiagram|titrationCurve|moDiagram|jablonski|phaseDiagram|crystalLattice|bilayer|dna|pathwayNode|pathwayEdge|anatomy|anatomogram|heart|respiratory|digestive|brain|reproductive|skeletal|muscular|lymphatic|plant|neuron|sarcomere|actionPotential|nephron|node|edge|sequenceDiagram|seqMsg|automaton|fsm|fsmState|fsmEdge|neuralNet|series|barChart|lineChart|stackedArea|histogram|heatmap|flowSteps|compareCards|perspective|textureSphere|slice|pieChart|donutChart|bubble|bubblePlot|scatterPlot|violinPlot|boxPlot|rocCurve|rocSeries|forestPlot|study|ridgePlot|radarChart|layer|strata|fault|earthLayers|geoBlock|contourMap)\\b',
     },
     {
       name: 'variable.parameter.ad',
@@ -47,7 +47,7 @@ const adLanguageGrammar = {
     {
       name: 'constant.language.boolean.ad',
       match:
-        '\\b(?:true|false|null|physics|semiconductors|electronics|math|chem|bio|arch|data|geo|core|blueprint|paper|dark|light|default|RIGHT|DOWN|LEFT|UP|normal|reverse|strike-slip|diverging|sequential|convex|concave|activate|inhibit|service|db|queue|client|cache|enzyme|receptor|metabolite|sandstone|limestone|shale|conglomerate|granite|basalt|coal|alluvium|npn|pnp|nmos|pmos|zener|led|photodiode|pn|AND|OR|NOT|NAND|NOR|XOR|XNOR|female|male|cell|flower|photosynthesis|exothermic|endothermic|ellipse|parabola|hyperbola|px|py|sp3)\\b',
+        '\\b(?:true|false|null|physics|semiconductors|electronics|semi|math|maths|mathematics|chem|chemistry|bio|biology|arch|data|geo|core|blueprint|paper|dark|light|default|RIGHT|DOWN|LEFT|UP|normal|reverse|strike-slip|diverging|sequential|viridis|plasma|convex|concave|activate|inhibit|service|db|queue|client|cache|gateway|lambda|storage|lb|enzyme|receptor|metabolite|sandstone|limestone|shale|conglomerate|granite|basalt|coal|alluvium|npn|pnp|nmos|pmos|zener|led|photodiode|pn|mos|hetero|bulk|active|saturation|cutoff|linear|low|high|AND|OR|NOT|NAND|NOR|XOR|XNOR|half-adder|sr-latch|mux2to1|female|male|cell|animal-cell|cell-comparison|plant-vs-animal|flower|leaf|root|photosynthesis|cross-section|external|sagittal|lobes|anterior|posterior|back|kidney|liver|lung|pancreas|stomach|exothermic|endothermic|ellipse|parabola|hyperbola|px|py|sp|sp2|sp3|titration|distillation|beaker|erlenmeyer|round-bottom|convex-lens|concave-lens|concave-mirror|convex-mirror|prism|harmonic|damped|standing|superposition|dipole|parallel-plates|bar-magnet|point-charge|left|right|midpoint|trapezoid|inscribed-angle|tangent-radius|chord-bisector|secant-tangent|qed|compton|pair|beta|higgs|infinite|harmonic|barrier|equilibrium|forward|O2|N2|F2|CO|NO|H2|CO2|H2O|sc|bcc|fcc|student-t|chi2|mlp|transformer)\\b',
     },
     {
       name: 'constant.numeric.ad',
@@ -275,6 +275,14 @@ export default defineConfig({
   site: siteUrl,
   base: basePath,
   vite: {
+    resolve: {
+      alias: {
+        'aksha-diagrams/styles.css': path.resolve('../src/styles.css'),
+        'aksha-diagrams/markdown-it': path.resolve('../src/integrations/markdown-it.ts'),
+        'aksha-diagrams/remark': path.resolve('../src/integrations/remark.ts'),
+        'aksha-diagrams': path.resolve('../src/index.ts'),
+      },
+    },
     optimizeDeps: {
       exclude: ['svgdom'],
     },
@@ -488,6 +496,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'Physics (Mechanics, Circuits, Optics)', slug: 'domains/physics' },
+            { label: 'Semiconductors (MOSFET, BJT, CMOS, ELK)', slug: 'domains/semiconductors' },
             { label: 'Mathematics (Plots, Calculus, Geometry)', slug: 'domains/math' },
             { label: 'Chemistry (SMILES & Mechanisms)', slug: 'domains/chemistry' },
             { label: 'Biology (Membranes, DNA, Pathways)', slug: 'domains/biology' },

@@ -1,0 +1,113 @@
+---
+title: Mathematics
+description: Cartesian coordinate axes, function plots, Riemann sums, unit circles, Euclidean geometry, 3D axes, conics, Venn diagrams, and statistical distributions.
+sidebar:
+  hidden: true
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+The `math` (`mathematics` / `maths`) domain generates publication-ready Cartesian coordinate plots, calculus approximations, trigonometric unit circles, Euclidean constructions, conic sections, 3D vectors, and statistical distributions using `mathjs` expression evaluation and `d3-scale`.
+
+## Plots, Calculus & Geometry
+
+<Tabs>
+  <TabItem label="Plot & Area" icon="star">
+    <AdLivePreview
+      title="Function Plot & Shaded Integral — Live Preview"
+      meta='center width="90%" caption="Fig: Parabolic curve with shaded definite integral and tangent line"'
+      code={`domain math
+size 560 360
+axes(x=[-3,4], y=[-1,6], grid=true)
+area(fn="0.4*x^2 + 0.5", from=0.5, to=2.8)
+plot(fn="0.4*x^2 + 0.5", label="f(x) = 0.4x^2 + 0.5")
+tangent(fn="0.4*x^2 + 0.5", at=2.0)`}
+    />
+  </TabItem>
+  <TabItem label="Unit Circle" icon="star">
+    <AdLivePreview
+      title="Trigonometric Unit Circle — Live Preview"
+      meta='center width="88%" caption="Fig: Unit circle with sin/cos/tan projections at 60°"'
+      code={`domain math
+size 480 420
+unitCircle(angle=60, specialAngles=true, sinCos=true, tan=true, title="Unit Circle (θ = 60°)")`}
+    />
+  </TabItem>
+  <TabItem label="Riemann Sum" icon="star">
+    <AdLivePreview
+      title="Riemann Integral Approximation — Live Preview"
+      meta='center width="90%" caption="Fig: Midpoint Riemann rectangles over [0.4, 3.6]"'
+      code={`domain math
+size 560 360
+riemannSum(fn="0.22*x^2 + 0.5", from=0.4, to=3.6, n=8, method="midpoint", title="Midpoint Riemann Sum")`}
+    />
+  </TabItem>
+  <TabItem label="Circle Geometry" icon="star">
+    <AdLivePreview
+      title="Euclidean Circle Theorems — Live Preview"
+      meta='center width="88%" caption="Fig: Inscribed angle vs. central angle theorem"'
+      code={`domain math
+size 500 400
+circleGeometry(type="inscribed-angle", radius=110, title="Circle Theorems")`}
+    />
+  </TabItem>
+  <TabItem label="3D Axes" icon="star">
+    <AdLivePreview
+      title="3D Coordinate Space — Live Preview"
+      meta='center width="88%" caption="Fig: Isometric 3D axes with reference xy-grid"'
+      code={`domain math
+size 500 400
+axes3d(extent=3, grid=true, title="3D Vector Space")`}
+    />
+  </TabItem>
+  <TabItem label="Conics & Venn" icon="laptop">
+    <AdLivePreview
+      title="Conic Sections — Live Preview"
+      meta='center width="90%" caption="Fig: Ellipse with foci F1 and F2"'
+      code={`domain math
+size 500 360
+conic(type="ellipse", a=140, b=85, showFoci=true)`}
+    />
+  </TabItem>
+</Tabs>
+
+## Programmatic TypeScript API
+
+```ts
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = new AkshaDiagram({ width: 560, height: 360, theme: 'light' });
+diagram.mathematics
+  .unitCircle({ angleDeg: 45, showSpecialAngles: true, showSinCos: true, showTan: true, title: 'Unit Circle' });
+
+const { svg } = diagram.renderSync();
+```
+
+## Primitives Reference
+
+### `axes`, `plot`, `area`, `tangent`
+- `axes(x=[-5,5], y=[-5,5], xStep=1, yStep=1, grid=true, xLabel="x", yLabel="y")`
+- `plot(fn, x=[-5,5], color?, strokeWidth?, dashed?, label?)`
+- `area(fn, from, to, color?, opacity?)`
+- `tangent(fn, at, length=160, color?)`
+
+### `unitCircle`, `riemannSum`, `circleGeometry`, `axes3d`
+- `unitCircle(angle=60, specialAngles=true, sinCos=true, tan=true, title?)`
+- `riemannSum(fn="0.25*x^2 + 0.5", from=0, to=4, n=6, method="left"|"right"|"midpoint"|"trapezoid", title?)`
+- `circleGeometry(type="inscribed-angle"|"tangent-radius"|"chord-bisector"|"secant-tangent", radius=110, title?)`
+- `axes3d(extent=3, grid=true, title?)`
+
+### `triangle`, `angleArc`, `venn`, `numberLine`, `conic`
+- `triangle(x1, y1, x2, y2, x3, y3, labels?, showAngles?, rightAngleAt?)`
+- `angleArc(cx, cy, r, startDeg, endDeg, label?)`
+- `venn(sets=2|3, labels?, intersectionLabel?, title?)`
+- `numberLine(min=-5, max=5, step=1, intervals?)`
+- `conic(type="ellipse"|"parabola"|"hyperbola", a=120, b=75, showFoci=true)`
+
+### `vectorField`, `surface3d`, `complexPlane`, `distribution`, `commDiagram`
+- `vectorField(P, Q, x=[-3,3], y=[-3,3], density=12, streamlines=true, title?)`
+- `surface3d(fn, x=[-5,5], y=[-5,5], grid=18, title?)`
+- `complexPlane(roots=5, contourRadius=1.0, title?)`
+- `distribution(type="normal"|"student-t"|"chi2", mu=0, sigma=1, df=4, shadeFrom?, shadeTo?, title?)`
+- `commDiagram(objects?, title?)`

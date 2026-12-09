@@ -283,4 +283,114 @@ describe('Domain Modules (PCMB + Software Engineering)', () => {
     const conicRes = await renderAd(`domain math\nconic(type="hyperbola", title="Hyperbola")`);
     expect(conicRes.svg).toContain('ad-math-conic');
   });
+
+  it('renders PhD-level Biology, Data Visualization, Physics, Chemistry, Math, and Software Engineering diagrams', async () => {
+    // Medical-atlas Biology gradients/patterns + PhD Biology
+    const heartRes = await renderAd(`domain bio\nheart(title="Heart")`);
+    expect(heartRes.svg).toContain('<linearGradient');
+    expect(heartRes.svg).toContain('Tricuspid valve');
+
+    const muscRes = await renderAd(`domain bio\nmuscular()`);
+    expect(muscRes.svg).toContain('<pattern');
+    expect(muscRes.svg).toContain('Pectoralis major');
+
+    const bioPhdRes = await renderAd(`
+      domain bio
+      neuron(title="Motor Neuron")
+      sarcomere()
+      actionPotential()
+      nephron()
+    `);
+    expect(bioPhdRes.svg).toContain('ad-bio-neuron');
+    expect(bioPhdRes.svg).toContain('ad-bio-sarcomere');
+    expect(bioPhdRes.svg).toContain('ad-bio-action-potential');
+    expect(bioPhdRes.svg).toContain('ad-bio-nephron');
+
+    // PhD Data Visualization (Violin, ROC, Forest, Ridge, Radar, Viridis heatmap, KDE, Smooth spline)
+    const dataPhdRes = await renderAd(`
+      domain data
+      series("Control", [12, 14, 15, 16, 18, 13, 15])
+      series("Treatment", [20, 22, 24, 21, 25, 23, 26])
+      violinPlot(title="Treatment Response", yLabel="Score")
+      rocSeries("Transformer", [[0,0],[0.05,0.72],[0.15,0.88],[0.4,0.96],[1,1]])
+      rocSeries("Baseline", [[0,0],[0.2,0.55],[0.5,0.78],[1,1]])
+      rocCurve(title="ROC Comparison")
+      study("Alpha 2023", 1.45, 1.12, 1.88, 2.0)
+      study("Beta 2024", 1.72, 1.35, 2.18, 3.0)
+      forestPlot(title="Meta-Analysis", summary=[1.58, 1.31, 1.91])
+    `);
+    expect(dataPhdRes.svg).toContain('ad-data-violinplot');
+    expect(dataPhdRes.svg).toContain('ad-data-roccurve');
+    expect(dataPhdRes.svg).toContain('AUC =');
+    expect(dataPhdRes.svg).toContain('ad-data-forestplot');
+
+    const ridgeRadarRes = await renderAd(`
+      domain data
+      series("Epoch 1", [1, 2, 2.5, 3, 2.8, 3.2])
+      series("Epoch 10", [5, 5.5, 6, 6.2, 5.8, 6.4])
+      ridgePlot(title="Training Loss Shift")
+      series("BERT", [82, 78, 88, 74, 80])
+      series("GPT", [91, 86, 84, 89, 87])
+      radarChart(["Reasoning", "Coding", "Math", "Recall", "Speed"], title="LLM Benchmark")
+      heatmap(matrix=[[0.1, 0.9], [0.4, 0.7]], palette="viridis", title="Viridis")
+    `);
+    expect(ridgeRadarRes.svg).toContain('ad-data-ridgeplot');
+    expect(ridgeRadarRes.svg).toContain('ad-data-radarchart');
+    expect(ridgeRadarRes.svg).toContain('ad-data-heatmap');
+
+    // PhD Physics
+    const physPhdRes = await renderAd(`
+      domain physics
+      feynman(type="higgs")
+      quantumWell(type="harmonic", levels=3)
+      bandDiagram(type="pn", bias="equilibrium")
+      spacetime(beta=0.5)
+    `);
+    expect(physPhdRes.svg).toContain('ad-physics-feynman');
+    expect(physPhdRes.svg).toContain('ad-physics-quantum');
+    expect(physPhdRes.svg).toContain('ad-physics-bands');
+    expect(physPhdRes.svg).toContain('ad-physics-spacetime');
+
+    // PhD Chemistry
+    const chemPhdRes = await renderAd(`
+      domain chem
+      moDiagram(molecule="O2")
+      jablonski()
+      phaseDiagram(substance="H2O")
+      crystalLattice(type="fcc")
+    `);
+    expect(chemPhdRes.svg).toContain('ad-chem-mo');
+    expect(chemPhdRes.svg).toContain('ad-chem-jablonski');
+    expect(chemPhdRes.svg).toContain('ad-chem-phase');
+    expect(chemPhdRes.svg).toContain('ad-chem-lattice');
+
+    // PhD Mathematics
+    const mathPhdRes = await renderAd(`
+      domain math
+      vectorField("-y", "x - 0.3*y", density=9)
+      surface3d("sin(sqrt(x^2 + y^2))", grid=12)
+      complexPlane(roots=5)
+      distribution(type="normal", mu=0, sigma=1)
+      commDiagram()
+    `);
+    expect(mathPhdRes.svg).toContain('ad-math-vectorfield');
+    expect(mathPhdRes.svg).toContain('ad-math-surface3d');
+    expect(mathPhdRes.svg).toContain('ad-math-complex');
+    expect(mathPhdRes.svg).toContain('ad-math-distribution');
+    expect(mathPhdRes.svg).toContain('ad-math-commdiagram');
+
+    // PhD Software Engineering / CS
+    const archPhdRes = await renderAd(`
+      domain arch
+      seqMsg("Client", "Auth", "POST /token")
+      seqMsg("Auth", "DB", "SELECT user")
+      seqMsg("DB", "Auth", "Row", style="dashed")
+      sequenceDiagram(["Client", "Auth", "DB"], title="OAuth Flow")
+      automaton()
+      neuralNet(type="transformer")
+    `);
+    expect(archPhdRes.svg).toContain('ad-arch-sequence');
+    expect(archPhdRes.svg).toContain('ad-arch-fsm');
+    expect(archPhdRes.svg).toContain('ad-arch-neural');
+  });
 });

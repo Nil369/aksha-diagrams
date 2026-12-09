@@ -82,4 +82,34 @@ export function appendSvgFragment(
   }
 }
 
+/**
+ * Deterministically scopes all `id="..."` attributes and corresponding `url(#...)` / `href="#..."`
+ * references inside raw SVG markup so embedded SVGs never collide or lose gradient/clipPath links.
+ */
+export function scopeSvgIds(markup: string, makeId: (rawId: string) => string): string {
+  const idMap = new Map<string, string>();
+  const withScopedIds = markup.replace(/\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/g, (_m, q1: string, q2: string) => {
+    const oldId = q1 ?? q2;
+    let mapped = idMap.get(oldId);
+    if (!mapped) {
+      mapped = makeId(oldId.replace(/[^a-zA-Z0-9_-]/g, '') || 'node');
+      idMap.set(oldId, mapped);
+    }
+    return `id="${mapped}"`;
+  });
+
+  if (idMap.size === 0) return withScopedIds;
+
+  return withScopedIds
+    .replace(/url\(#([^)\s'"]+)\)/g, (full, ref: string) => {
+      const mapped = idMap.get(ref);
+      return mapped ? `url(#${mapped})` : full;
+    })
+    .replace(/(\b(?:xlink:)?href\s*=\s*)(?:"(#[^"]+)"|'(#[^']+)')/g, (full, prefix: string, h1: string, h2: string) => {
+      const raw = (h1 ?? h2).slice(1);
+      const mapped = idMap.get(raw);
+      return mapped ? `${prefix}"#${mapped}"` : full;
+    });
+}
+
 export { createSvgElement };

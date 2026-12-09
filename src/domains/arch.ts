@@ -2,7 +2,7 @@ import ELK from 'elkjs/lib/elk.bundled.js';
 import { AkshaDiagram } from '../core/canvas.js';
 import type { Point2D } from '../types.js';
 
-export type ArchNodeType = 'service' | 'db' | 'queue' | 'client' | 'cache';
+export type ArchNodeType = 'service' | 'db' | 'queue' | 'client' | 'cache' | 'gateway' | 'lambda' | 'storage' | 'lb';
 
 export interface ArchNodeSpec {
   id: string;
@@ -31,6 +31,7 @@ export interface ArchGraphState {
   nodes: ArchNodeSpec[];
   edges: ArchEdgeSpec[];
   direction: 'RIGHT' | 'DOWN' | 'LEFT' | 'UP';
+  topReserve?: number;
 }
 
 export function getArchState(d: AkshaDiagram): ArchGraphState {
@@ -107,11 +108,17 @@ function getTypeAccent(d: AkshaDiagram, type: ArchNodeType, override?: string): 
     case 'client':
       return d.theme.accentSecondary;
     case 'db':
+    case 'storage':
       return d.theme.success;
     case 'queue':
       return d.theme.warning;
     case 'cache':
       return d.theme.danger;
+    case 'gateway':
+    case 'lb':
+      return '#0ea5e9';
+    case 'lambda':
+      return '#eab308';
     default:
       return d.theme.accent;
   }
@@ -163,6 +170,13 @@ function renderArchNodeShape(d: AkshaDiagram, node: ArchNodeSpec, x: number, y: 
         ],
         { fill, stroke: accent, strokeWidth: 2 }
       );
+    } else if (node.type === 'gateway' || node.type === 'lb') {
+      d.rect(x, y, w, h, { rx: h / 2, ry: h / 2, fill, stroke: accent, strokeWidth: 2 });
+    } else if (node.type === 'lambda') {
+      d.rect(x, y, w, h, { rx: 8, fill, stroke: accent, strokeWidth: 2, dash: '5 2' });
+    } else if (node.type === 'storage') {
+      d.rect(x, y, w, h, { rx: 4, fill, stroke: accent, strokeWidth: 2 });
+      d.line(x + 8, y + h - 8, x + w - 8, y + h - 8, { stroke: accent, strokeWidth: 1.5, opacity: 0.65 });
     } else {
       // Service node
       d.rect(x, y, w, h, { rx: 8, fill, stroke: accent, strokeWidth: 2 });
@@ -195,9 +209,28 @@ function renderArchEdgePath(
   const dash = edge.style === 'dashed' ? '6 4' : undefined;
   const markerId = d.ensureArrowMarker(stroke, Math.max(6, Math.min(10, 6 + edge.weight)), 'arrow');
 
-  const pathD = points
-    .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
-    .join(' ');
+  const pathD = points.length >= 3
+    ? (() => {
+        const segs = [`M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`];
+        const r = 8;
+        for (let i = 1; i < points.length - 1; i++) {
+          const prev = points[i - 1];
+          const curr = points[i];
+          const next = points[i + 1];
+          const d1 = Math.hypot(curr.x - prev.x, curr.y - prev.y) || 1;
+          const d2 = Math.hypot(next.x - curr.x, next.y - curr.y) || 1;
+          const cr = Math.min(r, d1 * 0.4, d2 * 0.4);
+          const ax = curr.x - ((curr.x - prev.x) / d1) * cr;
+          const ay = curr.y - ((curr.y - prev.y) / d1) * cr;
+          const bx = curr.x + ((next.x - curr.x) / d2) * cr;
+          const by = curr.y + ((next.y - curr.y) / d2) * cr;
+          segs.push(`L ${ax.toFixed(2)} ${ay.toFixed(2)} Q ${curr.x.toFixed(2)} ${curr.y.toFixed(2)}, ${bx.toFixed(2)} ${by.toFixed(2)}`);
+        }
+        const last = points[points.length - 1];
+        segs.push(`L ${last.x.toFixed(2)} ${last.y.toFixed(2)}`);
+        return segs.join(' ');
+      })()
+    : points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
 
   const attrs: Record<string, string | number | undefined> = {
     d: pathD,
@@ -275,11 +308,12 @@ export async function flushArchGraph(d: AkshaDiagram): Promise<void> {
 
   const gw = laidOut.width ?? d.width;
   const gh = laidOut.height ?? d.height;
+  const topPad = d.padding + (state.topReserve ?? 0);
   const availW = d.width - d.padding * 2;
-  const availH = d.height - d.padding * 2;
+  const availH = d.height - topPad - d.padding;
   const scale = Math.min(1, availW / Math.max(1, gw), availH / Math.max(1, gh));
   const offsetX = d.padding + (availW - gw * scale) / 2;
-  const offsetY = d.padding + (availH - gh * scale) / 2;
+  const offsetY = topPad + (availH - gh * scale) / 2;
 
   const nodePosMap = new Map<string, { x: number; y: number; w: number; h: number }>();
 
@@ -334,6 +368,8 @@ export async function flushArchGraph(d: AkshaDiagram): Promise<void> {
   state.nodes = [];
   state.edges = [];
 }
+
+export * from './archPhd.js';
 
 /**
  * Deterministic synchronous layered layout fallback for synchronous callers (e.g. markdown-it).
@@ -397,11 +433,12 @@ export function flushArchGraphSync(d: AkshaDiagram): void {
 
   const gw = horizontal ? maxMain : Math.max(1, maxCross);
   const gh = horizontal ? Math.max(1, maxCross) : maxMain;
+  const topPad = d.padding + (state.topReserve ?? 0);
   const availW = d.width - d.padding * 2;
-  const availH = d.height - d.padding * 2;
+  const availH = d.height - topPad - d.padding;
   const scale = Math.min(1, availW / gw, availH / gh);
   const offsetX = d.padding + (availW - gw * scale) / 2;
-  const offsetY = d.padding + (availH - gh * scale) / 2;
+  const offsetY = topPad + (availH - gh * scale) / 2;
 
   d.pushGroup({
     className: 'ad-arch-graph',
@@ -434,3 +471,5 @@ export function flushArchGraphSync(d: AkshaDiagram): void {
   state.nodes = [];
   state.edges = [];
 }
+
+export * from './archPhd.js';

@@ -1,64 +1,111 @@
 ---
-title: Biology Domain
-description: Procedural phospholipid bilayers, DNA double helices, and metabolic/signaling pathways.
+title: Biology & Anatomy Domain
+description: Theme-mapped human organ systems, anatomical highlighting & callouts, botany/plant diagrams, cellular membranes, DNA, and neurophysiology.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-Use `domain bio` to render cellular membranes, nucleic acids, and signaling cascades.
+Use `domain bio` in Markdown fences or `diagram.biology` (`diagram.bio`) in TypeScript to render theme-aware human anatomy, botanical cross-sections, cellular membranes, DNA double helices, and signaling pathways.
 
-## Example: Membrane & Signaling Cascade
+Every anatomical plate adapts automatically across **`light`**, **`dark`**, **`blueprint`**, and **`paper`** themes (use the **Theme** dropdown on any live preview below to test live theme switching!).
+
+## Anatomical Highlighting, Views & Callouts Guide
+
+All anatomical builders accept:
+- `highlight`: array of region IDs or anatomical names (e.g., `['left-ventricle', 'aorta']`). Matching regions receive high-contrast accent emphasis while surrounding regions softly dim.
+- `view` / `chambers`: switch between `heart({ chambers: true })` (4-chamber cross-section) and `heart({ chambers: false })` (external anterior view), `brain({ view: 'sagittal' | 'lobes' })`, and `muscular({ view: 'anterior' | 'posterior' })`.
+- `labels`: attach custom textbook callouts (`[{ target: 'aorta', text: 'Systemic Outflow', sublabel: '120/80 mmHg' }]`) or set `labels: false` to hide default callouts.
+- **Resilient Fallback**: `diagram.biology.anatomy('unknown-organ')` automatically falls back to an `elkjs`-routed schematic flow diagram.
 
 <Tabs>
-  <TabItem label="Live Preview" icon="laptop">
+  <TabItem label="Live Preview (Theme & Highlight)" icon="laptop">
     <AdLivePreview
-      title="Membrane & Signaling — Live Preview"
-      meta='center width="94%" caption="Fig 4: Lipid Bilayer, DNA & Signaling Pathway"'
+      title="Heart Highlighting & Theme Switcher — Live Preview"
+      theme="dark"
+      meta='center width="92%" caption="Fig: Highlighted Left Ventricle & Aortic Arch (Switch themes via toolbar)"'
       code={`domain bio
-size 640 240
-bilayer(from=[30, 62], to=[290, 62], spacing=15, wave=5)
-dna(x=340, y=62, length=260, turns=3)
-pathwayNode("ligand", "Growth Factor", shape="metabolite", x=105, y=180)
-pathwayNode("rtk", "RTK Receptor", shape="receptor", x=290, y=180)
-pathwayNode("mapk", "MAPK Kinase", shape="enzyme", x=485, y=180)
-pathwayEdge("ligand", "rtk", type="activate", label="bind")
-pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")`}
+size 620 380
+heart(chambers=true, highlight=["left-ventricle", "aorta"], title="Highlighted Systemic Outflow")`}
     />
   </TabItem>
+  <TabItem label="TypeScript API" icon="seti:typescript">
+```ts title="heart-highlight.ts"
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = await AkshaDiagram.create({
+  width: 620,
+  height: 380,
+  domain: 'bio',
+  theme: 'dark', // 'light' | 'dark' | 'blueprint' | 'paper'
+});
+
+diagram.biology.anatomy('heart', {
+  chambers: true,
+  highlight: ['left-ventricle', 'aorta'],
+  labels: [
+    { target: 'aorta', text: 'Systemic Outflow', sublabel: 'High pressure' },
+  ],
+});
+
+const { svg, html } = await diagram.render();
+```
+  </TabItem>
   <TabItem label="Markdown Fence" icon="seti:markdown">
-````markdown {1} title="signaling.md"
-```ad center width="92%" caption="Fig 4: Lipid Bilayer, DNA & Signaling Pathway"
+````markdown title="heart-highlight.md"
+```ad center width="92%" theme="blueprint" caption="Fig: Highlighted Left Ventricle & Aorta"
 domain bio
-size 640 240
-bilayer(from=[30, 62], to=[290, 62], spacing=15, wave=5)
-dna(x=340, y=62, length=260, turns=3)
-pathwayNode("ligand", "Growth Factor", shape="metabolite", x=105, y=180)
-pathwayNode("rtk", "RTK Receptor", shape="receptor", x=290, y=180)
-pathwayNode("mapk", "MAPK Kinase", shape="enzyme", x=485, y=180)
-pathwayEdge("ligand", "rtk", type="activate", label="bind")
-pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")
+size 620 380
+heart(chambers=true, highlight=["left-ventricle", "aorta"], title="Systemic Circulation")
 ```
 ````
   </TabItem>
 </Tabs>
 
-## Human Anatomy & Organ Systems
+---
 
-Render publication-quality labeled organ systems directly inside Markdown articles and NCERT-style notes—using concise commands (`heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic`).
+## Human Organ Systems
 
-### Circulatory, Respiratory & Digestive Systems
+### Heart (4-Chamber Cross-Section & External Surface View)
 
 <Tabs>
-  <TabItem label="Human Heart" icon="laptop">
+  <TabItem label="4-Chamber Cross-Section" icon="laptop">
     <AdLivePreview
-      title="Human Heart — Live Preview"
-      meta='center width="92%" caption="Fig: Section of a Human Heart"'
+      title="Human Heart (4-Chamber Cutaway) — Live Preview"
+      meta='center width="92%" caption="Fig: Coronal Section of Human Heart"'
       code={`domain bio
 size 600 380
-heart(title="Human Heart (4 Chambers & Major Vessels)")`}
+heart(chambers=true, title="Human Heart (4 Chambers & Great Vessels)")`}
     />
   </TabItem>
+  <TabItem label="External Anterior View" icon="laptop">
+    <AdLivePreview
+      title="Human Heart (External View) — Live Preview"
+      meta='center width="92%" caption="Fig: External Anterior Heart & Coronary Arteries"'
+      code={`domain bio
+size 600 380
+heart(chambers=false, title="Human Heart (External Surface & Coronary Supply)")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="heart-views.ts"
+const d = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
+d.biology.anatomy('heart', { chambers: false, highlight: ['coronary-arteries'] });
+const { svg } = await d.render();
+```
+
+````markdown title="heart.md"
+```ad center width="92%"
+domain bio
+heart(chambers=false, highlight=["coronary-arteries"])
+```
+````
+  </TabItem>
+</Tabs>
+
+### Respiratory & Digestive Systems
+
+<Tabs>
   <TabItem label="Respiratory System" icon="laptop">
     <AdLivePreview
       title="Human Respiratory System — Live Preview"
@@ -77,18 +124,43 @@ size 600 380
 digestive(title="Human Digestive System")`}
     />
   </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="respiratory-digestive.ts"
+const resp = await AkshaDiagram.create({ domain: 'bio', theme: 'paper' });
+resp.biology.respiratory({ highlight: ['trachea', 'alveoli'] });
+
+const dig = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
+dig.biology.digestive({ highlight: ['stomach', 'liver', 'pancreas'] });
+```
+
+````markdown title="digestive.md"
+```ad center width="90%"
+domain bio
+digestive(highlight=["stomach", "pancreas"])
+```
+````
+  </TabItem>
 </Tabs>
 
-### Brain & Reproductive Systems (Male & Female)
+### Brain (Mid-Sagittal & Cortical Lobes) & Reproductive Systems
 
 <Tabs>
-  <TabItem label="Human Brain" icon="laptop">
+  <TabItem label="Brain (Mid-Sagittal)" icon="laptop">
     <AdLivePreview
-      title="Human Brain — Live Preview"
+      title="Human Brain (Sagittal) — Live Preview"
       meta='center width="92%" caption="Fig: Sagittal Section of Human Brain"'
       code={`domain bio
 size 600 360
-brain(title="Human Brain (Forebrain, Midbrain & Hindbrain)")`}
+brain(view="sagittal", title="Human Brain (Mid-Sagittal Cross-Section)")`}
+    />
+  </TabItem>
+  <TabItem label="Brain (Cortical Lobes)" icon="laptop">
+    <AdLivePreview
+      title="Human Brain (Lobes) — Live Preview"
+      meta='center width="92%" caption="Fig: Lateral Cortical Lobes & Sulci"'
+      code={`domain bio
+size 600 360
+brain(view="lobes", highlight=["frontal-lobe"], title="Human Brain (Lateral Cortical Lobes)")`}
     />
   </TabItem>
   <TabItem label="Female Reproductive" icon="laptop">
@@ -109,9 +181,20 @@ size 600 360
 reproductive(type="male", title="Human Male Reproductive System")`}
     />
   </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="brain-reproductive.ts"
+const brain = await AkshaDiagram.create({ domain: 'bio' });
+brain.biology.brain({ view: 'lobes', highlight: ['frontal-lobe', 'cerebellum'] });
+
+const male = await AkshaDiagram.create({ domain: 'bio' });
+male.biology.reproductive({ type: 'male' });
+```
+  </TabItem>
 </Tabs>
 
-### Skeletal, Muscular & Lymphatic Systems
+### Skeletal, Muscular (Anterior & Posterior) & Lymphatic Systems
+
+The posterior muscular plate integrates MIT-licensed muscle path geometry from `body-muscles`, cleanly mapped to `aksha-diagrams` themes with per-muscle highlighting.
 
 <Tabs>
   <TabItem label="Skeletal System" icon="laptop">
@@ -123,13 +206,22 @@ size 600 380
 skeletal(title="Human Skeletal System")`}
     />
   </TabItem>
-  <TabItem label="Muscular System" icon="laptop">
+  <TabItem label="Muscular (Anterior)" icon="laptop">
     <AdLivePreview
-      title="Human Muscular System — Live Preview"
-      meta='center width="92%" caption="Fig: Major Skeletal Muscles"'
+      title="Human Muscular System (Anterior) — Live Preview"
+      meta='center width="92%" caption="Fig: Anterior Skeletal Muscles"'
       code={`domain bio
 size 600 380
-muscular(title="Human Muscular System")`}
+muscular(view="anterior", title="Human Muscular System (Anterior View)")`}
+    />
+  </TabItem>
+  <TabItem label="Muscular (Posterior)" icon="laptop">
+    <AdLivePreview
+      title="Human Muscular System (Posterior) — Live Preview"
+      meta='center width="92%" caption="Fig: Posterior Dorsal Myology"'
+      code={`domain bio
+size 600 380
+muscular(view="posterior", highlight=["lats", "glutes"], title="Human Muscular System (Posterior View)")`}
     />
   </TabItem>
   <TabItem label="Lymphatic System" icon="laptop">
@@ -141,20 +233,69 @@ size 600 380
 lymphatic(title="Human Lymphatic System")`}
     />
   </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="muscular-skeletal.ts"
+const d = await AkshaDiagram.create({ domain: 'bio', theme: 'blueprint' });
+d.biology.muscular({ view: 'posterior', highlight: ['lats', 'glutes'] });
+const { svg } = await d.render();
+```
+  </TabItem>
 </Tabs>
 
-## Plant Biology & Botany Diagrams
+### EMBL-EBI Organ Anatomograms (`anatomogram`)
 
-Switch `plant(type="cell" | "flower" | "photosynthesis")` to illustrate eukaryotic plant anatomy, flower reproduction, or chloroplast photosynthetic reactions.
+Render Apache-2.0 EMBL-EBI organ anatomograms (`kidney`, `liver`, `pancreas`, `gut`, `lung`, `brain`, `nephron`) automatically adapted to your active theme.
 
 <Tabs>
-  <TabItem label="Plant Cell" icon="laptop">
+  <TabItem label="Kidney Anatomogram" icon="laptop">
     <AdLivePreview
-      title="Eukaryotic Plant Cell — Live Preview"
-      meta='center width="92%" caption="Fig: Plant Cell Ultrastructure"'
+      title="Kidney Anatomogram — Live Preview"
+      meta='center width="88%" caption="Fig: EMBL-EBI Kidney Anatomogram"'
+      code={`domain bio
+size 580 340
+anatomogram(organ="kidney", title="Renal Anatomogram (EMBL-EBI)")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="anatomogram.ts"
+const d = await AkshaDiagram.create({ domain: 'bio', theme: 'dark' });
+d.biology.anatomogram('kidney', { highlight: ['UBERON'] });
+```
+  </TabItem>
+</Tabs>
+
+---
+
+## Botany & Plant Diagrams
+
+Switch `plant(type=...)` or `diagram.biology.plant(type, opts)` between `'cell'`, `'animal-cell'`, `'cell-comparison'`, `'leaf'`, `'flower'`, `'root'`, and `'photosynthesis'`.
+
+<Tabs>
+  <TabItem label="Plant vs. Animal Cell" icon="laptop">
+    <AdLivePreview
+      title="Plant Cell vs. Animal Cell — Live Preview"
+      meta='center width="94%" caption="Fig: Comparative Eukaryotic Cell Architecture"'
+      code={`domain bio
+size 640 360
+plant(type="cell-comparison", title="Plant Cell vs. Animal Cell Comparison")`}
+    />
+  </TabItem>
+  <TabItem label="Leaf Cross-Section" icon="laptop">
+    <AdLivePreview
+      title="Dicot Leaf Cross-Section — Live Preview"
+      meta='center width="94%" caption="Fig: Palisade/Spongy Mesophyll, Xylem/Phloem & Stomata"'
+      code={`domain bio
+size 640 360
+plant(type="leaf", highlight=["xylem", "stomata"], title="Dicot Leaf Cross-Section")`}
+    />
+  </TabItem>
+  <TabItem label="Root & Vascular Stele" icon="laptop">
+    <AdLivePreview
+      title="Dicot Root Cross-Section — Live Preview"
+      meta='center width="92%" caption="Fig: Root Hairs, Endodermis, Casparian Strip & Vascular Cylinder"'
       code={`domain bio
 size 600 360
-plant(type="cell", title="Eukaryotic Plant Cell")`}
+plant(type="root", title="Dicot Root & Vascular Cylinder")`}
     />
   </TabItem>
   <TabItem label="Flower Anatomy" icon="laptop">
@@ -166,6 +307,15 @@ size 600 360
 plant(type="flower", title="Parts of an Angiosperm Flower")`}
     />
   </TabItem>
+  <TabItem label="Plant Cell" icon="laptop">
+    <AdLivePreview
+      title="Eukaryotic Plant Cell — Live Preview"
+      meta='center width="92%" caption="Fig: Plant Cell Ultrastructure"'
+      code={`domain bio
+size 600 360
+plant(type="cell", title="Eukaryotic Plant Cell")`}
+    />
+  </TabItem>
   <TabItem label="Photosynthesis" icon="laptop">
     <AdLivePreview
       title="Photosynthesis — Live Preview"
@@ -175,36 +325,88 @@ size 600 360
 plant(type="photosynthesis", title="Photosynthesis in a Chloroplast")`}
     />
   </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="botany.ts"
+const leaf = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
+leaf.biology.plant('leaf', { highlight: ['xylem', 'stomata'] });
+
+const cmp = await AkshaDiagram.create({ domain: 'bio' });
+cmp.biology.plant('cell-comparison');
+```
+  </TabItem>
 </Tabs>
 
-## Primitives Reference
+---
 
-### Anatomical Systems (`heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic`)
-Each command renders a detailed vector organ diagram with leader-line callouts (auto-scaled to `cx`, `cy`, `scale`, `title`, `labels=true`).
-- `reproductive`: accepts `type="female"` (default) or `type="male"`
+## Molecular Biology, Pathways & Neurophysiology
 
-### Plant Diagrams (`plant(opts?)`)
-Draws botanical figures with callouts:
-- `type`: `"cell"` (default) | `"flower"` | `"photosynthesis"`
-- Common options: `cx`, `cy`, `scale`, `labels=true`, `title`
+<Tabs>
+  <TabItem label="Membrane & Signaling" icon="laptop">
+    <AdLivePreview
+      title="Membrane & Signaling — Live Preview"
+      meta='center width="94%" caption="Fig: Lipid Bilayer, DNA & Signaling Pathway"'
+      code={`domain bio
+size 640 240
+bilayer(from=[30, 62], to=[290, 62], spacing=15, wave=5)
+dna(x=340, y=62, length=260, turns=3)
+pathwayNode("ligand", "Growth Factor", shape="metabolite", x=105, y=180)
+pathwayNode("rtk", "RTK Receptor", shape="receptor", x=290, y=180)
+pathwayNode("mapk", "MAPK Kinase", shape="enzyme", x=485, y=180)
+pathwayEdge("ligand", "rtk", type="activate", label="bind")
+pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")`}
+    />
+  </TabItem>
+  <TabItem label="Neuron & Synapse" icon="laptop">
+    <AdLivePreview
+      title="Multipolar Neuron & Chemical Synapse — Live Preview"
+      meta='center width="94%" caption="Fig: Multipolar Motor Neuron & Saltatory Conduction"'
+      code={`domain bio
+size 620 380
+neuron(title="Multipolar Neuron & Chemical Synapse")`}
+    />
+  </TabItem>
+  <TabItem label="Sarcomere" icon="laptop">
+    <AdLivePreview
+      title="Sarcomere Ultrastructure — Live Preview"
+      meta='center width="94%" caption="Fig: Sliding Filament Model"'
+      code={`domain bio
+size 620 350
+sarcomere(title="Sarcomere Ultrastructure")`}
+    />
+  </TabItem>
+  <TabItem label="Action Potential" icon="laptop">
+    <AdLivePreview
+      title="Neuronal Action Potential — Live Preview"
+      meta='center width="92%" caption="Fig: Hodgkin–Huxley Membrane Potential & Ion Conductance"'
+      code={`domain bio
+size 600 350
+actionPotential(title="Action Potential & Ion Conductance")`}
+    />
+  </TabItem>
+  <TabItem label="Renal Nephron" icon="laptop">
+    <AdLivePreview
+      title="Renal Nephron — Live Preview"
+      meta='center width="94%" caption="Fig: Glomerulus, Loop of Henle & Collecting Duct"'
+      code={`domain bio
+size 620 360
+nephron(title="Renal Nephron & Countercurrent Loop")`}
+    />
+  </TabItem>
+</Tabs>
 
-### `bilayer(from, to, opts?)`
-Procedurally renders dual leaflets of hydrophilic polar heads and inward-facing wavy hydrophobic acyl tails along a straight or sinusoidal segment.
-- `spacing` (default `16`), `headRadius` (default `5.5`), `tailLength` (default `17`), `wave` (sinusoidal curvature amplitude, default `0`), `headColor`, `tailColor`
+---
 
-### `dna(x, y, length=260, turns=3, opts?)`
-Procedurally draws two anti-phase sinusoidal sugar-phosphate backbones with colored complementary base-pair rungs.
-- `amplitude` (default `22`), `orientation="horizontal|vertical"`, `basePairs=true`, `colorA`, `colorB`
+## Parameters Reference
 
-### `pathwayNode(id, label, opts?)`
-Registers and draws a biological node (auto-assigns grid coordinates if `x`/`y` are omitted):
-- `shape="enzyme"` — stadium/pill-shaped catalyst box
-- `shape="receptor"` — notched cupped receptor silhouette
-- `shape="metabolite"` — crisp elliptical metabolite capsule
-
-### `pathwayEdge(from, to, opts?)`
-Connects two `pathwayNode` IDs (or `[x, y]` coordinates) clipped cleanly to node boundaries:
-- `type="activate"` — sharp arrowhead (`->`)
-- `type="inhibit"` — blunt perpendicular T-bar (`-|`)
-- `bend`: optional quadratic Bezier curvature for feedback loops
-- `label`, `color`
+| Method / DSL | Key Options | Description |
+| --- | --- | --- |
+| `anatomy(system, opts?)` | `system`, `chambers`, `view`, `highlight`, `labels` | Unified dispatcher with `elkjs` schematic fallback for unknown organs |
+| `heart(opts?)` | `chambers=true`, `view="cross-section"\|"external"`, `highlight`, `labels` | 4-chamber coronal cutaway or external anterior coronary view |
+| `respiratory`, `digestive`, `skeletal`, `lymphatic` | `cx`, `cy`, `scale`, `highlight`, `labels`, `title` | Theme-mapped organ system plates |
+| `brain(opts?)` | `view="sagittal"\|"lobes"`, `highlight`, `labels`, `title` | Mid-sagittal cutaway or lateral cortical lobes |
+| `muscular(opts?)` | `view="anterior"\|"posterior"`, `highlight`, `labels`, `title` | Anterior myology or posterior muscle atlas (`body-muscles`) |
+| `reproductive(opts?)` | `type="female"\|"male"`, `highlight`, `labels`, `title` | Coronal female or sagittal male pelvic anatomy |
+| `plant(opts?)` | `type="cell"\|"animal-cell"\|"cell-comparison"\|"leaf"\|"flower"\|"root"\|"photosynthesis"`, `highlight` | Botanical & cellular plates |
+| `anatomogram(organ, opts?)` | `organ="brain"\|"lung"\|"gut"\|"nephron"\|"kidney"\|"liver"\|"pancreas"`, `highlight` | Theme-mapped EMBL-EBI organ atlas |
+| `bilayer`, `dna`, `pathwayNode`, `pathwayEdge` | `spacing`, `wave`, `turns`, `shape`, `type="activate"\|"inhibit"` | Molecular & signaling primitives |
+| `neuron`, `sarcomere`, `actionPotential`, `nephron` | `synapse=true`, `highlight`, `labels`, `title` | University/medical physiology plates |

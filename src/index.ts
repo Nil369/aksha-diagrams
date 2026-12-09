@@ -1,4 +1,11 @@
-export { AkshaDiagram } from './diagram.js';
+export {
+  AkshaDiagram,
+  type BiologyNamespace,
+  type ChemistryNamespace,
+  type MathematicsNamespace,
+  type PhysicsNamespace,
+  type SemiconductorsNamespace,
+} from './diagram.js';
 export { renderAd, renderAdSync } from './core/renderer.js';
 export { parseAdScript } from './core/parser.js';
 export { parseFenceMeta, wrapFigure, escapeHtml } from './core/layout.js';
@@ -6,6 +13,18 @@ export { ensureSvgDocument, getSvgDocumentSync } from './core/dom.js';
 export { fnv1aHash, createIdFactory } from './core/hash.js';
 export { resolveTheme, THEMES } from './core/themes.js';
 export { renderLatexToSvg } from './core/mathjax.js';
+export {
+  drawCustomSvg,
+  drawEmbedPath,
+  drawSchematicFallback,
+  type CustomCalloutLabel,
+  type CustomSvgOptions,
+  type EmbedPathLayer,
+  type EmbedPathOptions,
+  type SchematicFallbackEdge,
+  type SchematicFallbackNode,
+  type SchematicFallbackOptions,
+} from './core/fallback.js';
 
 export * from './domains/physics.js';
 export * from './domains/math.js';

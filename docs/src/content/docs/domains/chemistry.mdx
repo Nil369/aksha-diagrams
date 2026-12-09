@@ -69,6 +69,100 @@ titrationCurve(eqVolume=25, eqPh=7.0, title="HCl vs NaOH Titration")`}
   </TabItem>
 </Tabs>
 
+## PhD Physical, Inorganic & Solid-State Chemistry
+
+Render Molecular Orbital energy diagrams with $s$–$p$ mixing (`moDiagram`), photophysical Jablonski state transitions (`jablonski`), $P$–$T$ phase diagrams (`phaseDiagram`), and 3D cubic crystal unit cells (`crystalLattice`).
+
+<Tabs>
+  <TabItem label="MO Diagram (O2)" icon="laptop">
+    <AdLivePreview
+      title="O2 Molecular Orbital Diagram — Live Preview"
+      meta='center width="92%" caption="Fig: Paramagnetic O2 Valence Molecular Orbitals"'
+      code={`domain chem
+size 580 350
+moDiagram(molecule="O2")`}
+    />
+  </TabItem>
+  <TabItem label="Jablonski Diagram" icon="laptop">
+    <AdLivePreview
+      title="Jablonski Photophysical Diagram — Live Preview"
+      meta='center width="92%" caption="Fig: Singlet/Triplet Absorption, Fluorescence & Phosphorescence"'
+      code={`domain chem
+size 580 330
+jablonski()`}
+    />
+  </TabItem>
+  <TabItem label="P-T Phase Diagram" icon="laptop">
+    <AdLivePreview
+      title="Water P-T Phase Diagram — Live Preview"
+      meta='center width="90%" caption="Fig: H2O Triple Point, Critical Point & Negative Fusion Slope"'
+      code={`domain chem
+size 560 330
+phaseDiagram(substance="H2O")`}
+    />
+  </TabItem>
+  <TabItem label="Crystal Unit Cell" icon="laptop">
+    <AdLivePreview
+      title="FCC Crystal Unit Cell — Live Preview"
+      meta='center width="88%" caption="Fig: Face-Centered Cubic (FCC) 3D Unit Cell"'
+      code={`domain chem
+size 520 330
+crystalLattice(type="fcc")`}
+    />
+  </TabItem>
+</Tabs>
+
+## Bohr Atomic Models, Hybridization, Galvanic Cells & Lab Glassware
+
+<Tabs>
+  <TabItem label="Bohr Model (Na)" icon="laptop">
+    <AdLivePreview
+      title="Bohr Atomic Model — Live Preview"
+      meta='center width="88%" caption="Fig: Sodium (Z = 11) K, L, M Electron Shells"'
+      code={`domain chem
+size 520 320
+bohr(element="Na")`}
+    />
+  </TabItem>
+  <TabItem label="sp2 Hybridization" icon="laptop">
+    <AdLivePreview
+      title="Orbital Hybridization (sp2) — Live Preview"
+      meta='center width="92%" caption="Fig: Trigonal Planar sp2 Hybrids & Unhybridized 2pz"'
+      code={`domain chem
+size 580 320
+hybridization(type="sp2")`}
+    />
+  </TabItem>
+  <TabItem label="Galvanic Cell" icon="laptop">
+    <AdLivePreview
+      title="Daniell Galvanic Cell — Live Preview"
+      meta='center width="94%" caption="Fig: Zn/Cu Electrochemical Cell with Salt Bridge"'
+      code={`domain chem
+size 600 340
+galvanicCell(anode="Zn", cathode="Cu", voltage="1.10 V")`}
+    />
+  </TabItem>
+  <TabItem label="Distillation Setup" icon="laptop">
+    <AdLivePreview
+      title="Simple Distillation Glassware — Live Preview"
+      meta='center width="94%" caption="Fig: Boiling Flask, Liebig Condenser & Receiving Flask"'
+      code={`domain chem
+size 600 330
+glassware(type="distillation")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript API" icon="seti:typescript">
+```ts title="chemistry-extra.ts"
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = await AkshaDiagram.create({ width: 600, height: 340, domain: 'chem', theme: 'light' });
+diagram.chemistry.galvanicCell({ anode: 'Zn', cathode: 'Cu', voltage: '1.10 V' });
+
+const { svg } = await diagram.render();
+```
+  </TabItem>
+</Tabs>
+
 ## Primitives Reference
 
 ### `molecule(smiles, x?, y?, scale=1, label?, opts?)`
@@ -89,11 +183,23 @@ Draws a curved quadratic Bezier organic mechanism arrow.
 - `doubleHead`: `true` for 2e⁻ pair arrow (default), `false` for 1e⁻ radical fishhook half-arrow
 - `color`
 
-### `orbital(x, y, opts?)`
-Draws atomic and hybrid orbital wave-phase lobes (`type="s" | "p" | "px" | "py" | "d" | "sp3"`, `scale`, `label`).
+### `orbital(x, y, opts?)` & `hybridization(opts?)`
+- `orbital`: atomic & hybrid orbital wave-phase lobes (`type="s" | "p" | "px" | "py" | "d" | "sp" | "sp2" | "sp3"`, `scale`, `label`).
+- `hybridization`: `type="sp" | "sp2" | "sp3"`, `energy=true`, `title`.
+
+### `bohr`, `galvanicCell`, `glassware`
+- `bohr(element="Na", atomicNumber?, shells?, charge?, labels=true, title?)`
+- `galvanicCell(anode="Zn", cathode="Cu", voltage="1.10 V", type="galvanic"|"electrolytic", saltBridge?, title?)`
+- `glassware(type="titration"|"distillation"|"beaker"|"erlenmeyer"|"round-bottom", color?, title?)`
 
 ### `energyDiagram(opts?)`
 Draws reaction coordinate potential energy profiles (`type="exothermic" | "endothermic"`, `catalyst=true`, `eaLabel`, `dhLabel`, `title`).
 
 ### `titrationCurve(opts?)`
 Draws pH titration plots with equivalence point marker (`eqVolume`, `eqPh`, `initialPh`, `finalPh`, `maxVolume`, `title`).
+
+### `moDiagram`, `jablonski`, `phaseDiagram`, `crystalLattice`
+- `moDiagram(molecule="O2"|"N2"|"F2"|"CO"|"NO"|"H2", title?)`
+- `jablonski(title?)`
+- `phaseDiagram(substance="CO2"|"H2O", title?)`
+- `crystalLattice(type="sc"|"bcc"|"fcc", title?)`

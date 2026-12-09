@@ -1,0 +1,169 @@
+---
+title: Semiconductors Domain
+description: P–N junctions, BJT & MOSFET cross-sections, CMOS inverters, energy band gap diagrams, and ELK-routed logic gate circuits.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Use `domain semiconductors` (or `domain physics`) in Markdown fences, or `diagram.semiconductors` (`diagram.semi`) in TypeScript, to render device physics cross-sections, energy band diagrams, discrete symbols, and `elkjs`-routed digital logic circuits.
+
+## MOSFET & BJT Device Cross-Sections
+
+<Tabs>
+  <TabItem label="n-MOSFET (Saturation)" icon="laptop">
+    <AdLivePreview
+      title="n-MOSFET Pinch-Off — Live Preview"
+      meta='center width="92%" caption="Fig: n-MOSFET Device Cross-Section in Saturation"'
+      code={`domain semiconductors
+size 580 330
+mosfet(type="nmos", bias="saturation")`}
+    />
+  </TabItem>
+  <TabItem label="NPN BJT Cross-Section" icon="laptop">
+    <AdLivePreview
+      title="NPN BJT Cross-Section — Live Preview"
+      meta='center width="92%" caption="Fig: Planar NPN Bipolar Junction Transistor"'
+      code={`domain semiconductors
+size 580 330
+bjt(type="npn", mode="active")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript API" icon="seti:typescript">
+```ts title="mosfet.ts"
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = await AkshaDiagram.create({
+  width: 580,
+  height: 330,
+  domain: 'physics',
+  theme: 'dark',
+});
+
+diagram.semiconductors.mosfet({
+  type: 'nmos',
+  bias: 'saturation',
+});
+
+const { svg, html } = await diagram.render();
+```
+  </TabItem>
+  <TabItem label="Markdown Fence" icon="seti:markdown">
+````markdown title="mosfet.md"
+```ad center width="92%" caption="Fig: n-MOSFET in Saturation"
+domain semiconductors
+size 580 330
+mosfet(type="nmos", bias="saturation")
+```
+````
+  </TabItem>
+</Tabs>
+
+## P–N Junctions, CMOS Inverter & Energy Band Gaps
+
+<Tabs>
+  <TabItem label="P-N Junction (Forward)" icon="laptop">
+    <AdLivePreview
+      title="Forward-Biased p–n Junction — Live Preview"
+      meta='center width="92%" caption="Fig: Forward-Biased P–N Junction Depletion Region"'
+      code={`domain semiconductors
+size 580 310
+pnJunction(bias="forward")`}
+    />
+  </TabItem>
+  <TabItem label="CMOS Inverter" icon="laptop">
+    <AdLivePreview
+      title="CMOS Inverter Cross-Section — Live Preview"
+      meta='center width="94%" caption="Fig: n-Well CMOS Inverter (PMOS + NMOS)"'
+      code={`domain semiconductors
+size 600 330
+cmosInverter()`}
+    />
+  </TabItem>
+  <TabItem label="MOS Energy Bands" icon="laptop">
+    <AdLivePreview
+      title="MOS Inversion Band Diagram — Live Preview"
+      meta='center width="92%" caption="Fig: MOS Capacitor Energy Band Bending in Inversion"'
+      code={`domain semiconductors
+size 600 330
+bandDiagram(type="mos", bias="inversion")`}
+    />
+  </TabItem>
+  <TabItem label="Heterojunction Bands" icon="laptop">
+    <AdLivePreview
+      title="Heterojunction Energy Bands — Live Preview"
+      meta='center width="92%" caption="Fig: Type-I AlGaAs/GaAs Heterojunction"'
+      code={`domain semiconductors
+size 600 330
+bandDiagram(type="hetero")`}
+    />
+  </TabItem>
+</Tabs>
+
+## Digital Logic Circuits (`elkjs` Auto-Layout) & Discrete Symbols
+
+`logicCircuit` leverages `elkjs` orthogonal routing (with synchronous layered fallback in `renderAdSync`) to lay out multi-gate netlists cleanly.
+
+<Tabs>
+  <TabItem label="Half-Adder (ELK)" icon="laptop">
+    <AdLivePreview
+      title="Half-Adder Logic Circuit — Live Preview"
+      meta='center width="92%" caption="Fig: ELK-Routed Half-Adder Netlist"'
+      code={`domain semiconductors
+size 600 300
+logicCircuit(preset="half-adder")`}
+    />
+  </TabItem>
+  <TabItem label="Discrete Devices" icon="laptop">
+    <AdLivePreview
+      title="Diodes, Transistors & Logic Gates — Live Preview"
+      meta='center width="92%" caption="Fig: Schematic Diodes, BJT/MOSFET & NAND Gate"'
+      code={`domain semiconductors
+size 620 330
+diode([60, 80], [180, 80], type="pn", label="PN")
+diode([220, 80], [340, 80], type="zener", label="Zener")
+diode([380, 80], [500, 80], type="led", label="LED")
+transistor(145, 220, type="npn", label="NPN BJT")
+transistor(330, 220, type="nmos", label="n-MOSFET")
+logicGate(500, 220, type="XOR", inputs=["A", "B"], output="Y")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript API" icon="seti:typescript">
+```ts title="logic-circuit.ts"
+const d = await AkshaDiagram.create({ domain: 'physics', theme: 'blueprint' });
+d.semiconductors.logicCircuit({
+  title: 'Custom 2-Stage Gate Network',
+  gates: [
+    { id: 'A', type: 'INPUT', label: 'A' },
+    { id: 'B', type: 'INPUT', label: 'B' },
+    { id: 'G1', type: 'NAND', label: 'NAND' },
+    { id: 'G2', type: 'NOT', label: 'INV' },
+    { id: 'Y', type: 'OUTPUT', label: 'A·B' },
+  ],
+  connections: [
+    { from: 'A', to: 'G1' },
+    { from: 'B', to: 'G1' },
+    { from: 'G1', to: 'G2' },
+    { from: 'G2', to: 'Y' },
+  ],
+});
+const { svg } = await d.render();
+```
+  </TabItem>
+</Tabs>
+
+---
+
+## Parameters Reference
+
+| Primitive / Method | Key Options | Description |
+| --- | --- | --- |
+| `pnJunction(opts?)` | `bias="equilibrium"\|"forward"\|"reverse"`, `carriers=true`, `title` | P–N junction device cross-section & depletion zone |
+| `bjt(opts?)` | `type="npn"\|"pnp"`, `mode="active"\|"saturation"\|"cutoff"`, `title` | Planar BJT device cross-section |
+| `mosfet(opts?)` | `type="nmos"\|"pmos"`, `bias="cutoff"\|"linear"\|"saturation"`, `channel=true`, `title` | Planar MOSFET cross-section with pinch-off |
+| `cmosInverter(opts?)` | `view="cross-section"\|"both"`, `title` | Twin-well/n-well CMOS inverter cross-section |
+| `bandDiagram(opts?)` | `type="pn"\|"mos"\|"hetero"\|"bulk"`, `bias`, `title` | Energy band gap diagrams ($E_c, E_v, E_F, E_i$) |
+| `diode(from, to, opts?)` | `type="pn"\|"zener"\|"led"\|"photodiode"`, `label` | Schematic diode symbols |
+| `transistor(x, y, opts?)` | `type="npn"\|"pnp"\|"nmos"\|"pmos"`, `showPins=true`, `label` | Schematic transistor symbols |
+| `logicGate(x, y, opts?)` | `type="AND"\|"OR"\|"NOT"\|"NAND"\|"NOR"\|"XOR"\|"XNOR"`, `inputs`, `output` | ANSI digital logic gate symbol |
+| `logicCircuit(opts?)` | `preset="half-adder"\|"sr-latch"\|"mux2"`, `gates`, `connections`, `title` | `elkjs`-routed multi-gate digital netlist |

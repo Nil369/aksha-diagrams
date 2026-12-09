@@ -34,7 +34,17 @@ export function drawMolecule(
   opts: MoleculeOptions = {}
 ): void {
   const Molecule = getMoleculeClass();
-  const mol = Molecule.fromSmiles(smiles);
+  let mol: ReturnType<typeof Molecule.fromSmiles>;
+  try {
+    mol = Molecule.fromSmiles(smiles);
+  } catch {
+    d.group({ className: 'ad-chem-molecule ad-chem-molecule-fallback' }, () => {
+      d.rect(x - 75, y - 28, 150, 56, { rx: 8, fill: d.theme.surface, stroke: d.theme.border, strokeWidth: 1.5, dash: '4 3' });
+      d.text(x, y - 6, label ?? smiles, { fontSize: 12, weight: 600, fill: d.theme.fg });
+      d.text(x, y + 12, 'Structure fallback', { fontSize: 10, fill: d.theme.muted });
+    });
+    return;
+  }
   const boxW = opts.width ?? 220;
   const boxH = opts.height ?? 160;
   const molId = d.nextId('mol');
@@ -231,3 +241,5 @@ export function drawElectronArrow(
 }
 
 export * from './chemProfiles.js';
+export * from './chemPhd.js';
+export * from './chemExtra.js';

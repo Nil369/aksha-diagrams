@@ -1,12 +1,35 @@
 import { scaleLinear } from 'd3-scale';
 import { AkshaDiagram } from '../core/canvas.js';
+import { addLinearGradient, drawFigureHeader } from '../core/svgDefs.js';
 
-const DEFAULT_PALETTE = ['#0072b2', '#e69f00', '#009e73', '#d55e00', '#cc79a7', '#56b4e9'];
+const DEFAULT_PALETTE = ['#0072b2', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#56b4e9'];
+
+function smoothSplinePath(pts: Array<{ x: number; y: number }>): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  if (pts.length === 2) {
+    return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)} L ${pts[1].x.toFixed(2)} ${pts[1].y.toFixed(2)}`;
+  }
+  const cmds = [`M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    cmds.push(`C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`);
+  }
+  return cmds.join(' ');
+}
 
 export interface DataSeries {
   name: string;
   values: number[];
   color?: string;
+  errors?: number[];
 }
 
 export interface BarChartOptions {
@@ -15,8 +38,10 @@ export interface BarChartOptions {
   width?: number;
   height?: number;
   title?: string;
+  subtitle?: string;
   yLabel?: string;
   stacked?: boolean;
+  showValues?: boolean;
   colors?: string[];
   showLegend?: boolean;
 }
@@ -33,9 +58,9 @@ export function drawBarChart(
   if (categories.length === 0 || series.length === 0) return;
 
   const boxX = opts.x ?? 62;
-  const boxY = opts.y ?? 42;
+  const boxY = opts.y ?? (opts.subtitle ? 54 : 42);
   const boxW = opts.width ?? d.width - 90;
-  const boxH = opts.height ?? d.height - 108;
+  const boxH = opts.height ?? (d.height - boxY - 62);
   const palette = opts.colors ?? DEFAULT_PALETTE;
 
   let maxVal = 0;
@@ -59,20 +84,18 @@ export function drawBarChart(
   const slotW = boxW / categories.length;
 
   d.group({ className: 'ad-data-barchart' }, () => {
-    if (opts.title) {
-      d.text(boxX + boxW / 2, boxY - 20, opts.title, { fontSize: 14, weight: 700 });
-    }
+    drawFigureHeader(d, opts.title, opts.subtitle);
 
-    // Horizontal grid & Y ticks
+    // Subtle dashed horizontal grid & Y ticks (despined Tufte style)
     for (const t of ticks) {
       const py = yScale(t);
-      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
-      d.text(boxX - 8, py, String(t), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 0.9, dash: '3 3' });
+      d.text(boxX - 8, py, String(t), { fontSize: 10, anchor: 'end', fill: d.theme.muted });
     }
 
-    // Axes
-    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
-    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    // Crisp left & baseline axes
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
 
     if (opts.yLabel) {
       d.text(18, boxY + boxH / 2, opts.yLabel, {
@@ -112,7 +135,23 @@ export function drawBarChart(
           const by = yScale(val);
           const bh = Math.max(0, boxY + boxH - by);
           const col = s.color ?? palette[si % palette.length];
-          d.rect(bx, by, barW, bh, { rx: 2, fill: col, stroke: 'none' });
+          const bGrad = addLinearGradient(d, `bar-${si}-${col.replace(/[^a-zA-Z0-9]/g, '')}`, [
+            { offset: '0%', color: col, opacity: 0.96 },
+            { offset: '100%', color: col, opacity: 0.78 },
+          ]);
+          d.rect(bx, by, barW, bh, { rx: 3, fill: bGrad, stroke: col, strokeWidth: 0.6 });
+          const err = s.errors?.[ci];
+          if (err && err > 0) {
+            const eyTop = yScale(val + err);
+            const eyBot = yScale(Math.max(0, val - err));
+            const ex = bx + barW / 2;
+            d.line(ex, eyTop, ex, eyBot, { stroke: d.theme.fg, strokeWidth: 1.3 });
+            d.line(ex - 3.5, eyTop, ex + 3.5, eyTop, { stroke: d.theme.fg, strokeWidth: 1.3 });
+            d.line(ex - 3.5, eyBot, ex + 3.5, eyBot, { stroke: d.theme.fg, strokeWidth: 1.3 });
+          }
+          if (opts.showValues) {
+            d.text(bx + barW / 2, by - 7, String(val), { fontSize: 9.2, weight: 600, fill: d.theme.fg });
+          }
         });
       }
 
@@ -140,17 +179,19 @@ export interface LineChartOptions {
   width?: number;
   height?: number;
   title?: string;
+  subtitle?: string;
   xLabel?: string;
   yLabel?: string;
   area?: boolean;
   stacked?: boolean;
+  smooth?: boolean;
   colors?: string[];
   showPoints?: boolean;
   showLegend?: boolean;
 }
 
 /**
- * Renders a multi-series line chart, area chart, or stacked area chart.
+ * Renders a multi-series line chart, area chart, or stacked area chart with optional cubic spline smoothing.
  */
 export function drawLineChart(
   d: AkshaDiagram,
@@ -161,9 +202,9 @@ export function drawLineChart(
   if (xLabels.length < 2 || series.length === 0) return;
 
   const boxX = opts.x ?? 62;
-  const boxY = opts.y ?? 42;
+  const boxY = opts.y ?? (opts.subtitle ? 54 : 42);
   const boxW = opts.width ?? d.width - 90;
-  const boxH = opts.height ?? d.height - 104;
+  const boxH = opts.height ?? (d.height - boxY - 60);
   const palette = opts.colors ?? DEFAULT_PALETTE;
 
   let maxVal = 0;
@@ -187,18 +228,16 @@ export function drawLineChart(
   const ticks = yScale.ticks(5);
 
   d.group({ className: 'ad-data-linechart' }, () => {
-    if (opts.title) {
-      d.text(boxX + boxW / 2, boxY - 20, opts.title, { fontSize: 14, weight: 700 });
-    }
+    drawFigureHeader(d, opts.title, opts.subtitle);
 
     for (const t of ticks) {
       const py = yScale(t);
-      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
-      d.text(boxX - 8, py, String(t), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 0.9, dash: '3 3' });
+      d.text(boxX - 8, py, String(t), { fontSize: 10, anchor: 'end', fill: d.theme.muted });
     }
 
-    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
-    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
 
     xLabels.forEach((lbl, idx) => {
       const px = xScale(idx);
@@ -228,6 +267,10 @@ export function drawLineChart(
           x: xScale(idx),
           y: yScale(opts.stacked ? cumulative[idx] : 0),
         }));
+        const areaGrad = addLinearGradient(d, `area-${si}-${col.replace(/[^a-zA-Z0-9]/g, '')}`, [
+          { offset: '0%', color: col, opacity: opts.stacked ? 0.9 : 0.36 },
+          { offset: '100%', color: col, opacity: opts.stacked ? 0.65 : 0.04 },
+        ]);
         const areaPath = [
           `M ${upperPts[0].x.toFixed(2)} ${upperPts[0].y.toFixed(2)}`,
           ...upperPts.slice(1).map((p) => `L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`),
@@ -235,16 +278,15 @@ export function drawLineChart(
           'Z',
         ].join(' ');
         d.path(areaPath, {
-          fill: col,
+          fill: areaGrad,
           stroke: 'none',
-          opacity: opts.stacked ? 0.88 : 0.25,
         });
       }
 
-      const linePath = upperPts
-        .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
-        .join(' ');
-      d.path(linePath, { stroke: col, strokeWidth: 2.3 });
+      const linePath = opts.smooth
+        ? smoothSplinePath(upperPts)
+        : upperPts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
+      d.path(linePath, { stroke: col, strokeWidth: 2.4 });
 
       if (opts.showPoints && !opts.stacked) {
         for (const p of upperPts) {
@@ -279,10 +321,12 @@ export interface HistogramOptions {
   width?: number;
   height?: number;
   title?: string;
+  subtitle?: string;
   color?: string;
   xLabel?: string;
   yLabel?: string;
   binLabels?: string[];
+  kde?: boolean;
 }
 
 export function drawHistogram(
@@ -292,39 +336,50 @@ export function drawHistogram(
 ): void {
   if (counts.length === 0) return;
   const boxX = opts.x ?? 56;
-  const boxY = opts.y ?? 42;
+  const boxY = opts.y ?? (opts.subtitle ? 52 : 42);
   const boxW = opts.width ?? d.width - 84;
-  const boxH = opts.height ?? d.height - 92;
-  const maxVal = Math.max(1, ...counts) * 1.12;
+  const boxH = opts.height ?? (d.height - boxY - 50);
+  const maxVal = Math.max(1, ...counts) * 1.14;
   const yScale = scaleLinear().domain([0, maxVal]).range([boxY + boxH, boxY]);
   const barW = boxW / counts.length;
   const color = opts.color ?? '#0284c7';
 
   d.group({ className: 'ad-data-histogram' }, () => {
-    if (opts.title) {
-      d.text(boxX + boxW / 2, boxY - 18, opts.title, { fontSize: 13.5, weight: 700 });
-    }
+    drawFigureHeader(d, opts.title, opts.subtitle);
     for (const t of yScale.ticks(4)) {
       const py = yScale(t);
-      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
-      d.text(boxX - 8, py, String(t), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 0.9, dash: '3 3' });
+      d.text(boxX - 8, py, String(t), { fontSize: 10, anchor: 'end', fill: d.theme.muted });
     }
-    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
-    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
+
+    const barGrad = addLinearGradient(d, `hist-${color.replace(/[^a-zA-Z0-9]/g, '')}`, [
+      { offset: '0%', color, opacity: 0.92 },
+      { offset: '100%', color, opacity: 0.65 },
+    ]);
 
     counts.forEach((v, idx) => {
       const bx = boxX + idx * barW;
       const by = yScale(Math.max(0, v));
-      d.rect(bx + 0.5, by, Math.max(1, barW - 1), boxY + boxH - by, {
-        rx: 0,
-        fill: color,
-        stroke: '#ffffff',
+      d.rect(bx + 1, by, Math.max(1, barW - 2), boxY + boxH - by, {
+        rx: 2,
+        fill: barGrad,
+        stroke: color,
         strokeWidth: 0.7,
       });
       if (opts.binLabels?.[idx]) {
         d.text(bx + barW / 2, boxY + boxH + 14, opts.binLabels[idx], { fontSize: 10, fill: d.theme.muted });
       }
     });
+
+    if (opts.kde) {
+      const kdePts = counts.map((v, idx) => ({
+        x: boxX + (idx + 0.5) * barW,
+        y: yScale(Math.max(0, v)),
+      }));
+      d.path(smoothSplinePath(kdePts), { stroke: d.theme.danger, strokeWidth: 2.2, fill: 'none' });
+    }
 
     if (opts.xLabel) {
       d.text(boxX + boxW / 2, boxY + boxH + 30, opts.xLabel, { fontSize: 11, fill: d.theme.muted });
@@ -335,6 +390,8 @@ export function drawHistogram(
   });
 }
 
+export type HeatmapPalette = 'diverging' | 'sequential' | 'viridis' | 'plasma';
+
 export interface HeatmapOptions {
   x?: number;
   y?: number;
@@ -343,7 +400,8 @@ export interface HeatmapOptions {
   rowLabels?: string[];
   colLabels?: string[];
   title?: string;
-  palette?: 'diverging' | 'sequential';
+  subtitle?: string;
+  palette?: HeatmapPalette;
   showValues?: boolean;
   min?: number;
   max?: number;
@@ -358,8 +416,37 @@ function lerpColor(c1: [number, number, number], c2: [number, number, number], t
   return `rgb(${r},${g},${b})`;
 }
 
-function mapHeatmapColor(val: number, min: number, max: number, palette: 'diverging' | 'sequential'): { fill: string; text: string } {
-  const norm = max === min ? 0.5 : (val - min) / (max - min);
+function sampleStops(stops: Array<[number, number, number]>, t: number): string {
+  const clamp = Math.max(0, Math.min(1, t));
+  const scaled = clamp * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(scaled));
+  return lerpColor(stops[i], stops[i + 1], scaled - i);
+}
+
+const VIRIDIS_STOPS: Array<[number, number, number]> = [
+  [68, 1, 84],
+  [59, 82, 139],
+  [33, 145, 140],
+  [94, 201, 98],
+  [253, 231, 37],
+];
+
+const PLASMA_STOPS: Array<[number, number, number]> = [
+  [13, 8, 135],
+  [126, 3, 168],
+  [204, 71, 120],
+  [248, 149, 64],
+  [240, 249, 33],
+];
+
+function mapHeatmapColor(val: number, min: number, max: number, palette: HeatmapPalette): { fill: string; text: string } {
+  const norm = max === min ? 0.5 : Math.max(0, Math.min(1, (val - min) / (max - min)));
+  if (palette === 'viridis') {
+    return { fill: sampleStops(VIRIDIS_STOPS, norm), text: norm > 0.62 ? '#0f172a' : '#ffffff' };
+  }
+  if (palette === 'plasma') {
+    return { fill: sampleStops(PLASMA_STOPS, norm), text: norm > 0.58 ? '#0f172a' : '#ffffff' };
+  }
   if (palette === 'sequential') {
     const fill = lerpColor([239, 246, 255], [12, 45, 107], norm);
     return { fill, text: norm > 0.55 ? '#ffffff' : '#0f172a' };
@@ -759,6 +846,8 @@ export interface PieChartOptions {
   donut?: boolean;
   innerRadiusRatio?: number;
   title?: string;
+  subtitle?: string;
+  centerLabel?: string;
   showPercentages?: boolean;
   showLegend?: boolean;
   colors?: string[];
@@ -784,9 +873,7 @@ export function drawPieChart(
   const innerR = opts.donut ? r * (opts.innerRadiusRatio ?? 0.52) : 0;
 
   d.group({ className: 'ad-data-piechart' }, () => {
-    if (opts.title) {
-      d.text(d.width / 2, 26, opts.title, { fontSize: 14.5, weight: 700 });
-    }
+    drawFigureHeader(d, opts.title, opts.subtitle);
 
     let angle = -Math.PI / 2;
     valid.forEach((slice, idx) => {
@@ -844,6 +931,18 @@ export function drawPieChart(
       angle = endAngle;
     });
 
+    if (opts.donut && (opts.centerLabel || total > 0)) {
+      d.text(cx, cy - 5, opts.centerLabel ?? String(Math.round(total * 100) / 100), {
+        fontSize: 16,
+        weight: 700,
+        fill: d.theme.fg,
+      });
+      d.text(cx, cy + 12, opts.centerLabel ? 'Total' : 'Total', {
+        fontSize: 9.5,
+        fill: d.theme.muted,
+      });
+    }
+
     if (showLegend) {
       const legX = cx + r + 34;
       const startY = cy - ((valid.length - 1) * 26) / 2;
@@ -876,10 +975,12 @@ export interface BubblePlotOptions {
   width?: number;
   height?: number;
   title?: string;
+  subtitle?: string;
   xLabel?: string;
   yLabel?: string;
   minRadius?: number;
   maxRadius?: number;
+  regression?: boolean;
   colors?: string[];
 }
 
@@ -917,23 +1018,55 @@ export function drawBubblePlot(
     .range([opts.minRadius ?? 8, opts.maxRadius ?? 30]);
 
   d.group({ className: 'ad-data-bubbleplot' }, () => {
-    if (opts.title) {
-      d.text(boxX + boxW / 2, boxY - 20, opts.title, { fontSize: 14, weight: 700 });
-    }
+    drawFigureHeader(d, opts.title, opts.subtitle);
 
     for (const tx of xScale.ticks(5)) {
       const px = xScale(tx);
-      d.line(px, boxY, px, boxY + boxH, { stroke: d.theme.grid, strokeWidth: 1 });
-      d.text(px, boxY + boxH + 15, String(tx), { fontSize: 10.5, fill: d.theme.muted });
+      d.line(px, boxY, px, boxY + boxH, { stroke: d.theme.grid, strokeWidth: 0.9, dash: '3 3' });
+      d.text(px, boxY + boxH + 15, String(tx), { fontSize: 10, fill: d.theme.muted });
     }
     for (const ty of yScale.ticks(5)) {
       const py = yScale(ty);
-      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 1 });
-      d.text(boxX - 8, py, String(ty), { fontSize: 10.5, anchor: 'end', fill: d.theme.muted });
+      d.line(boxX, py, boxX + boxW, py, { stroke: d.theme.grid, strokeWidth: 0.9, dash: '3 3' });
+      d.text(boxX - 8, py, String(ty), { fontSize: 10, anchor: 'end', fill: d.theme.muted });
     }
 
-    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
-    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.5 });
+    d.line(boxX, boxY, boxX, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
+    d.line(boxX, boxY + boxH, boxX + boxW, boxY + boxH, { stroke: d.theme.fg, strokeWidth: 1.4 });
+
+    if (opts.regression && points.length >= 2) {
+      const n = points.length;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0;
+      let den = 0;
+      let ssTot = 0;
+      for (let i = 0; i < n; i++) {
+        num += (xs[i] - mx) * (ys[i] - my);
+        den += (xs[i] - mx) ** 2;
+        ssTot += (ys[i] - my) ** 2;
+      }
+      const slope = den > 1e-9 ? num / den : 0;
+      const intercept = my - slope * mx;
+      let ssRes = 0;
+      for (let i = 0; i < n; i++) {
+        ssRes += (ys[i] - (slope * xs[i] + intercept)) ** 2;
+      }
+      const r2 = ssTot > 1e-9 ? 1 - ssRes / ssTot : 1;
+      const rx1 = xMin - xPad * 0.4;
+      const rx2 = xMax + xPad * 0.4;
+      d.line(xScale(rx1), yScale(slope * rx1 + intercept), xScale(rx2), yScale(slope * rx2 + intercept), {
+        stroke: d.theme.danger,
+        strokeWidth: 1.8,
+        dash: '5 3',
+      });
+      d.text(boxX + boxW - 8, boxY + 12, `R² = ${r2.toFixed(2)}`, {
+        fontSize: 10,
+        anchor: 'end',
+        weight: 700,
+        fill: d.theme.danger,
+      });
+    }
 
     if (opts.xLabel) {
       d.text(boxX + boxW / 2, boxY + boxH + 34, opts.xLabel, { fontSize: 11.5, fill: d.theme.muted });
@@ -970,3 +1103,5 @@ export function drawBubblePlot(
     });
   });
 }
+
+export * from './dataPhd.js';

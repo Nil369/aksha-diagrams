@@ -87,6 +87,105 @@ conic(type="hyperbola", title="Hyperbola with Asymptotes")`}
   </TabItem>
 </Tabs>
 
+## PhD Multivariable Calculus, Complex Analysis, Probability & Category Theory
+
+Render 2D phase portraits & RK4 streamlines (`vectorField`), 3D isometric Viridis-shaded surfaces (`surface3d`), Argand roots of unity & Cauchy contours (`complexPlane`), probability density distributions (`distribution`), and commutative diagrams (`commDiagram`).
+
+<Tabs>
+  <TabItem label="Vector Field & RK4" icon="laptop">
+    <AdLivePreview
+      title="2D Vector Field & Phase Portrait — Live Preview"
+      meta='center width="92%" caption="Fig: Damped Spiral Vector Field with RK4 Streamlines"'
+      code={`domain math
+size 560 340
+vectorField("-y", "x - 0.35*y", density=12, streamlines=true)`}
+    />
+  </TabItem>
+  <TabItem label="3D Surface Mesh" icon="laptop">
+    <AdLivePreview
+      title="3D Surface Plot — Live Preview"
+      meta='center width="92%" caption="Fig: Isometric Sinc Ripple Surface with Viridis Shading"'
+      code={`domain math
+size 580 350
+surface3d("sin(sqrt(x^2 + y^2)) / (sqrt(x^2 + y^2) + 0.5)", grid=18)`}
+    />
+  </TabItem>
+  <TabItem label="Complex Argand Plane" icon="laptop">
+    <AdLivePreview
+      title="Complex Plane & Roots of Unity — Live Preview"
+      meta='center width="88%" caption="Fig: 5th Roots of Unity & Cauchy Contour"'
+      code={`domain math
+size 540 340
+complexPlane(roots=5)`}
+    />
+  </TabItem>
+  <TabItem label="PDF & Commutative" icon="laptop">
+    <AdLivePreview
+      title="Gaussian PDF — Live Preview"
+      meta='center width="90%" caption="Fig: Normal Distribution with 95% Shaded Confidence Interval"'
+      code={`domain math
+size 560 320
+distribution(type="normal", mu=0, sigma=1)`}
+    />
+  </TabItem>
+</Tabs>
+
+## Trigonometry, Calculus & 3D Primitives
+
+<Tabs>
+  <TabItem label="Unit Circle" icon="star">
+    <AdLivePreview
+      title="Trigonometric Unit Circle — Live Preview"
+      meta='center width="88%" caption="Fig: Unit circle with sin/cos/tan projections at 60°"'
+      code={`domain math
+size 480 420
+unitCircle(angle=60, specialAngles=true, sinCos=true, tan=true, title="Unit Circle (θ = 60°)")`}
+    />
+  </TabItem>
+  <TabItem label="Riemann Sum" icon="star">
+    <AdLivePreview
+      title="Riemann Integral Approximation — Live Preview"
+      meta='center width="90%" caption="Fig: Midpoint Riemann rectangles over [0.4, 3.6]"'
+      code={`domain math
+size 560 360
+riemannSum(fn="0.22*x^2 + 0.5", from=0.4, to=3.6, n=8, method="midpoint", title="Midpoint Riemann Sum")`}
+    />
+  </TabItem>
+  <TabItem label="Circle Geometry" icon="star">
+    <AdLivePreview
+      title="Euclidean Circle Theorems — Live Preview"
+      meta='center width="88%" caption="Fig: Inscribed angle vs. central angle theorem"'
+      code={`domain math
+size 500 400
+circleGeometry(type="inscribed-angle", radius=110, title="Circle Theorems")`}
+    />
+  </TabItem>
+  <TabItem label="3D Axes" icon="star">
+    <AdLivePreview
+      title="3D Coordinate Space — Live Preview"
+      meta='center width="88%" caption="Fig: Isometric 3D axes with reference xy-grid"'
+      code={`domain math
+size 500 400
+axes3d(extent=3, grid=true, title="3D Vector Space")`}
+    />
+  </TabItem>
+</Tabs>
+
+### Programmatic TypeScript API
+
+Use the namespaced `diagram.mathematics` (or `diagram.maths`) builder for typed trigonometric, calculus, and Euclidean primitives:
+
+```ts
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = new AkshaDiagram({ width: 560, height: 360, theme: 'light' });
+diagram.mathematics.riemannSum('sin(x) + 1.5', 0.2, 3.1, {
+  n: 8,
+  method: 'midpoint',
+  title: 'Definite Integral Approximation',
+});
+```
+
 ## Primitives Reference
 
 ### `axes(opts?)`
@@ -117,3 +216,16 @@ Draws geometric triangles and interior angle arcs (with automatic 90° square ri
 - `venn`: draws 2-set or 3-set diagrams (`sets=2|3`, `labels`, `items`, `intersection`, `universal`, `title`)
 - `numberLine`: draws real intervals (`min`, `max`, `step`, `closed`, `open`, `highlight`, `title`)
 - `conic`: draws `type="ellipse" | "parabola" | "hyperbola"` with foci (`showFoci`), directrix (`showDirectrix`), and asymptotes (`showAsymptotes`).
+
+### `unitCircle`, `riemannSum`, `circleGeometry`, `axes3d`
+- `unitCircle(angle=60, specialAngles=true, sinCos=true, tan=true, title?)`
+- `riemannSum(fn="0.25*x^2 + 0.5", from=0, to=4, n=6, method="left"|"right"|"midpoint"|"trapezoid", title?)`
+- `circleGeometry(type="inscribed-angle"|"tangent-radius"|"chord-bisector"|"secant-tangent", radius=110, title?)`
+- `axes3d(extent=3, grid=true, title?)`
+
+### `vectorField`, `surface3d`, `complexPlane`, `distribution`, `commDiagram`
+- `vectorField(P, Q, x=[-3,3], y=[-3,3], density=12, streamlines=true, title?)`
+- `surface3d(fn, x=[-5,5], y=[-5,5], grid=18, title?)`
+- `complexPlane(roots=5, contourRadius=1.0, title?)`
+- `distribution(type="normal"|"student-t"|"chi2", mu=0, sigma=1, df=4, shadeFrom?, shadeTo?, title?)`
+- `commDiagram(objects?, title?)`

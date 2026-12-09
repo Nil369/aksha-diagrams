@@ -22,7 +22,7 @@
   <a href="#-integrations">Integrations</a>
 </p>
 
----
+<br/>
 
 ## ✨ Overview
 
@@ -32,16 +32,21 @@ It is designed to drop into React Markdown editors (like [Aksha MD Editor](https
 
 ## 🚀 Features
 
-| | Feature | Details |
-|---|---|---|
-| 🧩 | **5 entry points** | Core compiler, Remark plugin, markdown-it plugin, browser CDN auto-renderer, and a stylesheet |
-| 🔬 | **7 domains** | Physics, chemistry, mathematics, biology, data visualization, geology, software engineering |
-| 🌐 | **Isomorphic SVG DOM** | Uses the native `window.document` in browsers and loads `svgdom` on demand in Node.js |
-| 🖨️ | **PDF-safe output** | Pure inline SVG `<path>` equations via MathJax (no `<foreignObject>`), deterministic FNV-1a hashed `<defs>` IDs, responsive `viewBox`, `break-inside: avoid` print rules |
-| 📐 | **Text-wrapping layout** | Float diagrams `left`, `right` or `center` with custom width, caption and theme |
-| 🌗 | **Light / Dark themes** | Responsive, print-safe CSS included |
+- 🧩 **5 entry points:** compiler, Remark plugin, markdown-it plugin, CDN auto-renderer, stylesheet
+
+- 🔬 **7 domains:** physics, chemistry, math, biology, data viz, geology, software engineering
+
+- 🌐 **Works everywhere:** native DOM in browsers, `svgdom` in Node.js
+
+- 🖨️ **PDF-safe output:** inline SVG paths, no `<foreignObject>`, print-friendly CSS
+
+- 📐 **Flexible layout:** float diagrams left, right, or center with custom width, caption, and theme
+
+- 🌗 **Light / Dark themes:** responsive and print-safe
 
 ---
+
+<br/>
 
 ## 📦 Installation
 

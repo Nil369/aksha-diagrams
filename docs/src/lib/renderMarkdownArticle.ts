@@ -43,8 +43,7 @@ export async function renderMarkdownArticle(
         const needsUpgrade =
           Boolean(themeOverride && themeOverride !== 'default') ||
           /\bdomain\s*=?\s*arch\b|\bnode\s*\(/.test(lowerCode) ||
-          /\barch\b/.test(b.meta.toLowerCase()) ||
-          /\b(?:piechart|donutchart|bubbleplot|scatterplot)\b/.test(lowerCode);
+          /\barch\b/.test(b.meta.toLowerCase());
 
         if (needsUpgrade) {
           try {

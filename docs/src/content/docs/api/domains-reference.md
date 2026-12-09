@@ -40,6 +40,9 @@ When generating a diagram inside Markdown (or an NCERT-style / technical article
 | `path` | `path(d="M...", fill?, stroke?, dash?)` | `.path(d, opts)` |
 | `text` | `text(x, y, "Text", fontSize?, anchor?, weight?, rotate?)` | `.smartText(x, y, text, opts)` |
 | `math` | `math(x, y, "E = mc^2", size?, scale?, color?)` | `.math(x, y, tex, opts)` |
+| `customSvg` | `customSvg("<svg>...</svg>", remapTheme=true, grid=false, frame=false, title?)` | `.customSvg(svgMarkup, opts)` |
+| `embedPath` | `embedPath("M ...", fill?, stroke?, grid=false, title?)` | `.embedPath(pathOrLayers, opts)` |
+| `schematicFallback` | `schematicFallback("Topic", direction="RIGHT", title?)` | `.schematicFallback(opts)` |
 
 ---
 
@@ -62,6 +65,22 @@ When generating a diagram inside Markdown (or an NCERT-style / technical article
 | `logicGate` | `x, y, type="AND"\|"OR"\|"NOT"\|"NAND"\|"NOR"\|"XOR"\|"XNOR", inputs?, output?` | `logicGate(510, 225, type="NAND", inputs=["A","B"], output="Y")` |
 | `lens` | `x, y, type="convex"\|"concave", height?, focalLength?, label?` | `lens(280, 120, type="convex", height=150, focalLength=110)` |
 | `pendulum` | `pivotX?, pivotY?, length=150, angle=24, bobRadius=16, label?, showArc=true` | `pendulum(240, 40, length=165, angle=26, label="$m$")` |
+| `feynman` | `type="qed"\|"compton"\|"pair"\|"beta"\|"higgs", title?, subtitle?` | `feynman(type="higgs")` |
+| `quantumWell` | `type="infinite"\|"harmonic"\|"barrier", levels=3, probability=false, title?` | `quantumWell(type="harmonic", levels=3)` |
+| `bandDiagram` | `type="pn"\|"mos"\|"hetero"\|"bulk", bias="equilibrium"\|"forward"\|"reverse", title?` | `bandDiagram(type="pn", bias="equilibrium")` |
+| `pnJunction` | `bias="equilibrium"\|"forward"\|"reverse", title?` | `pnJunction(bias="reverse")` |
+| `bjt` | `type="npn"\|"pnp", bias="active"\|"saturation"\|"cutoff", title?` | `bjt(type="npn", bias="active")` |
+| `mosfet` | `type="nmos"\|"pmos", bias="cutoff"\|"linear"\|"saturation", title?` | `mosfet(type="nmos", bias="saturation")` |
+| `cmosInverter` | `vin="low"\|"high", title?` | `cmosInverter(vin="low")` |
+| `logicCircuit` | `preset="half-adder"\|"sr-latch"\|"mux2to1", title?` | `logicCircuit(preset="half-adder")` |
+| `freeBody` | `preset="incline"\|"block"\|"hanging"\|"pulley", angle=30, title?` | `freeBody(preset="incline", angle=30)` |
+| `rayOptics` | `element="convex-lens"\|"concave-lens"\|"concave-mirror"\|"convex-mirror"\|"prism", title?` | `rayOptics(element="convex-lens")` |
+| `waveform` | `mode="harmonic"\|"damped"\|"standing"\|"superposition", title?` | `waveform(mode="damped")` |
+| `fieldLines` | `mode="dipole"\|"parallel-plates"\|"bar-magnet"\|"point-charge", title?` | `fieldLines(mode="dipole")` |
+| `voltageSource` | `from, to, label?, color?` | `voltageSource([80, 120], [80, 220], label="$V_s$")` |
+| `currentSource` | `from, to, label?, color?` | `currentSource([80, 120], [80, 220], label="$I_s$")` |
+| `ground` | `x, y, label?` | `ground(160, 240)` |
+| `spacetime` | `beta=0.48, title?` | `spacetime(beta=0.52)` |
 
 ---
 
@@ -78,6 +97,15 @@ When generating a diagram inside Markdown (or an NCERT-style / technical article
 | `venn` | `sets=2\|3, labels?, items?, intersection?, universal?, title?` | `venn(sets=3, labels=["P","C","M"], intersection="PCM")` |
 | `numberLine` | `min=-5, max=5, step=1, closed=[...], open=[...], highlight=[a,b], title?` | `numberLine(min=-5, max=5, closed=[-2], open=[3], highlight=[-2,3])` |
 | `conic` | `type="ellipse"\|"parabola"\|"hyperbola", a?, b?, showFoci=true, title?` | `conic(type="hyperbola", title="Hyperbola")` |
+| `vectorField` | `P, Q, x=[-3,3], y=[-3,3], density=12, streamlines=true, title?` | `vectorField("-y", "x - 0.3*y", density=12)` |
+| `surface3d` | `fn, x=[-5,5], y=[-5,5], grid=18, title?` | `surface3d("sin(sqrt(x^2 + y^2))", grid=18)` |
+| `complexPlane` | `roots=5, contourRadius=1.0, title?` | `complexPlane(roots=5)` |
+| `distribution` | `type="normal"\|"student-t"\|"chi2", mu=0, sigma=1, df=4, title?` | `distribution(type="normal", mu=0, sigma=1)` |
+| `commDiagram` | `objects?, title?` | `commDiagram()` |
+| `unitCircle` | `angle=60, specialAngles=true, sinCos=true, tan=true, title?` | `unitCircle(angle=60, sinCos=true)` |
+| `riemannSum` | `fn, from=0, to=4, n=6, method="left"\|"right"\|"midpoint"\|"trapezoid", title?` | `riemannSum(fn="0.25*x^2+0.5", from=0, to=4, n=8)` |
+| `circleGeometry` | `type="inscribed-angle"\|"tangent-radius"\|"chord-bisector"\|"secant-tangent", radius=110, title?` | `circleGeometry(type="inscribed-angle")` |
+| `axes3d` | `extent=3, grid=true, title?` | `axes3d(extent=3, grid=true)` |
 
 ---
 
@@ -91,6 +119,14 @@ When generating a diagram inside Markdown (or an NCERT-style / technical article
 | `orbital` | `x, y, type="s"\|"p"\|"px"\|"py"\|"d"\|"sp3", scale=1, label?` | `orbital(290, 125, type="p", label="2p")` |
 | `energyDiagram` | `type="exothermic"\|"endothermic", catalyst=false, eaLabel?, dhLabel?, title?` | `energyDiagram(type="exothermic", catalyst=true, title="Reaction Profile")` |
 | `titrationCurve` | `eqVolume=25, eqPh=7.0, initialPh=1.5, finalPh=12.8, title?` | `titrationCurve(eqVolume=25, eqPh=7, title="HCl vs NaOH")` |
+| `moDiagram` | `molecule="O2"\|"N2"\|"F2"\|"CO"\|"NO"\|"H2", title?` | `moDiagram(molecule="O2")` |
+| `jablonski` | `title?` | `jablonski()` |
+| `phaseDiagram` | `substance="CO2"\|"H2O", title?` | `phaseDiagram(substance="H2O")` |
+| `crystalLattice` | `type="sc"\|"bcc"\|"fcc", title?` | `crystalLattice(type="fcc")` |
+| `bohr` | `element="C", atomicNumber?, title?` | `bohr(element="O")` |
+| `hybridization` | `type="sp"\|"sp2"\|"sp3", title?` | `hybridization(type="sp2")` |
+| `galvanicCell` | `anode="Zn", cathode="Cu", eCell=1.10, title?` | `galvanicCell(anode="Zn", cathode="Cu", eCell=1.10)` |
+| `glassware` | `setup="titration"\|"distillation"\|"beaker"\|"erlenmeyer"\|"round-bottom", title?` | `glassware(setup="titration")` |
 
 ---
 
@@ -111,6 +147,12 @@ When generating a diagram inside Markdown (or an NCERT-style / technical article
 | `muscular` | `cx?, cy?, scale?, labels=true, title?` | `muscular(title="Human Muscular System")` |
 | `lymphatic` | `cx?, cy?, scale?, labels=true, title?` | `lymphatic(title="Human Lymphatic System")` |
 | `plant` | `type="cell"\|"flower"\|"photosynthesis", cx?, cy?, scale?, labels=true, title?` | `plant(type="photosynthesis", title="Photosynthesis")` |
+| `neuron` | `cx?, cy?, scale?, labels=true, synapse=true, title?` | `neuron(title="Motor Neuron & Synapse")` |
+| `sarcomere` | `cx?, cy?, scale?, labels=true, title?` | `sarcomere(title="Sarcomere Ultrastructure")` |
+| `actionPotential` | `labels=true, title?` | `actionPotential(title="Action Potential")` |
+| `nephron` | `cx?, cy?, scale?, labels=true, title?` | `nephron(title="Renal Nephron")` |
+| `anatomy` | `system="heart"\|"respiratory"\|..., view?, chambers?, highlight=["..."], title?` | `anatomy("heart", chambers=true, highlight=["aorta"])` |
+| `anatomogram` | `organ="kidney"\|"brain"\|"heart"\|"liver"\|"lung", highlight=["..."], title?` | `anatomogram("kidney", title="Human Kidney")` |
 
 ---
 
@@ -123,7 +165,12 @@ When generating a diagram inside Markdown (or an NCERT-style / technical article
 | `lineChart` | `x=[...], title?, xLabel?, yLabel?, area=false, stacked=false, points=true` | Multi-series line or area trend |
 | `stackedArea` | `x=[...], title?, xLabel?, yLabel?, legend=true` | Shorthand for stacked area |
 | `histogram` | `counts=[...], labels=[...], title?, xLabel?, yLabel?, color?` | Frequency bucket bars |
-| `heatmap` | `matrix=[[...]], rows=[...], cols=[...], palette="diverging"\|"sequential", title?, scaleLabel?, values=true` | Correlation & cohort heatmaps |
+| `heatmap` | `matrix=[[...]], rows=[...], cols=[...], palette="diverging"\|"sequential"\|"viridis"\|"plasma", title?, subtitle?, scaleLabel?, values=true` | Correlation & cohort heatmaps |
+| `violinPlot` / `boxPlot` | `title?, subtitle?, yLabel?, box=true, points=true, half=false` | Gaussian KDE violin + IQR box + swarm plot (uses `series`) |
+| `rocSeries` / `rocCurve` | `rocSeries(name, points), rocCurve(title?, subtitle?, diagonal=true, fillAuc=true)` | Multi-model ROC curves with trapezoidal AUC |
+| `study` / `forestPlot` | `study(name, est, lo, hi, weight?), forestPlot(title?, xLabel?, summary=[est,lo,hi])` | Meta-analysis effect size & 95% CI forest plot |
+| `ridgePlot` | `title?, subtitle?, xLabel?, overlap=1.45` | Overlapping ridgeline KDE density plot (uses `series`) |
+| `radarChart` | `axes=[...], title?, subtitle?, max?, levels=4` | Multivariate spider/radar comparison chart (uses `series`) |
 | `slice` | `label, value, color?` | Queues wedge data for `pieChart` / `donutChart` |
 | `pieChart` / `donutChart` | `title?, slices=[[label,val,color?]], percentages=true, legend=true` | Part-to-whole pie or donut |
 | `bubble` | `x, y, size, label?, color?` | Queues points for `bubblePlot` / `scatterPlot` |
@@ -153,5 +200,8 @@ When generating a diagram inside Markdown (or an NCERT-style / technical article
 | Command | Parameters | Example |
 | --- | --- | --- |
 | `direction` | `RIGHT\|DOWN\|LEFT\|UP` | `direction RIGHT` |
-| `node` | `id, label, type="client"\|"service"\|"cache"\|"queue"\|"db", sublabel?, color?` | `node("api", "API Gateway", type="service", sublabel="REST")` |
+| `node` | `id, label, type="client"\|"service"\|"cache"\|"queue"\|"db"\|"gateway"\|"lb"\|"lambda"\|"storage", sublabel?, color?` | `node("api", "API Gateway", type="gateway", sublabel="REST")` |
 | `edge` | `from, to, weight=1, label?, style="solid"\|"dashed", bidirectional=false` | `edge("api", "cache", weight=1, label="Lookup", style="dashed")` |
+| `seqMsg` / `sequenceDiagram` | `seqMsg(from, to, label, style?), sequenceDiagram(participants, title?)` | `sequenceDiagram(["Client", "API", "DB"])` |
+| `fsmState` / `fsmEdge` / `automaton` | `automaton(title?)` with `fsmState` & `fsmEdge` | `automaton(title="DFA")` |
+| `neuralNet` | `type="mlp"\|"transformer", layers=[...], labels=[...], title?` | `neuralNet(type="transformer")` |

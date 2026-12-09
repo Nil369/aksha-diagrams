@@ -162,7 +162,16 @@ export function drawPlot(
   opts: PlotOptions = {}
 ): void {
   const ctx = getMathContext(d);
-  const compiled = compile(fnExpr);
+  let compiled: { evaluate: (scope: Record<string, number>) => unknown };
+  try {
+    compiled = compile(fnExpr);
+  } catch {
+    d.smartText(d.width / 2, d.height - 16, `Invalid expression: ${fnExpr}`, {
+      fontSize: 10.5,
+      fill: d.theme.danger,
+    });
+    return;
+  }
   const xMin = opts.from ?? ctx.xDomain[0];
   const xMax = opts.to ?? ctx.xDomain[1];
   const samples = Math.max(40, opts.samples ?? 220);
@@ -459,3 +468,5 @@ export function drawTriangle(
 }
 
 export * from './mathVisuals.js';
+export * from './mathPhd.js';
+export * from './mathExtra.js';

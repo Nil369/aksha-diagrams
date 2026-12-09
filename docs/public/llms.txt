@@ -7,13 +7,14 @@
 
 ## What is aksha-diagrams?
 aksha-diagrams is a zero-config TypeScript library that compiles concise line-based DSL (Domain-Specific Language) blocks inside Markdown fenced code blocks (```ad) or fluent TypeScript API calls (`AkshaDiagram.create(...)`) into print-safe vector SVGs across 7 domains:
-1. Physics & Semiconductors (`wall`, `spring`, `mass`, `box`, `pulley`, `incline`, `vector`, `resistor`, `capacitor`, `battery`, `inductor`, `diode`, `transistor`, `logicGate`, `lens`, `pendulum`)
-2. Mathematics (`axes`, `plot`, `area`, `tangent`, `triangle`, `angleArc`, `venn`, `numberLine`, `conic`)
-3. Chemistry (`molecule` from SMILES via OpenChemLib, `reactionArrow`, `electronArrow`, `orbital`, `energyDiagram`, `titrationCurve`)
-4. Biology (`bilayer`, `dna`, `pathwayNode`, `pathwayEdge`, `heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic`, `plant`)
-5. Data Visualization & Charts (`series`, `barChart`, `lineChart`, `stackedArea`, `histogram`, `heatmap`, `slice`, `pieChart`, `donutChart`, `bubble`, `bubblePlot`, `scatterPlot`, `flowSteps`, `compareCards`, `perspective`, `textureSphere`)
-6. Geology & Earth Sciences (`layer`, `strata`, `fault`, `earthLayers`, `geoBlock`, `contourMap`)
-7. Software Architecture (`direction`, `node`, `edge` with ELK auto-layout)
+1. Physics (`wall`, `spring`, `mass`, `box`, `pulley`, `incline`, `freeBody`, `rayOptics`, `waveform`, `fieldLines`, `vector`, `resistor`, `capacitor`, `battery`, `inductor`, `voltageSource`, `currentSource`, `ground`, `lens`, `pendulum`)
+2. Semiconductors (`pnJunction`, `bjt`, `mosfet`, `cmosInverter`, `bandDiagram`, `diode`, `transistor`, `logicGate`, `logicCircuit` with ELK routing)
+3. Mathematics (`axes`, `axes3d`, `plot`, `area`, `riemannSum`, `tangent`, `unitCircle`, `triangle`, `circleGeometry`, `angleArc`, `venn`, `numberLine`, `conic`, `vectorField`, `surface3d`, `complexPlane`, `distribution`, `commDiagram`)
+4. Chemistry (`molecule` from SMILES via OpenChemLib, `bohr`, `hybridization`, `galvanicCell`, `glassware`, `reactionArrow`, `electronArrow`, `orbital`, `energyDiagram`, `titrationCurve`, `moDiagram`, `jablonski`, `phaseDiagram`, `crystalLattice`)
+5. Biology & Anatomy (`anatomy`, `anatomogram`, `bilayer`, `dna`, `pathwayNode`, `pathwayEdge`, `heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic`, `plant`, `neuron`, `sarcomere`, `actionPotential`, `nephron`)
+6. Data Visualization & Charts (`series`, `barChart`, `lineChart`, `stackedArea`, `histogram`, `heatmap`, `slice`, `pieChart`, `donutChart`, `bubble`, `bubblePlot`, `scatterPlot`, `flowSteps`, `compareCards`, `perspective`, `textureSphere`)
+7. Geology & Earth Sciences (`layer`, `strata`, `fault`, `earthLayers`, `geoBlock`, `contourMap`)
+8. Software Architecture (`direction`, `node`, `edge` with ELK auto-layout) & Fallback (`customSvg`, `embedPath`, `schematicFallback`)
 Core Primitives (`group`, `rect`, `circle`, `ellipse`, `line`, `arrow`, `path`, `text`, `math`).
 
 ## Markdown Fence Wrapper
@@ -28,6 +29,7 @@ Alignment tokens: `left`, `right`, `center`. Width: `"48%"`, `"90%"`, `"320px"`.
 - Introduction: https://aksha-diagrams.akashhalder.in/guides/getting-started/
 - DSL Syntax & Parser: https://aksha-diagrams.akashhalder.in/api/dsl-syntax/
 - Domain-by-Domain API & AI Reference: https://aksha-diagrams.akashhalder.in/api/domains-reference/
+- Semiconductors Domain: https://aksha-diagrams.akashhalder.in/domains/semiconductors/
 - Programmatic TypeScript API: https://aksha-diagrams.akashhalder.in/api/programmatic-api/
 - Core Primitives: https://aksha-diagrams.akashhalder.in/api/core-primitives/
 - Interactive Playground: https://aksha-diagrams.akashhalder.in/examples/playground/

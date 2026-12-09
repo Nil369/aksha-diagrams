@@ -1,6 +1,6 @@
 import type { AkshaDiagram } from '../core/canvas.js';
 
-export type OrbitalType = 's' | 'p' | 'px' | 'py' | 'd' | 'sp3';
+export type OrbitalType = 's' | 'p' | 'px' | 'py' | 'd' | 'sp' | 'sp2' | 'sp3';
 
 export interface OrbitalOptions {
   type?: OrbitalType;
@@ -11,7 +11,7 @@ export interface OrbitalOptions {
 }
 
 /**
- * Draws an atomic/hybrid orbital wave-phase diagram (`s`, `p`, `px`, `py`, `d`, or `sp3`).
+ * Draws an atomic/hybrid orbital wave-phase diagram (`s`, `p`, `px`, `py`, `d`, `sp`, `sp2`, or `sp3`).
  */
 export function drawOrbital(
   d: AkshaDiagram,
@@ -62,6 +62,13 @@ export function drawOrbital(
       drawLobe((3 * Math.PI) / 4, pos, '+');
       drawLobe(Math.PI / 4, neg, '−');
       drawLobe((-3 * Math.PI) / 4, neg, '−');
+    } else if (type === 'sp') {
+      drawLobe(0, pos, '+', r * 1.15);
+      drawLobe(Math.PI, pos, '+', r * 1.15);
+    } else if (type === 'sp2') {
+      for (const ang of [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6]) {
+        drawLobe(ang, pos, '+', r * 1.05);
+      }
     } else {
       drawLobe(0, pos, '+', r * 1.15);
       drawLobe(Math.PI, neg, '−', r * 0.52);

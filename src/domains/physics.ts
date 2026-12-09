@@ -527,3 +527,5 @@ export function drawLens(
 }
 
 export * from './semiconductors.js';
+export * from './physicsPhd.js';
+export * from './physicsExtra.js';

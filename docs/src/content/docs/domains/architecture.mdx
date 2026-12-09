@@ -50,6 +50,43 @@ edge("mq", "pg", weight=2, label="Persist")
   </TabItem>
 </Tabs>
 
+## Systems & CS Theory: Sequence Diagrams, Automata & Deep Neural Architectures
+
+<Tabs>
+  <TabItem label="Sequence Diagram" icon="laptop">
+    <AdLivePreview
+      title="OAuth2 Sequence Diagram — Live Preview"
+      meta='center width="92%" caption="Fig: Distributed Protocol Sequence Diagram"'
+      code={`domain arch
+size 600 320
+seqMsg("Client", "Gateway", "POST /oauth/token")
+seqMsg("Gateway", "AuthSvc", "Verify Credentials")
+seqMsg("AuthSvc", "Redis", "Store Refresh Token")
+seqMsg("Redis", "AuthSvc", "OK", style="dashed")
+seqMsg("Gateway", "Client", "200 OK (JWT)", style="dashed")
+sequenceDiagram(["Client", "Gateway", "AuthSvc", "Redis"], title="OAuth2 Token Exchange")`}
+    />
+  </TabItem>
+  <TabItem label="Finite Automaton (DFA)" icon="laptop">
+    <AdLivePreview
+      title="Deterministic Finite Automaton — Live Preview"
+      meta='center width="90%" caption="Fig: DFA State Transition Graph"'
+      code={`domain arch
+size 580 300
+automaton(title="DFA Recognizing Strings Ending in 11")`}
+    />
+  </TabItem>
+  <TabItem label="Transformer / MLP" icon="laptop">
+    <AdLivePreview
+      title="Transformer Block — Live Preview"
+      meta='center width="92%" caption="Fig: Transformer Encoder–Decoder Attention Architecture"'
+      code={`domain arch
+size 620 360
+neuralNet(type="transformer")`}
+    />
+  </TabItem>
+</Tabs>
+
 ## Primitives Reference
 
 ### `direction`
@@ -62,7 +99,15 @@ Registers a node with a domain-specific vector shape:
 - `type="queue"` — partitioned message queue buffer
 - `type="client"` — browser/device window with header controls
 - `type="cache"` — hexagonal fast-memory badge
+- `type="gateway"` / `"lb"` — pill-shaped API gateway / load balancer
+- `type="lambda"` — dashed serverless function block
+- `type="storage"` — object/blob storage container
 - Optional `sublabel`, `color`, `width`, `height`, or explicit `x`/`y` overrides
+
+### `sequenceDiagram`, `automaton` (`fsm`), `neuralNet`
+- `seqMsg(from, to, label, style="solid"|"dashed", color?)` + `sequenceDiagram(participants, title?)`
+- `fsmState(id, label?, initial?, accepting?)` + `fsmEdge(from, to, label, bend?)` + `automaton(title?)`
+- `neuralNet(type="mlp"|"transformer", layers=[3,5,5,2], labels?, title?)`
 
 ### `edge(from, to, opts?)`
 Connects nodes with weighted stroke thickness (`1.5 + (weight - 1) * 1.1` px):

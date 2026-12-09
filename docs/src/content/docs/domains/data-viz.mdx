@@ -62,9 +62,66 @@ heatmap(matrix=[[1.0,0.6,0.4,0.5,-0.2],[0.6,1.0,0.8,0.7,-0.5],[0.4,0.8,1.0,0.2,0
   </TabItem>
 </Tabs>
 
-- `palette`: `"diverging"` (default, blue–cream–crimson) or `"sequential"` (light–navy blue)
+- `palette`: `"diverging"` (default, blue–cream–crimson), `"sequential"` (light–navy blue), `"viridis"`, or `"plasma"`
 - `values`: `true | false` to toggle numeric annotations inside cells
 - `min`, `max`: optional scale clamp values
+- `subtitle`: optional muted descriptive subtitle
+
+## PhD & Research-Grade Statistical Plots (`violinPlot`, `rocCurve`, `forestPlot`, `ridgePlot`, `radarChart`)
+
+Engineered for peer-reviewed papers—featuring Silverman Gaussian KDE violins with IQR boxes & swarm points, trapezoidal AUC calculation, meta-analysis forest plots, ridgeline densities, and multivariate radar charts, plus `smooth=true` cubic splines, `kde=true` histograms, and `regression=true` scatter plots.
+
+<Tabs>
+  <TabItem label="Violin + Box + Swarm" icon="laptop">
+    <AdLivePreview
+      title="Violin + Box + Swarm Plot — Live Preview"
+      meta='center width="92%" caption="Fig: Kernel Density Violin, IQR Box & Individual Samples"'
+      code={`domain data
+size 600 350
+series("Control", [12, 14, 15, 16, 17, 13, 15, 14, 18])
+series("Drug A", [19, 21, 23, 20, 22, 24, 21, 25])
+series("Drug B", [25, 28, 27, 30, 26, 29, 31, 28])
+violinPlot(title="Dose-Response Efficacy", subtitle="Gaussian KDE + IQR box + jittered samples", yLabel="Biomarker Score")`}
+    />
+  </TabItem>
+  <TabItem label="ROC Curves (AUC)" icon="laptop">
+    <AdLivePreview
+      title="Multi-Model ROC Curve — Live Preview"
+      meta='center width="90%" caption="Fig: Receiver Operating Characteristic with Trapezoidal AUC"'
+      code={`domain data
+size 580 380
+rocSeries("ViT-Large", [[0,0],[0.03,0.74],[0.10,0.89],[0.25,0.95],[0.6,0.99],[1,1]])
+rocSeries("ResNet-50", [[0,0],[0.08,0.60],[0.22,0.81],[0.45,0.91],[1,1]])
+rocSeries("Logistic", [[0,0],[0.2,0.52],[0.5,0.76],[0.8,0.90],[1,1]])
+rocCurve(title="Diagnostic Classifier ROC", subtitle="5-fold cross-validated cohorts")`}
+    />
+  </TabItem>
+  <TabItem label="Meta-Analysis Forest" icon="laptop">
+    <AdLivePreview
+      title="Meta-Analysis Forest Plot — Live Preview"
+      meta='center width="94%" caption="Fig: Random-Effects Hazard Ratio Forest Plot"'
+      code={`domain data
+size 640 330
+study("NEJM 2021", 1.42, 1.08, 1.86, 1.8)
+study("Lancet 2022", 1.68, 1.32, 2.14, 2.6)
+study("JAMA 2023", 1.54, 1.19, 1.99, 2.1)
+study("BMJ 2024", 1.79, 1.36, 2.35, 2.0)
+forestPlot(title="Clinical Trial Meta-Analysis", subtitle="Hazard Ratio (95% CI)", xLabel="Hazard Ratio (HR)", summary=[1.60, 1.38, 1.85])`}
+    />
+  </TabItem>
+  <TabItem label="Ridgeline & Radar" icon="laptop">
+    <AdLivePreview
+      title="Ridgeline Density Plot — Live Preview"
+      meta='center width="92%" caption="Fig: Epoch-by-Epoch Activation Ridgeline Plot"'
+      code={`domain data
+size 600 340
+series("Layer 1", [1.2, 1.8, 2.1, 2.4, 2.0, 2.6, 1.9])
+series("Layer 4", [2.8, 3.3, 3.6, 3.9, 3.5, 4.1, 3.7])
+series("Layer 8", [4.4, 4.9, 5.2, 5.5, 5.1, 5.6, 4.8])
+ridgePlot(title="Hidden Representation Shift", subtitle="Smooth Gaussian KDE across transformer layers", xLabel="Activation Norm")`}
+    />
+  </TabItem>
+</Tabs>
 
 ## Line, Area & Stacked Area Charts
 

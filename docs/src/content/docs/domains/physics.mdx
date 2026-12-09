@@ -91,6 +91,124 @@ pendulum(240, 40, length=165, angle=26, label="$m$")`}
   </TabItem>
 </Tabs>
 
+## PhD Physics: QFT, Quantum Mechanics, Solid-State & Relativity
+
+Render particle physics Feynman diagrams (`feynman`), quantum potential wells & tunneling (`quantumWell`), semiconductor p–n junction energy band diagrams (`bandDiagram`), and Minkowski spacetime light cones (`spacetime`).
+
+<Tabs>
+  <TabItem label="Feynman (QFT)" icon="laptop">
+    <AdLivePreview
+      title="Higgs Gluon Fusion Feynman Diagram — Live Preview"
+      meta='center width="92%" caption="Fig: Gluon Fusion Higgs Production & Diphoton Decay"'
+      code={`domain physics
+size 600 330
+feynman(type="higgs")`}
+    />
+  </TabItem>
+  <TabItem label="Quantum Well" icon="laptop">
+    <AdLivePreview
+      title="Quantum Harmonic Oscillator — Live Preview"
+      meta='center width="92%" caption="Fig: Harmonic Oscillator Energy Eigenstates"'
+      code={`domain physics
+size 580 340
+quantumWell(type="harmonic", levels=3)`}
+    />
+  </TabItem>
+  <TabItem label="Energy Bands" icon="laptop">
+    <AdLivePreview
+      title="p–n Junction Energy Band Diagram — Live Preview"
+      meta='center width="92%" caption="Fig: Equilibrium p–n Junction Band Bending"'
+      code={`domain physics
+size 600 330
+bandDiagram(type="pn", bias="equilibrium")`}
+    />
+  </TabItem>
+  <TabItem label="Minkowski Spacetime" icon="laptop">
+    <AdLivePreview
+      title="Minkowski Spacetime Diagram — Live Preview"
+      meta='center width="90%" caption="Fig: Lorentz Boost & Invariant Hyperbolae"'
+      code={`domain physics
+size 560 350
+spacetime(beta=0.52)`}
+    />
+  </TabItem>
+</Tabs>
+
+## Free-Body Diagrams, Ray Optics, Waveforms & Field Lines
+
+Use `diagram.physics` (or `domain physics` DSL) for parameterized inclined/pulley free-body diagrams (`freeBody`), ray-tracing lenses/mirrors/prisms (`rayOptics`), AC/DC voltage & current sources, periodic/damped/standing `waveform` plots, and `fieldLines`.
+
+<Tabs>
+  <TabItem label="Free-Body (Incline)" icon="laptop">
+    <AdLivePreview
+      title="Free-Body Diagram on Incline — Live Preview"
+      meta='center width="90%" caption="Fig: Inclined Plane Free-Body Diagram (N, mg, friction)"'
+      code={`domain physics
+size 560 330
+freeBody(type="incline", angle=30, massLabel="$m$")`}
+    />
+  </TabItem>
+  <TabItem label="Ray Optics (Lens & Prism)" icon="laptop">
+    <AdLivePreview
+      title="Ray Optics (Convex Lens) — Live Preview"
+      meta='center width="92%" caption="Fig: Principal Ray Tracing Through Converging Lens"'
+      code={`domain physics
+size 580 320
+rayOptics(element="convex-lens", focalLength=90, objectDist=155)`}
+    />
+  </TabItem>
+  <TabItem label="Prism Dispersion" icon="laptop">
+    <AdLivePreview
+      title="Prism Spectral Dispersion — Live Preview"
+      meta='center width="92%" caption="Fig: Refraction & Dispersion Through Triangular Prism"'
+      code={`domain physics
+size 560 310
+rayOptics(element="prism", dispersion=true)`}
+    />
+  </TabItem>
+  <TabItem label="Damped Waveform" icon="laptop">
+    <AdLivePreview
+      title="Damped Harmonic Waveform — Live Preview"
+      meta='center width="92%" caption="Fig: Underdamped Oscillation & Envelope"'
+      code={`domain physics
+size 580 310
+waveform(type="damped", cycles=4, damping=0.45)`}
+    />
+  </TabItem>
+  <TabItem label="Magnetic Field Lines" icon="laptop">
+    <AdLivePreview
+      title="Bar Magnet Magnetic Field — Live Preview"
+      meta='center width="90%" caption="Fig: Closed Magnetic Flux Loops (N → S)"'
+      code={`domain physics
+size 560 320
+fieldLines(type="dipole-magnetic")`}
+    />
+  </TabItem>
+  <TabItem label="AC/DC Sources" icon="laptop">
+    <AdLivePreview
+      title="Circuit Sources & Ground — Live Preview"
+      meta='center width="90%" caption="Fig: Independent AC/DC Voltage, Current Sources & Ground"'
+      code={`domain physics
+size 540 280
+voltageSource([60, 120], [190, 120], type="ac", label="12 Vrms")
+currentSource([230, 120], [360, 120], label="2 A")
+resistor([380, 120], [490, 120], label="$10\\,\\Omega$")
+ground(490, 120, label="GND")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript API" icon="seti:typescript">
+```ts title="physics-extra.ts"
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = await AkshaDiagram.create({ width: 580, height: 320, domain: 'physics', theme: 'light' });
+diagram.physics
+  .rayOptics({ element: 'concave-mirror', focalLength: 85, objectDist: 145 });
+
+const { svg } = await diagram.render();
+```
+  </TabItem>
+</Tabs>
+
 ## Primitives Reference
 
 ### `wall(x, y, length, opts?)`
@@ -133,3 +251,16 @@ Draws BJT (`type="npn" | "pnp"`) with `B/C/E` terminals and MOSFET (`type="nmos"
 
 ### `logicGate(x, y, opts?)` & `pendulum(pivotX, pivotY, opts?)`
 Draws digital logic gates (`type="AND" | "OR" | "NOT" | "NAND" | "NOR" | "XOR" | "XNOR"`, `inputs`, `output`) and displaced pendulums (`length`, `angle`, `showArc=true`).
+
+### `feynman`, `quantumWell`, `bandDiagram`, `spacetime`
+- `feynman(type="qed"|"compton"|"pair"|"beta"|"higgs", title?, subtitle?)`
+- `quantumWell(type="infinite"|"harmonic"|"barrier", levels=3, probability=false, title?, subtitle?)`
+- `bandDiagram(type="pn"|"mos"|"hetero"|"bulk", bias="equilibrium"|"forward"|"reverse", title?)`
+- `spacetime(beta=0.48, title?)`
+
+### `freeBody`, `rayOptics`, `waveform`, `fieldLines`, `voltageSource`, `currentSource`, `ground`
+- `freeBody(type="incline"|"block"|"hanging"|"pulley", angle=30, massLabel="$m$", friction=true, title?)`
+- `rayOptics(element="convex-lens"|"concave-lens"|"concave-mirror"|"convex-mirror"|"prism", focalLength=85, objectDist=150, objectHeight=52, dispersion=true)`
+- `waveform(type="sine"|"cosine"|"square"|"triangle"|"sawtooth"|"damped"|"standing"|"superposition", cycles=3, amplitude=0.8, damping=0.45)`
+- `fieldLines(type="dipole-electric"|"dipole-magnetic"|"point-charge"|"parallel-plates"|"wire"|"solenoid", polarity="+"|"-", density=5)`
+- `voltageSource(from, to, type="ac"|"dc", label?)`, `currentSource(from, to, label?)`, `ground(x, y, label?)`

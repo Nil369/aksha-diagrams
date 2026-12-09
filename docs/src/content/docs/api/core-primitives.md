@@ -51,3 +51,17 @@ Compiles LaTeX expressions directly to inline SVG `<path>` elements via `mathjax
 Wraps child commands in a `<g transform="...">` container:
 
 - **DSL**: `group(id?, x?, y?, rotate?, scale?, opacity?, transform?, class?) { ... }`
+
+## Fallback & Custom SVG Pipeline
+
+When specialized illustrations are absent or custom vector artwork is required, `AkshaDiagram` provides three resilient helpers:
+
+- **`customSvg`**
+  - **DSL**: `customSvg("<svg>...</svg>", remapTheme=true, grid=false, frame=false, title?)`
+  - **TS**: `diagram.customSvg(svgMarkup, opts?)`
+- **`embedPath`**
+  - **DSL**: `embedPath("M 0 0 L 100 100", fill?, stroke?, grid=false, title?)`
+  - **TS**: `diagram.embedPath(pathOrLayers, opts?)`
+- **`schematicFallback`**
+  - **DSL**: `schematicFallback("Sub-structure Name", direction="RIGHT", title?)`
+  - **TS**: `diagram.schematicFallback({ topic, nodes, edges, direction })` (routed via `elkjs`)
