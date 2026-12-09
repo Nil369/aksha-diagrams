@@ -55,6 +55,38 @@ triangle([70, 230], [390, 230], [210, 60], angles=true, coords="canvas", labels=
   </TabItem>
 </Tabs>
 
+## Set Theory, Number Lines & Conic Sections
+
+<Tabs>
+  <TabItem label="3-Set Venn Diagram" icon="laptop">
+    <AdLivePreview
+      title="Venn Diagram — Live Preview"
+      meta='center width="88%" caption="Fig 4: 3-Set Intersection Venn Diagram"'
+      code={`domain math
+size 500 320
+venn(sets=3, labels=["Physics", "Chemistry", "Maths"], items=["EM", "Org", "Calc"], intersection="PCM", title="STEM Subjects")`}
+    />
+  </TabItem>
+  <TabItem label="Number Line Inequality" icon="laptop">
+    <AdLivePreview
+      title="Real Number Line — Live Preview"
+      meta='center width="90%" caption="Fig 5: Half-Open Interval [-2, 3)"'
+      code={`domain math
+size 540 180
+numberLine(min=-5, max=5, closed=[-2], open=[3], highlight=[-2, 3], title="Interval: -2 <= x < 3")`}
+    />
+  </TabItem>
+  <TabItem label="Conic Sections" icon="laptop">
+    <AdLivePreview
+      title="Hyperbola & Foci — Live Preview"
+      meta='center width="88%" caption="Fig 6: Hyperbola with Asymptotes & Foci"'
+      code={`domain math
+size 520 320
+conic(type="hyperbola", title="Hyperbola with Asymptotes")`}
+    />
+  </TabItem>
+</Tabs>
+
 ## Primitives Reference
 
 ### `axes(opts?)`
@@ -80,3 +112,8 @@ Computes exact symbolic derivative via `mathjs.derivative` (with central-differe
 ### `triangle(A, B, C, opts?)` & `angleArc(vertex, p1, p2, opts?)`
 Draws geometric triangles and interior angle arcs (with automatic 90° square right-angle indicator when `rightAngle=true` or angle ≈ 90°).
 - Uses math coordinates when `axes()` is active, or canvas pixel coordinates with `coords="canvas"`.
+
+### `venn(opts?)`, `numberLine(opts?)` & `conic(opts?)`
+- `venn`: draws 2-set or 3-set diagrams (`sets=2|3`, `labels`, `items`, `intersection`, `universal`, `title`)
+- `numberLine`: draws real intervals (`min`, `max`, `step`, `closed`, `open`, `highlight`, `title`)
+- `conic`: draws `type="ellipse" | "parabola" | "hyperbola"` with foci (`showFoci`), directrix (`showDirectrix`), and asymptotes (`showAsymptotes`).

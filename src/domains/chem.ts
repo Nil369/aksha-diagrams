@@ -229,3 +229,5 @@ export function drawElectronArrow(
     className: 'ad-chem-electron-arrow',
   });
 }
+
+export * from './chemProfiles.js';

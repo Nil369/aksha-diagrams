@@ -415,9 +415,27 @@ export function buildTopicArticleData(
   );
 }
 
+function pickVariedAlignment(seedText: string, isWide: boolean): 'left' | 'right' | 'center' {
+  // Simple deterministic FNV-1a hash so every diagram gets a varied yet stable placement
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const slot = Math.abs(hash) % (isWide ? 4 : 5);
+  if (isWide) {
+    if (slot === 0) return 'left';
+    if (slot === 1) return 'right';
+    return 'center';
+  }
+  if (slot === 0 || slot === 1) return 'right';
+  if (slot === 2 || slot === 3) return 'left';
+  return 'center';
+}
+
 /**
- * Generates a realistic Markdown + ```ad article document (just like `/playground`)
- * so users can edit Markdown prose + diagram fences side-by-side and print cleanly.
+ * Generates a realistic NCERT / textbook-grade Markdown + ```ad article document
+ * with varied diagram alignments (`left`, `right`, `center`) just like `/playground`.
  */
 export function buildDefaultMarkdownDoc(opts: {
   title: string;
@@ -426,6 +444,7 @@ export function buildDefaultMarkdownDoc(opts: {
   meta: string;
   articleTitle?: string;
   articleText?: string;
+  preferredAlign?: 'left' | 'right' | 'center';
 }): string {
   const heading = opts.articleTitle?.trim() || opts.title || 'aksha-diagrams Brief';
   const topic = buildTopicArticleData(
@@ -435,25 +454,42 @@ export function buildDefaultMarkdownDoc(opts: {
     opts.articleText
   );
 
-  // Use left/right wrapping in the Markdown document so prose wraps cleanly beside the diagram
+  // Pick randomized/varied alignment unless explicit non-default alignment is supplied
   let docMeta = (opts.meta || '').trim();
-  if (!/\b(?:left|right)\b/i.test(docMeta)) {
-    docMeta = docMeta
-      .replace(/\bcenter\b/gi, '')
-      .replace(/\bwidth\s*=\s*(?:"[^"]*"|'[^']*'|\S+)/gi, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    docMeta = `right width="48%" ${docMeta}`.trim();
+  const chosenAlign =
+    opts.preferredAlign ?? pickVariedAlignment(`${heading}\n${opts.code}`, topic.isWide);
+  const targetWidth = chosenAlign === 'center' ? '88%' : '48%';
+  const stripped = docMeta
+    .replace(/\b(?:left|right|center)\b/gi, '')
+    .replace(/\bwidth\s*=\s*(?:"[^"]*"|'[^']*'|\S+)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  docMeta = `${chosenAlign} width="${targetWidth}" ${stripped}`.trim();
+
+  if (chosenAlign === 'center') {
+    return [
+      `## ${topic.heading}`,
+      '',
+      topic.lead,
+      '',
+      `\`\`\`ad ${docMeta}`,
+      opts.code.trim(),
+      '```',
+      '',
+      topic.analysis,
+      '',
+      ...topic.bullets.map((b) => `- ${b}`),
+    ].join('\n');
   }
 
   return [
-    `# ${topic.heading}`,
-    '',
-    topic.lead,
+    `## ${topic.heading}`,
     '',
     `\`\`\`ad ${docMeta}`,
     opts.code.trim(),
     '```',
+    '',
+    topic.lead,
     '',
     topic.analysis,
     '',
@@ -504,9 +540,12 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
   const accent2 =
     options.theme === 'dark' || options.theme === 'blueprint' ? '#a78bfa' : '#7c3aed';
 
+  const figureMatches = options.renderedHtml.match(/class="ad-figure/g);
+  const isMultiDiagram = (figureMatches?.length ?? 0) >= 2;
+
   const printRoot = document.createElement('div');
   printRoot.id = 'aksha-print-root';
-  printRoot.innerHTML = `<article class="ad-md-article ad-print-sheet">${options.renderedHtml}<div class="ad-art-clear"></div></article>`;
+  printRoot.innerHTML = `<article class="ad-md-article ad-print-sheet ${isMultiDiagram ? 'is-multi-diagram' : ''}">${options.renderedHtml}<div class="ad-art-clear"></div></article>`;
 
   const styleEl = document.createElement('style');
   styleEl.id = 'aksha-print-styles';
@@ -519,7 +558,7 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
     @media print {
       @page {
         size: A4;
-        margin: 12mm 14mm;
+        margin: ${isMultiDiagram ? '10mm 12mm' : '12mm 14mm'};
       }
       html, body {
         margin: 0 !important;
@@ -546,40 +585,47 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
         --ad-accent-2: ${accent2};
       }
       .ad-print-sheet {
-        max-width: 182mm;
+        max-width: 186mm;
         margin: 0 auto;
         padding: 0;
         font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
         color: ${palette.fg};
         background: ${palette.bg};
-        font-size: 9.8pt;
-        line-height: 1.54;
+        font-size: ${isMultiDiagram ? '8.8pt' : '9.6pt'};
+        line-height: ${isMultiDiagram ? '1.42' : '1.52'};
       }
       .ad-print-sheet h1 {
-        font-size: 16pt;
+        font-size: ${isMultiDiagram ? '13.5pt' : '15.5pt'};
         font-weight: 800;
-        line-height: 1.22;
-        margin: 0 0 8px;
-        padding-bottom: 6px;
+        line-height: 1.2;
+        margin: 0 0 ${isMultiDiagram ? '5px' : '8px'};
+        padding-bottom: ${isMultiDiagram ? '4px' : '6px'};
         border-bottom: 1.5px solid ${palette.border};
         break-after: avoid;
       }
       .ad-print-sheet h2 {
-        font-size: 12pt;
-        font-weight: 700;
-        margin: 12px 0 6px;
+        clear: both;
+        font-size: ${isMultiDiagram ? '10.6pt' : '12pt'};
+        font-weight: 750;
+        margin: ${isMultiDiagram ? '6px 0 3px' : '10px 0 5px'};
         break-after: avoid;
       }
+      .ad-print-sheet hr {
+        clear: both;
+        border: 0;
+        border-top: 1px solid ${palette.border};
+        margin: ${isMultiDiagram ? '6px 0' : '10px 0'};
+      }
       .ad-print-sheet p {
-        margin: 0 0 8px;
+        margin: 0 0 ${isMultiDiagram ? '5px' : '8px'};
         text-align: justify;
       }
       .ad-print-sheet ul {
-        margin: 4px 0 8px;
-        padding-left: 18px;
+        margin: 2px 0 ${isMultiDiagram ? '5px' : '8px'};
+        padding-left: 16px;
       }
       .ad-print-sheet li {
-        margin-bottom: 3px;
+        margin-bottom: 2px;
       }
       .ad-print-sheet code {
         background: ${palette.surface};
@@ -595,16 +641,16 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
       }
       .ad-print-sheet .ad-align-left {
         float: left;
-        margin: 2px 14px 8px 0;
+        margin: 2px 12px 6px 0;
       }
       .ad-print-sheet .ad-align-right {
         float: right;
-        margin: 2px 0 8px 14px;
+        margin: 2px 0 6px 12px;
       }
       .ad-print-sheet .ad-align-center {
         float: none;
         clear: both;
-        margin: 8px auto;
+        margin: ${isMultiDiagram ? '4px auto' : '8px auto'};
         text-align: center;
       }
       .ad-print-sheet svg {
@@ -612,9 +658,15 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
         width: 100%;
         height: auto;
       }
+      .ad-print-sheet.is-multi-diagram .ad-figure svg {
+        max-height: 46mm;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+      }
       .ad-print-sheet .ad-caption {
-        margin-top: 4px;
-        font-size: 8pt;
+        margin-top: 3px;
+        font-size: 7.6pt;
         color: ${palette.muted};
         text-align: center;
         font-style: italic;

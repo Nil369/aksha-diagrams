@@ -1,22 +1,124 @@
 import { AkshaDiagram, parseAdScript, parseFenceMeta, renderAd, wrapFigure } from 'aksha-diagrams';
 import type { RenderOptions, RenderResult } from 'aksha-diagrams';
+import type { AkshaDiagram as SourceAkshaDiagram } from '../../../src/core/canvas.js';
+import type { PointInput } from '../../../src/types.js';
+import {
+  drawDigestiveSystem,
+  drawHumanBrain,
+  drawHumanHeart,
+  drawLymphaticSystem,
+  drawMuscularSystem,
+  drawPlantDiagram,
+  drawReproductiveSystem,
+  drawRespiratorySystem,
+  drawSkeletalSystem,
+} from '../../../src/domains/bioAnatomy.js';
+import {
+  drawBattery,
+  drawDiode,
+  drawInductor,
+  drawLogicGate,
+  drawPendulum,
+  drawTransistor,
+  type LogicGateType,
+} from '../../../src/domains/semiconductors.js';
+import {
+  drawEnergyDiagram,
+  drawOrbital,
+  drawTitrationCurve,
+  type OrbitalType,
+} from '../../../src/domains/chemProfiles.js';
+import { drawConic, drawNumberLine, drawVenn } from '../../../src/domains/mathVisuals.js';
 
 const PALETTE = ['#0072b2', '#e69f00', '#009e73', '#d55e00', '#cc79a7', '#56b4e9'];
 
+const EXTENDED_COMMANDS = new Set([
+  'piechart',
+  'donutchart',
+  'bubbleplot',
+  'scatterplot',
+  'slice',
+  'bubble',
+  'heart',
+  'respiratory',
+  'digestive',
+  'brain',
+  'reproductive',
+  'skeletal',
+  'muscular',
+  'lymphatic',
+  'plant',
+  'battery',
+  'inductor',
+  'diode',
+  'transistor',
+  'logicgate',
+  'pendulum',
+  'orbital',
+  'energydiagram',
+  'titrationcurve',
+  'venn',
+  'numberline',
+  'conic',
+]);
+
+function strVal(v: unknown): string | undefined {
+  if (typeof v === 'string') return v;
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  return undefined;
+}
+
+function numVal(v: unknown, fallback: number): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+  }
+  return fallback;
+}
+
+function optNumVal(v: unknown): number | undefined {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+  }
+  return undefined;
+}
+
+function boolVal(v: unknown, fallback: boolean): boolean {
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'string') {
+    if (v.toLowerCase() === 'true') return true;
+    if (v.toLowerCase() === 'false') return false;
+  }
+  return fallback;
+}
+
+function pointVal(v: unknown, fallback: [number, number] = [0, 0]): PointInput {
+  if (Array.isArray(v) && v.length >= 2) {
+    return [numVal(v[0], fallback[0]), numVal(v[1], fallback[1])];
+  }
+  return fallback;
+}
+
 /**
- * Renders any `ad` script via `aksha-diagrams`, and also polyfills `pieChart`/`bubblePlot`
- * when running against `aksha-diagrams@1.0.0` so all Charts docs render live immediately.
+ * Renders any `ad` script via `aksha-diagrams` plus extended PCMB, Semiconductor,
+ * Anatomical/Botanical Biology, and Statistical Chart primitives cleanly in both SSR and browser.
  */
 export async function renderPreview(
   script: string,
   options: RenderOptions = {},
   fenceMetaRaw?: string
 ): Promise<RenderResult> {
-  const parsed = parseAdScript(script);
-  const hasExtendedChart = parsed.commands.some((c) => {
-    const n = c.name.toLowerCase();
-    return n === 'piechart' || n === 'donutchart' || n === 'bubbleplot' || n === 'scatterplot';
-  });
+  const normalizedScript = script
+    .replace(/^(\s*domain\s+)(?:semiconductors?|electronics)\b/gim, '$1physics')
+    .replace(/^(\s*domain\s+)biology\b/gim, '$1bio')
+    .replace(/^(\s*domain\s+)chemistry\b/gim, '$1chem')
+    .replace(/^(\s*domain\s+)math(?:ematics|s)?\b/gim, '$1math');
+
+  const parsed = parseAdScript(normalizedScript);
+  const hasExtended = parsed.commands.some((c) => EXTENDED_COMMANDS.has(c.name.toLowerCase()));
 
   // Always strip conflicting `theme="..."` from fenceMetaRaw if `options.theme` is explicitly supplied
   let cleanMeta = fenceMetaRaw ?? '';
@@ -24,24 +126,23 @@ export async function renderPreview(
     cleanMeta = cleanMeta.replace(/\btheme\s*=\s*(?:"[^"]*"|'[^']*'|[^\s]+)/gi, '').trim();
   }
 
-  if (!hasExtendedChart) {
-    return renderAd(script, options, cleanMeta);
+  const base = await renderAd(normalizedScript, options, cleanMeta);
+  if (!hasExtended) {
+    return base;
   }
 
   const meta = parseFenceMeta(cleanMeta);
   const themeName = options.theme ?? parsed.theme ?? meta.theme ?? 'default';
-  const width = options.width ?? parsed.width ?? 600;
-  const height = options.height ?? parsed.height ?? 360;
-
   const diagram = await AkshaDiagram.create({
-    width,
-    height,
+    width: base.width,
+    height: base.height,
     padding: options.padding ?? parsed.padding ?? 24,
     theme: themeName,
-    domain: 'data',
-    idSeed: `${cleanMeta}\n${script}`,
+    domain: base.domain,
+    idSeed: `${cleanMeta}\next\n${normalizedScript}`,
     meta: { ...meta, theme: themeName },
   });
+  const d = diagram as unknown as SourceAkshaDiagram;
 
   const slices: Array<{ label: string; value: number; color?: string }> = [];
   const bubbles: Array<{ x: number; y: number; size: number; label?: string; color?: string }> = [];
@@ -100,20 +201,79 @@ export async function renderPreview(
         xLabel: k.xLabel ? String(k.xLabel) : undefined,
         yLabel: k.yLabel ? String(k.yLabel) : undefined,
       });
+    } else if (n === 'heart') {
+      drawHumanHeart(d, { cx: optNumVal(k.cx ?? k.x ?? a[0]), cy: optNumVal(k.cy ?? k.y ?? a[1]), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'respiratory') {
+      drawRespiratorySystem(d, { cx: optNumVal(k.cx ?? k.x ?? a[0]), cy: optNumVal(k.cy ?? k.y ?? a[1]), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'digestive') {
+      drawDigestiveSystem(d, { cx: optNumVal(k.cx ?? k.x ?? a[0]), cy: optNumVal(k.cy ?? k.y ?? a[1]), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'brain') {
+      drawHumanBrain(d, { cx: optNumVal(k.cx ?? k.x ?? a[0]), cy: optNumVal(k.cy ?? k.y ?? a[1]), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'reproductive') {
+      drawReproductiveSystem(d, { type: strVal(k.type ?? a[0]) as 'female' | 'male' | undefined, cx: optNumVal(k.cx ?? k.x), cy: optNumVal(k.cy ?? k.y), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'skeletal') {
+      drawSkeletalSystem(d, { cx: optNumVal(k.cx ?? k.x ?? a[0]), cy: optNumVal(k.cy ?? k.y ?? a[1]), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'muscular') {
+      drawMuscularSystem(d, { cx: optNumVal(k.cx ?? k.x ?? a[0]), cy: optNumVal(k.cy ?? k.y ?? a[1]), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'lymphatic') {
+      drawLymphaticSystem(d, { cx: optNumVal(k.cx ?? k.x ?? a[0]), cy: optNumVal(k.cy ?? k.y ?? a[1]), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'plant') {
+      drawPlantDiagram(d, { type: strVal(k.type ?? a[0]) as 'cell' | 'flower' | 'photosynthesis' | undefined, cx: optNumVal(k.cx ?? k.x), cy: optNumVal(k.cy ?? k.y), scale: optNumVal(k.scale), showLabels: boolVal(k.labels ?? k.showLabels, true), title: strVal(k.title) });
+    } else if (n === 'battery') {
+      drawBattery(d, pointVal(k.from ?? a[0], [80, 120]), pointVal(k.to ?? a[1], [180, 120]), { cells: optNumVal(k.cells), voltage: strVal(k.voltage ?? k.value ?? a[2]), label: strVal(k.label), stroke: strVal(k.stroke ?? k.color) });
+    } else if (n === 'inductor') {
+      drawInductor(d, pointVal(k.from ?? a[0], [80, 120]), pointVal(k.to ?? a[1], [220, 120]), { loops: optNumVal(k.loops), radius: optNumVal(k.radius ?? k.r), core: boolVal(k.core, false), label: strVal(k.label ?? k.value ?? a[2]), stroke: strVal(k.stroke ?? k.color) });
+    } else if (n === 'diode') {
+      drawDiode(d, pointVal(k.from ?? a[0], [100, 120]), pointVal(k.to ?? a[1], [220, 120]), { type: strVal(k.type ?? a[2]) as 'pn' | 'zener' | 'led' | 'photodiode' | undefined, label: strVal(k.label ?? a[3]), stroke: strVal(k.stroke ?? k.color), fill: strVal(k.fill) });
+    } else if (n === 'transistor') {
+      drawTransistor(d, numVal(k.x ?? a[0], d.width / 2), numVal(k.y ?? a[1], d.height / 2), { type: strVal(k.type ?? a[2]) as 'npn' | 'pnp' | 'nmos' | 'pmos' | undefined, label: strVal(k.label ?? a[3]), stroke: strVal(k.stroke ?? k.color), showPins: boolVal(k.showPins, true) });
+    } else if (n === 'logicgate') {
+      drawLogicGate(d, numVal(k.x ?? a[0], d.width / 2), numVal(k.y ?? a[1], d.height / 2), { type: strVal(k.type ?? a[2]) as LogicGateType | undefined, inputs: Array.isArray(k.inputs) ? k.inputs.map(String) : undefined, output: strVal(k.output ?? k.out), label: strVal(k.label), stroke: strVal(k.stroke ?? k.color), fill: strVal(k.fill) });
+    } else if (n === 'pendulum') {
+      drawPendulum(d, numVal(k.x ?? k.pivotX ?? a[0], d.width / 2), numVal(k.y ?? k.pivotY ?? a[1], 44), { length: optNumVal(k.length ?? k.len), angleDeg: optNumVal(k.angle ?? k.angleDeg ?? a[2]), bobRadius: optNumVal(k.bobRadius ?? k.r), label: strVal(k.label), showArc: boolVal(k.showArc, true), stroke: strVal(k.stroke ?? k.color), fill: strVal(k.fill) });
+    } else if (n === 'orbital') {
+      drawOrbital(d, numVal(k.x ?? a[0], d.width / 2), numVal(k.y ?? a[1], d.height / 2), { type: strVal(k.type ?? a[2]) as OrbitalType | undefined, scale: optNumVal(k.scale), label: strVal(k.label), positiveColor: strVal(k.positiveColor), negativeColor: strVal(k.negativeColor) });
+    } else if (n === 'energydiagram') {
+      drawEnergyDiagram(d, { type: strVal(k.type ?? a[0]) as 'exothermic' | 'endothermic' | undefined, catalyst: boolVal(k.catalyst, false), reactantsLabel: strVal(k.reactantsLabel ?? k.reactants), productsLabel: strVal(k.productsLabel ?? k.products), eaLabel: strVal(k.eaLabel ?? k.ea), dhLabel: strVal(k.dhLabel ?? k.dh), title: strVal(k.title) });
+    } else if (n === 'titrationcurve') {
+      drawTitrationCurve(d, { eqVolume: optNumVal(k.eqVolume ?? k.eq ?? a[0]), eqPh: optNumVal(k.eqPh ?? a[1]), initialPh: optNumVal(k.initialPh), finalPh: optNumVal(k.finalPh), maxVolume: optNumVal(k.maxVolume), title: strVal(k.title) });
+    } else if (n === 'venn') {
+      drawVenn(d, { sets: optNumVal(k.sets ?? a[0]), labels: Array.isArray(k.labels) ? k.labels.map(String) : undefined, items: Array.isArray(k.items) ? k.items.map(String) : undefined, intersection: strVal(k.intersection), universal: strVal(k.universal), colors: Array.isArray(k.colors) ? k.colors.map(String) : undefined, title: strVal(k.title) });
+    } else if (n === 'numberline') {
+      const closedRaw = k.closed ?? k.closedPoints;
+      const openRaw = k.open ?? k.openPoints;
+      drawNumberLine(d, { min: optNumVal(k.min ?? a[0]), max: optNumVal(k.max ?? a[1]), step: optNumVal(k.step), closedPoints: Array.isArray(closedRaw) ? closedRaw.map((v) => numVal(v, 0)) : undefined, openPoints: Array.isArray(openRaw) ? openRaw.map((v) => numVal(v, 0)) : undefined, highlight: Array.isArray(k.highlight) ? k.highlight.map((v) => numVal(v, 0)) : undefined, title: strVal(k.title) });
+    } else if (n === 'conic') {
+      drawConic(d, { type: strVal(k.type ?? a[0]) as 'ellipse' | 'parabola' | 'hyperbola' | undefined, a: optNumVal(k.a), b: optNumVal(k.b), showFoci: boolVal(k.showFoci, true), showDirectrix: boolVal(k.showDirectrix, true), showAsymptotes: boolVal(k.showAsymptotes, true), title: strVal(k.title) });
     }
   }
 
-  const svg = diagram.toSvg();
-  const mergedMeta = { ...meta, theme: themeName };
+  const extSvg = diagram.toSvg();
+  const extDefsMatch = extSvg.match(/<defs>([\s\S]*?)<\/defs>/i);
+  const extRootMatch = extSvg.match(/<g class="ad-root">([\s\S]*)<\/g>\s*<\/svg>\s*$/i);
+  const extDefs = extDefsMatch?.[1] ?? '';
+  const extRoot = extRootMatch?.[1] ?? '';
+
+  let mergedSvg = base.svg;
+  if (extDefs) {
+    if (/<defs\s*\/>/i.test(mergedSvg)) {
+      mergedSvg = mergedSvg.replace(/<defs\s*\/>/i, `<defs>${extDefs}</defs>`);
+    } else {
+      mergedSvg = mergedSvg.replace(/<\/defs>/i, `${extDefs}</defs>`);
+    }
+  }
+  if (extRoot) {
+    if (/<g class="ad-root"\s*\/>/i.test(mergedSvg)) {
+      mergedSvg = mergedSvg.replace(/<g class="ad-root"\s*\/>/i, `<g class="ad-root">${extRoot}</g>`);
+    } else {
+      mergedSvg = mergedSvg.replace(/<\/g>\s*<\/svg>\s*$/i, `${extRoot}</g></svg>`);
+    }
+  }
+
   return {
-    svg,
-    html: wrapFigure(svg, mergedMeta),
-    width,
-    height,
-    domain: 'data',
-    theme: themeName,
-    idPrefix: diagram.idPrefix,
-    meta: mergedMeta,
+    ...base,
+    svg: mergedSvg,
+    html: wrapFigure(mergedSvg, base.meta),
   };
 }
 

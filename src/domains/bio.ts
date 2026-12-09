@@ -320,3 +320,5 @@ export function drawPathwayEdge(
     }
   }
 }
+
+export * from './bioAnatomy.js';

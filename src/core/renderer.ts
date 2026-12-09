@@ -9,34 +9,57 @@ import { AkshaDiagram } from './canvas.js';
 import { parseFenceMeta } from './layout.js';
 import { parseAdScript } from './parser.js';
 import {
+  drawBattery,
   drawCapacitor,
+  drawDiode,
   drawIncline,
+  drawInductor,
   drawLens,
+  drawLogicGate,
   drawMass,
+  drawPendulum,
   drawPulley,
   drawResistor,
   drawSpring,
+  drawTransistor,
   drawVector,
   drawWall,
+  type LogicGateType,
 } from '../domains/physics.js';
 import {
   drawAngleArc,
   drawArea,
   drawAxes,
+  drawConic,
+  drawNumberLine,
   drawPlot,
   drawTangent,
   drawTriangle,
+  drawVenn,
 } from '../domains/math.js';
 import {
   drawElectronArrow,
+  drawEnergyDiagram,
   drawMolecule,
+  drawOrbital,
   drawReactionArrow,
+  drawTitrationCurve,
+  type OrbitalType,
 } from '../domains/chem.js';
 import {
   drawBilayer,
+  drawDigestiveSystem,
   drawDna,
+  drawHumanBrain,
+  drawHumanHeart,
+  drawLymphaticSystem,
+  drawMuscularSystem,
   drawPathwayEdge,
   drawPathwayNode,
+  drawPlantDiagram,
+  drawReproductiveSystem,
+  drawRespiratorySystem,
+  drawSkeletalSystem,
 } from '../domains/bio.js';
 import {
   flushArchGraph,
@@ -472,6 +495,73 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
       break;
     }
 
+    case 'battery': {
+      drawBattery(d, point(k.from ?? a[0], [80, 120]), point(k.to ?? a[1], [180, 120]), {
+        cells: optNum(k.cells),
+        voltage: str(k.voltage ?? k.value ?? a[2]),
+        label: str(k.label),
+        stroke: str(k.stroke ?? k.color),
+      });
+      break;
+    }
+
+    case 'inductor': {
+      drawInductor(d, point(k.from ?? a[0], [80, 120]), point(k.to ?? a[1], [220, 120]), {
+        loops: optNum(k.loops),
+        radius: optNum(k.radius ?? k.r),
+        core: bool(k.core, false),
+        label: str(k.label ?? k.value ?? a[2]),
+        stroke: str(k.stroke ?? k.color),
+      });
+      break;
+    }
+
+    case 'diode': {
+      drawDiode(d, point(k.from ?? a[0], [100, 120]), point(k.to ?? a[1], [220, 120]), {
+        type: str(k.type ?? a[2]) as 'pn' | 'zener' | 'led' | 'photodiode' | undefined,
+        label: str(k.label ?? a[3]),
+        stroke: str(k.stroke ?? k.color),
+        fill: str(k.fill),
+      });
+      break;
+    }
+
+    case 'transistor': {
+      drawTransistor(d, num(k.x ?? a[0], d.width / 2), num(k.y ?? a[1], d.height / 2), {
+        type: str(k.type ?? a[2]) as 'npn' | 'pnp' | 'nmos' | 'pmos' | undefined,
+        label: str(k.label ?? a[3]),
+        stroke: str(k.stroke ?? k.color),
+        showPins: bool(k.showPins, true),
+      });
+      break;
+    }
+
+    case 'logicgate': {
+      const inputsVal = Array.isArray(k.inputs) ? k.inputs.map((x) => String(x)) : undefined;
+      drawLogicGate(d, num(k.x ?? a[0], d.width / 2), num(k.y ?? a[1], d.height / 2), {
+        type: str(k.type ?? a[2]) as LogicGateType | undefined,
+        inputs: inputsVal,
+        output: str(k.output ?? k.out),
+        label: str(k.label),
+        stroke: str(k.stroke ?? k.color),
+        fill: str(k.fill),
+      });
+      break;
+    }
+
+    case 'pendulum': {
+      drawPendulum(d, num(k.x ?? k.pivotX ?? a[0], d.width / 2), num(k.y ?? k.pivotY ?? a[1], 44), {
+        length: optNum(k.length ?? k.len),
+        angleDeg: optNum(k.angle ?? k.angleDeg ?? a[2]),
+        bobRadius: optNum(k.bobRadius ?? k.r),
+        label: str(k.label),
+        showArc: bool(k.showArc, true),
+        stroke: str(k.stroke ?? k.color),
+        fill: str(k.fill),
+      });
+      break;
+    }
+
     // ---- Mathematics ----
     case 'axes': {
       drawAxes(d, {
@@ -554,6 +644,47 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
       break;
     }
 
+    case 'venn': {
+      drawVenn(d, {
+        sets: optNum(k.sets ?? a[0]),
+        labels: Array.isArray(k.labels) ? k.labels.map(String) : undefined,
+        items: Array.isArray(k.items) ? k.items.map(String) : undefined,
+        intersection: str(k.intersection),
+        universal: str(k.universal),
+        colors: Array.isArray(k.colors) ? k.colors.map(String) : undefined,
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'numberline': {
+      const closedRaw = k.closed ?? k.closedPoints;
+      const openRaw = k.open ?? k.openPoints;
+      drawNumberLine(d, {
+        min: optNum(k.min ?? a[0]),
+        max: optNum(k.max ?? a[1]),
+        step: optNum(k.step),
+        closedPoints: Array.isArray(closedRaw) ? closedRaw.map((v) => num(v, 0)) : undefined,
+        openPoints: Array.isArray(openRaw) ? openRaw.map((v) => num(v, 0)) : undefined,
+        highlight: Array.isArray(k.highlight) ? k.highlight.map((v) => num(v, 0)) : undefined,
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'conic': {
+      drawConic(d, {
+        type: str(k.type ?? a[0]) as 'ellipse' | 'parabola' | 'hyperbola' | undefined,
+        a: optNum(k.a),
+        b: optNum(k.b),
+        showFoci: bool(k.showFoci, true),
+        showDirectrix: bool(k.showDirectrix, true),
+        showAsymptotes: bool(k.showAsymptotes, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
     // ---- Chemistry ----
     case 'molecule': {
       drawMolecule(
@@ -588,6 +719,42 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
         bend: optNum(k.bend ?? a[2]),
         doubleHead: bool(k.doubleHead, true),
         color: str(k.color ?? k.stroke),
+      });
+      break;
+    }
+
+    case 'orbital': {
+      drawOrbital(d, num(k.x ?? a[0], d.width / 2), num(k.y ?? a[1], d.height / 2), {
+        type: str(k.type ?? a[2]) as OrbitalType | undefined,
+        scale: optNum(k.scale),
+        label: str(k.label),
+        positiveColor: str(k.positiveColor),
+        negativeColor: str(k.negativeColor),
+      });
+      break;
+    }
+
+    case 'energydiagram': {
+      drawEnergyDiagram(d, {
+        type: str(k.type ?? a[0]) as 'exothermic' | 'endothermic' | undefined,
+        catalyst: bool(k.catalyst, false),
+        reactantsLabel: str(k.reactantsLabel ?? k.reactants),
+        productsLabel: str(k.productsLabel ?? k.products),
+        eaLabel: str(k.eaLabel ?? k.ea),
+        dhLabel: str(k.dhLabel ?? k.dh),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'titrationcurve': {
+      drawTitrationCurve(d, {
+        eqVolume: optNum(k.eqVolume ?? k.eq ?? a[0]),
+        eqPh: optNum(k.eqPh ?? a[1]),
+        initialPh: optNum(k.initialPh),
+        finalPh: optNum(k.finalPh),
+        maxVolume: optNum(k.maxVolume),
+        title: str(k.title),
       });
       break;
     }
@@ -653,6 +820,107 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
         label: str(k.label ?? a[3]),
         color: str(k.color),
         bend: optNum(k.bend),
+      });
+      break;
+    }
+
+    case 'heart': {
+      drawHumanHeart(d, {
+        cx: optNum(k.cx ?? k.x ?? a[0]),
+        cy: optNum(k.cy ?? k.y ?? a[1]),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'respiratory': {
+      drawRespiratorySystem(d, {
+        cx: optNum(k.cx ?? k.x ?? a[0]),
+        cy: optNum(k.cy ?? k.y ?? a[1]),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'digestive': {
+      drawDigestiveSystem(d, {
+        cx: optNum(k.cx ?? k.x ?? a[0]),
+        cy: optNum(k.cy ?? k.y ?? a[1]),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'brain': {
+      drawHumanBrain(d, {
+        cx: optNum(k.cx ?? k.x ?? a[0]),
+        cy: optNum(k.cy ?? k.y ?? a[1]),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'reproductive': {
+      drawReproductiveSystem(d, {
+        type: str(k.type ?? a[0]) as 'female' | 'male' | undefined,
+        cx: optNum(k.cx ?? k.x),
+        cy: optNum(k.cy ?? k.y),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'skeletal': {
+      drawSkeletalSystem(d, {
+        cx: optNum(k.cx ?? k.x ?? a[0]),
+        cy: optNum(k.cy ?? k.y ?? a[1]),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'muscular': {
+      drawMuscularSystem(d, {
+        cx: optNum(k.cx ?? k.x ?? a[0]),
+        cy: optNum(k.cy ?? k.y ?? a[1]),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'lymphatic': {
+      drawLymphaticSystem(d, {
+        cx: optNum(k.cx ?? k.x ?? a[0]),
+        cy: optNum(k.cy ?? k.y ?? a[1]),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
+      });
+      break;
+    }
+
+    case 'plant': {
+      drawPlantDiagram(d, {
+        type: str(k.type ?? a[0]) as 'cell' | 'flower' | 'photosynthesis' | undefined,
+        cx: optNum(k.cx ?? k.x),
+        cy: optNum(k.cy ?? k.y),
+        scale: optNum(k.scale),
+        showLabels: bool(k.labels ?? k.showLabels, true),
+        title: str(k.title),
       });
       break;
     }

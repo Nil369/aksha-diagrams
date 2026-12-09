@@ -1,113 +1,84 @@
 ---
 title: Charts, Architecture & Explanatory Visuals
-description: Brand-new stacked bars, histograms, multi-line trends, pie/donut charts, bubble plots, explanatory cards, 3D spheres, and ELK architecture diagrams.
+description: 1-page Data Visualization and Software Engineering articles featuring 3 text-wrapped diagrams per page (left, right, center), histograms, heatmaps, 3D spheres, and perspective diagrams.
 ---
 
 import AdLivePreview from '../../../components/AdLivePreview.astro';
+import { subjectArticlePresets } from '../../../lib/subjectArticles';
 
-Explore every chart, explanatory visual, and software architecture layout built into `aksha-diagrams`. Click **Edit DSL**, switch themes, or download **PNG ↓** / **PDF ↓** on any card.
+export const dataVizArticle = subjectArticlePresets.find((p) => p.id === 'dataviz-3up') ?? subjectArticlePresets[0];
+export const archArticle = subjectArticlePresets.find((p) => p.id === 'software-engineering-3up') ?? subjectArticlePresets[0];
+
+Explore complete **1-page 3-diagram articles** for **Data Visualization** and **Software Engineering**, plus individual interactive chart & 3-D explanatory showcases. Click **PDF ↓** on any card to export its A4 page.
 
 ---
 
-## 1. Stacked Bar Chart
+## 1. Data Visualization 1-Page Article (3 Diagrams: Left / Right / Center)
 
 <AdLivePreview
-  title="Stacked Release Effort Breakdown"
-  showEditorByDefault={false}
-  meta='center width="90%" caption="Fig 1: Quarterly Engineering Allocation (Stacked)"'
-  code={`domain data
-size 600 340
-series("Core", [32, 38, 44, 40])
-series("Docs", [18, 22, 26, 30])
-series("Testing", [14, 18, 20, 24])
-barChart(categories=["Q1", "Q2", "Q3", "Q4"], stacked=true, title="Engineering Hours by Track", yLabel="Hours")`}
+  title="Data Viz — Donut, Bubble Plot & Grouped Bars (3 Diagrams)"
+  markdown={dataVizArticle.markdown}
+  code={dataVizArticle.code}
+  meta={dataVizArticle.meta}
 />
 
-## 2. Frequency Distribution Histogram
+## 2. Software Engineering 1-Page Article (3 Diagrams: Center / Left / Right)
+
+<AdLivePreview
+  title="Software Engineering — ELK Mesh, Trade-Offs & Pipeline (3 Diagrams)"
+  markdown={archArticle.markdown}
+  code={archArticle.code}
+  meta={archArticle.meta}
+/>
+
+## 3. Frequency Distribution Histogram
 
 <AdLivePreview
   title="API Latency Distribution"
-  showEditorByDefault={false}
-  meta='center width="90%" caption="Fig 2: Request latency histogram across 5ms buckets"'
+  preferredAlign="left"
+  articleTitle="Observing Request Tail Latency Across 5 ms Histogram Buckets"
+  articleText="Sampling 200 production API calls shows median response time clustered sharply around the 15 ms bucket, with a mild right-skewed tail extending toward 35 ms during cold cache refreshes."
+  meta='left width="48%" caption="Fig 3: Request latency histogram across 5ms buckets"'
   code={`domain data
 size 580 310
 histogram(counts=[12, 38, 64, 48, 22, 11, 5], labels=["5ms","10ms","15ms","20ms","25ms","30ms","35ms"], title="API Response Latency Distribution", xLabel="Bucket", yLabel="Requests", color="#7c3aed")`}
 />
 
-## 3. Multi-Line Trend Chart
-
-<AdLivePreview
-  title="Regional Latency Trend"
-  showEditorByDefault={false}
-  meta='center width="90%" caption="Fig 3: Multi-region p95 response times"'
-  code={`domain data
-size 600 320
-series("US-East", [42, 39, 36, 34, 31, 29])
-series("EU-West", [58, 52, 48, 45, 41, 38])
-series("AP-South", [74, 68, 61, 55, 49, 44])
-lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], title="Global p95 Latency Improvement", xLabel="Month", yLabel="Latency (ms)")`}
-/>
-
-## 4. Sequential Heatmap (Feature Adoption)
+## 4. Sequential Cohort Retention Heatmap
 
 <AdLivePreview
   title="Monthly Cohort Retention Heatmap"
-  showEditorByDefault={false}
-  meta='center width="90%" caption="Fig 4: Sequential blue cohort retention matrix"'
+  preferredAlign="right"
+  articleTitle="Tracking Multi-Quarter Cohort Retention Improvements"
+  articleText="Reading down columns M1 through M4 highlights steady quarter-over-quarter onboarding gains: Q4 cohorts retain 60% of active teams at month four compared to 44% in Q1."
+  meta='right width="48%" caption="Fig 4: Sequential blue cohort retention matrix"'
   code={`domain data
 size 580 340
 heatmap(matrix=[[100,72,58,49,44],[100,76,63,54,48],[100,81,69,61,55],[100,85,74,66,60]], rows=["Q1","Q2","Q3","Q4"], cols=["M0","M1","M2","M3","M4"], palette="sequential", title="Cohort Retention (%)", scaleLabel="%")`}
 />
 
-## 5. Side-by-Side Comparison Cards & Perspective Depth
-
-<AdLivePreview
-  title="DSL vs Raw SVG Comparison Cards"
-  showEditorByDefault={false}
-  meta='center width="94%" caption="Fig 5: Authoring ergonomics comparison"'
-  code={`domain data
-size 620 250
-compareCards(leftTitle="Aksha DSL", leftSub="Markdown ad fences", leftBullets=["3-8 readable lines", "Automatic ELK & MathJax", "Print/PDF color safe"], leftColor="#7c3aed", rightTitle="Hand-Coded SVG", rightSub="Raw XML paths", rightBullets=["Verbose path coordinates", "Manual defs ID management", "Hard to edit in Markdown"], rightColor="#64748b")`}
-/>
-
-## 6. 3D Geodesic UV Texture Sphere
+## 5. 3D Geodesic UV Texture Sphere
 
 <AdLivePreview
   title="3D Texture Sphere Mapping"
-  showEditorByDefault={false}
-  meta='center width="92%" caption="Fig 6: Parametric 2D-to-3D UV sphere texture mapping"'
+  preferredAlign="center"
+  articleTitle="Projecting a Planar 2-D UV Texture Grid onto a 3-D Sphere"
+  articleText="UV mapping assigns normalised horizontal and vertical (u, v) coordinates from the 2-D checkerboard image directly onto spherical meridians and parallels without raster blur."
+  meta='center width="90%" caption="Fig 5: Parametric 2D-to-3D UV sphere texture mapping"'
   code={`domain data
 size 600 280
 textureSphere(435, 148, 78, label="3-D Textured Sphere", showSourceGrid=true)`}
 />
 
-## 7. One-Point Perspective Depth Projection
+## 6. One-Point Perspective Depth Projection
 
 <AdLivePreview
   title="One-Point Linear Perspective"
-  showEditorByDefault={false}
-  meta='center width="92%" caption="Fig 7: Horizon line and vanishing-point ray projection"'
+  preferredAlign="left"
+  articleTitle="Vanishing-Point Geometry in One-Point Linear Perspective"
+  articleText="Orthogonal edges receding along the viewing axis converge monotonically onto a single vanishing point along the horizon line, shrinking apparent width in inverse proportion to depth."
+  meta='left width="48%" caption="Fig 6: Horizon line and vanishing-point ray projection"'
   code={`domain data
 size 580 280
 perspective(horizonY=68, vpX=420, count=3, label="Vanishing Point")`}
-/>
-
-## 8. Top-Down Cloud Architecture (`direction DOWN`)
-
-<AdLivePreview
-  title="Kubernetes Ingress & Worker Pipeline"
-  showEditorByDefault={false}
-  meta='center width="94%" theme="dark" caption="Fig 8: Vertical ELK layout (direction DOWN)"'
-  code={`domain arch
-direction DOWN
-size 580 380
-node("lb", "Cloud Load Balancer", type="client")
-node("ing", "API Ingress", type="service")
-node("redis", "Session Cache", type="cache")
-node("worker", "PDF Worker", type="queue")
-node("pg", "Primary DB", type="db")
-edge("lb", "ing", weight=2, label="HTTPS")
-edge("ing", "redis", weight=1, label="Auth", style="dashed")
-edge("ing", "worker", weight=2, label="Render Job")
-edge("worker", "pg", weight=2, label="Audit Log")`}
 />

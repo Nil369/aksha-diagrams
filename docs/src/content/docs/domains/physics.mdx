@@ -60,6 +60,37 @@ lens(250, 195, type="convex", height=120, focalLength=95, label="Convex Lens")
   </TabItem>
 </Tabs>
 
+## Example: Semiconductors, Circuits & Pendulum
+
+Use `domain physics` (or `domain semiconductors`) to draw PN/Zener/LED/photodiodes, BJT & MOSFET transistors, ANSI digital logic gates, DC batteries, inductors, and pendulums.
+
+<Tabs>
+  <TabItem label="Semiconductors & Logic" icon="laptop">
+    <AdLivePreview
+      title="Semiconductors & Digital Logic — Live Preview"
+      meta='center width="92%" caption="Fig 3: Diodes, BJT/MOSFET Transistors & Logic Gates"'
+      code={`domain semiconductors
+size 620 340
+battery([35, 75], [135, 75], voltage="5 V")
+diode([150, 75], [270, 75], type="led", label="LED")
+inductor([285, 75], [405, 75], core=true, label="L")
+diode([420, 75], [560, 75], type="zener", label="Zener")
+transistor(145, 225, type="npn", label="NPN BJT")
+transistor(330, 225, type="nmos", label="n-MOSFET")
+logicGate(510, 225, type="NAND", inputs=["A", "B"], output="Y")`}
+    />
+  </TabItem>
+  <TabItem label="Simple Pendulum" icon="laptop">
+    <AdLivePreview
+      title="Simple Pendulum — Live Preview"
+      meta='center width="88%" caption="Fig 4: Simple Pendulum Motion"'
+      code={`domain physics
+size 480 280
+pendulum(240, 40, length=165, angle=26, label="$m$")`}
+    />
+  </TabItem>
+</Tabs>
+
 ## Primitives Reference
 
 ### `wall(x, y, length, opts?)`
@@ -90,3 +121,15 @@ Draws IEEE zigzag resistors (`peaks=6`, `amplitude=8`, `label`) and parallel-pla
 
 ### `lens(x, y, opts?)`
 Draws a thin optical lens (`type="convex"` or `type="concave"`) with glass fill, dashed optical axis (`opticalAxis=true`), vertical principal plane, and optional `focalLength` (`F` and `F'` ticks).
+
+### `battery(from, to, opts?)` & `inductor(from, to, opts?)`
+Draws multi-cell DC voltage sources (`cells=2`, `voltage="9 V"`) and solenoid coils (`loops=4`, `core=true`).
+
+### `diode(from, to, opts?)`
+Draws semiconductor junction diodes with `type="pn" | "zener" | "led" | "photodiode"`.
+
+### `transistor(x, y, opts?)`
+Draws BJT (`type="npn" | "pnp"`) with `B/C/E` terminals and MOSFET (`type="nmos" | "pmos"`) with `G/D/S` terminals (`showPins=true`).
+
+### `logicGate(x, y, opts?)` & `pendulum(pivotX, pivotY, opts?)`
+Draws digital logic gates (`type="AND" | "OR" | "NOT" | "NAND" | "NOR" | "XOR" | "XNOR"`, `inputs`, `output`) and displaced pendulums (`length`, `angle`, `showArc=true`).

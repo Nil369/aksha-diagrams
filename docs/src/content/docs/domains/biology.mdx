@@ -43,7 +43,150 @@ pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")
   </TabItem>
 </Tabs>
 
+## Human Anatomy & Organ Systems
+
+Render publication-quality labeled organ systems directly inside Markdown articles and NCERT-style notes—using concise commands (`heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic`).
+
+### Circulatory, Respiratory & Digestive Systems
+
+<Tabs>
+  <TabItem label="Human Heart" icon="laptop">
+    <AdLivePreview
+      title="Human Heart — Live Preview"
+      meta='center width="92%" caption="Fig: Section of a Human Heart"'
+      code={`domain bio
+size 600 380
+heart(title="Human Heart (4 Chambers & Major Vessels)")`}
+    />
+  </TabItem>
+  <TabItem label="Respiratory System" icon="laptop">
+    <AdLivePreview
+      title="Human Respiratory System — Live Preview"
+      meta='center width="92%" caption="Fig: Human Respiratory System"'
+      code={`domain bio
+size 600 380
+respiratory(title="Human Respiratory System")`}
+    />
+  </TabItem>
+  <TabItem label="Digestive System" icon="laptop">
+    <AdLivePreview
+      title="Human Digestive System — Live Preview"
+      meta='center width="92%" caption="Fig: Human Alimentary Canal"'
+      code={`domain bio
+size 600 380
+digestive(title="Human Digestive System")`}
+    />
+  </TabItem>
+</Tabs>
+
+### Brain & Reproductive Systems (Male & Female)
+
+<Tabs>
+  <TabItem label="Human Brain" icon="laptop">
+    <AdLivePreview
+      title="Human Brain — Live Preview"
+      meta='center width="92%" caption="Fig: Sagittal Section of Human Brain"'
+      code={`domain bio
+size 600 360
+brain(title="Human Brain (Forebrain, Midbrain & Hindbrain)")`}
+    />
+  </TabItem>
+  <TabItem label="Female Reproductive" icon="laptop">
+    <AdLivePreview
+      title="Female Reproductive System — Live Preview"
+      meta='center width="92%" caption="Fig: Female Reproductive System"'
+      code={`domain bio
+size 600 360
+reproductive(type="female", title="Human Female Reproductive System")`}
+    />
+  </TabItem>
+  <TabItem label="Male Reproductive" icon="laptop">
+    <AdLivePreview
+      title="Male Reproductive System — Live Preview"
+      meta='center width="92%" caption="Fig: Male Reproductive System"'
+      code={`domain bio
+size 600 360
+reproductive(type="male", title="Human Male Reproductive System")`}
+    />
+  </TabItem>
+</Tabs>
+
+### Skeletal, Muscular & Lymphatic Systems
+
+<Tabs>
+  <TabItem label="Skeletal System" icon="laptop">
+    <AdLivePreview
+      title="Human Skeletal System — Live Preview"
+      meta='center width="92%" caption="Fig: Axial & Appendicular Skeleton"'
+      code={`domain bio
+size 600 380
+skeletal(title="Human Skeletal System")`}
+    />
+  </TabItem>
+  <TabItem label="Muscular System" icon="laptop">
+    <AdLivePreview
+      title="Human Muscular System — Live Preview"
+      meta='center width="92%" caption="Fig: Major Skeletal Muscles"'
+      code={`domain bio
+size 600 380
+muscular(title="Human Muscular System")`}
+    />
+  </TabItem>
+  <TabItem label="Lymphatic System" icon="laptop">
+    <AdLivePreview
+      title="Human Lymphatic System — Live Preview"
+      meta='center width="92%" caption="Fig: Thymus, Spleen & Lymph Nodes"'
+      code={`domain bio
+size 600 380
+lymphatic(title="Human Lymphatic System")`}
+    />
+  </TabItem>
+</Tabs>
+
+## Plant Biology & Botany Diagrams
+
+Switch `plant(type="cell" | "flower" | "photosynthesis")` to illustrate eukaryotic plant anatomy, flower reproduction, or chloroplast photosynthetic reactions.
+
+<Tabs>
+  <TabItem label="Plant Cell" icon="laptop">
+    <AdLivePreview
+      title="Eukaryotic Plant Cell — Live Preview"
+      meta='center width="92%" caption="Fig: Plant Cell Ultrastructure"'
+      code={`domain bio
+size 600 360
+plant(type="cell", title="Eukaryotic Plant Cell")`}
+    />
+  </TabItem>
+  <TabItem label="Flower Anatomy" icon="laptop">
+    <AdLivePreview
+      title="Angiosperm Flower — Live Preview"
+      meta='center width="92%" caption="Fig: Longitudinal Section of a Flower"'
+      code={`domain bio
+size 600 360
+plant(type="flower", title="Parts of an Angiosperm Flower")`}
+    />
+  </TabItem>
+  <TabItem label="Photosynthesis" icon="laptop">
+    <AdLivePreview
+      title="Photosynthesis — Live Preview"
+      meta='center width="92%" caption="Fig: Light Reactions & Calvin Cycle"'
+      code={`domain bio
+size 600 360
+plant(type="photosynthesis", title="Photosynthesis in a Chloroplast")`}
+    />
+  </TabItem>
+</Tabs>
+
 ## Primitives Reference
+
+### Anatomical Systems (`heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic`)
+Each command renders a detailed vector organ diagram with leader-line callouts (auto-scaled to `cx`, `cy`, `scale`, `title`, `labels=true`).
+- `reproductive`: accepts `type="female"` (default) or `type="male"`
+
+### Plant Diagrams (`plant(opts?)`)
+Draws botanical figures with callouts:
+- `type`: `"cell"` (default) | `"flower"` | `"photosynthesis"`
+- Common options: `cx`, `cy`, `scale`, `labels=true`, `title`
 
 ### `bilayer(from, to, opts?)`
 Procedurally renders dual leaflets of hydrophilic polar heads and inward-facing wavy hydrophobic acyl tails along a straight or sinusoidal segment.

@@ -38,7 +38,7 @@ const adLanguageGrammar = {
     {
       name: 'support.function.primitive.ad',
       match:
-        '\\b(?:rect|circle|ellipse|line|arrow|path|polygon|text|math|wall|spring|mass|box|pulley|incline|vector|resistor|capacitor|lens|axes|plot|area|tangent|triangle|angleArc|molecule|reactionArrow|electronArrow|bilayer|dna|pathwayNode|pathwayEdge|node|edge|series|barChart|lineChart|stackedArea|histogram|heatmap|flowSteps|compareCards|perspective|textureSphere|slice|pieChart|donutChart|bubble|bubblePlot|scatterPlot|layer|strata|fault|earthLayers|geoBlock|contourMap)\\b',
+        '\\b(?:rect|circle|ellipse|line|arrow|path|polygon|text|math|wall|spring|mass|box|pulley|incline|vector|resistor|capacitor|lens|battery|inductor|diode|transistor|logicGate|pendulum|axes|plot|area|tangent|triangle|angleArc|venn|numberLine|conic|molecule|reactionArrow|electronArrow|orbital|energyDiagram|titrationCurve|bilayer|dna|pathwayNode|pathwayEdge|heart|respiratory|digestive|brain|reproductive|skeletal|muscular|lymphatic|plant|node|edge|series|barChart|lineChart|stackedArea|histogram|heatmap|flowSteps|compareCards|perspective|textureSphere|slice|pieChart|donutChart|bubble|bubblePlot|scatterPlot|layer|strata|fault|earthLayers|geoBlock|contourMap)\\b',
     },
     {
       name: 'variable.parameter.ad',
@@ -47,7 +47,7 @@ const adLanguageGrammar = {
     {
       name: 'constant.language.boolean.ad',
       match:
-        '\\b(?:true|false|null|physics|math|chem|bio|arch|data|geo|core|blueprint|paper|dark|light|default|RIGHT|DOWN|LEFT|UP|normal|reverse|strike-slip|diverging|sequential|convex|concave|activate|inhibit|service|db|queue|client|cache|enzyme|receptor|metabolite|sandstone|limestone|shale|conglomerate|granite|basalt|coal|alluvium)\\b',
+        '\\b(?:true|false|null|physics|semiconductors|electronics|math|chem|bio|arch|data|geo|core|blueprint|paper|dark|light|default|RIGHT|DOWN|LEFT|UP|normal|reverse|strike-slip|diverging|sequential|convex|concave|activate|inhibit|service|db|queue|client|cache|enzyme|receptor|metabolite|sandstone|limestone|shale|conglomerate|granite|basalt|coal|alluvium|npn|pnp|nmos|pmos|zener|led|photodiode|pn|AND|OR|NOT|NAND|NOR|XOR|XNOR|female|male|cell|flower|photosynthesis|exothermic|endothermic|ellipse|parabola|hyperbola|px|py|sp3)\\b',
     },
     {
       name: 'constant.numeric.ad',
@@ -73,8 +73,9 @@ const FILE_ICON_DEFS = {
   },
   html: {
     color: '#e34f26',
-    path: 'M4 3h16l-1.5 16.2L12 21l-6.5-1.8L4 3zm4.5 5l.2 2.2h6.8l-.2 2.4-3.3.9-3.3-.9-.2-2H6.5l.4 4.1L12 16.2l5.1-1.5.7-7.7H8.5z',
+    path: 'M71 460L30 0h451l-41 460-185 52zm43-366l15 171h197l-7 73-63 17-63-17-4-45h-56l7 89 116 32 116-32 16-174H181l-5-58h216l5-56H114z',
   },
+
   mjs: {
     color: '#eab308',
     path: 'M3 3h18v18H3V3zm10.2 13.4c.5.9 1.3 1.4 2.5 1.4 1.3 0 2.2-.7 2.2-1.9 0-1.1-.7-1.6-2-2.1l-.7-.3c-.6-.2-.9-.4-.9-.8 0-.4.3-.6.8-.6.5 0 .8.2 1.1.6l1.3-.8c-.5-.8-1.3-1.2-2.4-1.2-1.4 0-2.3.8-2.3 2 0 1.1.7 1.7 1.9 2.2l.7.3c.7.3 1 .5 1 1 0 .4-.4.7-1 .7-.7 0-1.2-.3-1.5-.9l-1.3.4zm-5.4.1c.4.8 1.1 1.3 2.1 1.3 1.2 0 2-.7 2-2V10h-1.8v5.7c0 .6-.2.8-.6.8-.4 0-.6-.2-.8-.6l-1.4.6z',
@@ -169,20 +170,105 @@ const siteUrl = customDomain
   : process.env.SITE_URL || 'https://aksha-diagrams.akashhalder.in';
 const basePath = customDomain ? '/' : process.env.BASE_PATH || '/';
 
+const ogImageUrl = 'https://aksha-diagrams.akashhalder.in/og-image.png';
+
 const structuredData = JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'aksha-diagrams',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Cross-platform (Browser, Node.js)',
-  programmingLanguage: 'TypeScript',
-  license: 'https://opensource.org/licenses/MIT',
-  url: 'https://github.com/Nil369/aksha-diagram',
-  codeRepository: 'https://github.com/Nil369/aksha-diagram',
-  description:
-    'Zero-config TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, Data Visualization, Geology, and Software Architecture from Markdown ad fences.',
-  keywords:
-    'aksha-diagrams, SVG diagrams, Markdown diagrams, scientific diagrams, physics diagrams, chemistry SMILES SVG, math plotting, biology diagrams, geology cross sections, architecture diagrams, remark plugin, markdown-it plugin',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://aksha-diagrams.akashhalder.in/#website',
+      url: 'https://aksha-diagrams.akashhalder.in/',
+      name: 'aksha-diagrams Documentation',
+      image: ogImageUrl,
+      description:
+        'Official documentation, interactive Markdown + SVG playground, and AI DSL API reference for aksha-diagrams.',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: 'https://aksha-diagrams.akashhalder.in/?q={search_term_string}',
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': ['SoftwareApplication', 'SoftwareSourceCode'],
+      '@id': 'https://aksha-diagrams.akashhalder.in/#software',
+      name: 'aksha-diagrams',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Cross-platform (Browser, Node.js)',
+      programmingLanguage: 'TypeScript',
+      runtimePlatform: 'Node.js, Modern Browsers, React, Astro, Markdown-it, Unified/Remark',
+      license: 'https://opensource.org/licenses/MIT',
+      url: 'https://aksha-diagrams.akashhalder.in/',
+      image: ogImageUrl,
+      screenshot: ogImageUrl,
+      codeRepository: 'https://github.com/Nil369/aksha-diagram',
+      installUrl: 'https://www.npmjs.com/package/aksha-diagrams',
+      author: {
+        '@type': 'Person',
+        name: 'Akash Halder',
+        url: 'https://akashhalder.in/',
+      },
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      featureList: [
+        'Line-based Diagram DSL (Domain-Specific Language) inside Markdown ad fences',
+        'Physics mechanics, circuits, springs, pulleys, inclined planes, and lens ray optics',
+        'Mathematics function plots, shaded definite integrals, tangents, and geometry triangles',
+        'Chemistry SMILES to 2D SVG skeletal structures via OpenChemLib and curved electron arrows',
+        'Biology lipid bilayers, DNA double helices, and activation/inhibition pathway networks',
+        'Data Visualization bar, line, stacked area, histogram, heatmap, pie, donut, and bubble plots',
+        'Geology folded strata, faults, earth layers, 3D blocks, and topographic contour maps',
+        'Software Architecture automated orthogonal layout powered by Eclipse Layout Kernel (ELK)',
+        'Pure vector SVG output with MathJax SVG paths (no foreignObject) for PDF print safety',
+      ],
+      description:
+        'Zero-config TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, Data Visualization, Geology, and Software Architecture from Markdown ad fences.',
+      keywords:
+        'aksha-diagrams, SVG diagrams, Markdown diagrams, scientific diagrams, NCERT diagrams Markdown, physics diagrams, chemistry SMILES SVG, math plotting, biology diagrams, geology cross sections, architecture diagrams, pie chart SVG, bubble plot SVG, remark plugin, markdown-it plugin, AI diagram DSL',
+    },
+    {
+      '@type': 'TechArticle',
+      '@id': 'https://aksha-diagrams.akashhalder.in/api/domains-reference/#article',
+      headline: 'aksha-diagrams Domain DSL & AI Generation API Reference',
+      url: 'https://aksha-diagrams.akashhalder.in/api/domains-reference/',
+      image: ogImageUrl,
+      about: { '@id': 'https://aksha-diagrams.akashhalder.in/#software' },
+      author: { '@type': 'Person', name: 'Akash Halder' },
+      proficiencyLevel: 'Beginner to Expert',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What does DSL stand for in aksha-diagrams?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'DSL stands for Domain-Specific Language: a compact, human- and AI-readable text notation used inside Markdown ad code blocks to describe physics, math, chemistry, biology, charts, geology, and software architecture diagrams without writing raw SVG XML.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How can AI tools generate diagrams with aksha-diagrams?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'AI coding and writing tools can emit fenced ```ad Markdown blocks using domain directives like domain physics, domain bio, domain data, or domain arch along with left, right, or center text-wrapping attributes, referencing https://aksha-diagrams.akashhalder.in/llms.txt and /api/domains-reference/.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Are aksha-diagrams SVGs safe for HTML-to-PDF and browser print export?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Equations compile via MathJax directly into inline SVG path elements without foreignObject, presentation attributes are inlined on shapes, defs IDs use deterministic FNV-1a hashes, and layout CSS includes print-safe break-inside: avoid rules.',
+          },
+        },
+      ],
+    },
+  ],
 });
 
 export default defineConfig({
@@ -214,6 +300,12 @@ export default defineConfig({
           target: '_blank',
         },
         {
+          icon: 'npm',
+          label: 'NPM',
+          href: 'https://www.npmjs.com/package/aksha-diagrams',
+          target: '_blank',
+        },
+        {
           icon: 'x.com',
           label: 'X (Twitter)',
           href: 'https://x.com/HalderXi/',
@@ -236,8 +328,7 @@ export default defineConfig({
           label: 'Business Website',
           href: 'https://akashhalder.in/',
           target: '_blank',
-        },
-
+        }
       ],
       head: [
         {
@@ -267,6 +358,71 @@ export default defineConfig({
           attrs: {
             name: 'theme-color',
             content: '#7c3aed',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image',
+            content: ogImageUrl,
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:secure_url',
+            content: ogImageUrl,
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:type',
+            content: 'image/png',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:width',
+            content: '1200',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:height',
+            content: '630',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:alt',
+            content: 'aksha-diagrams — Publication-Quality Vector SVG Diagrams in Markdown',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            name: 'twitter:image',
+            content: ogImageUrl,
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            name: 'twitter:image:alt',
+            content: 'aksha-diagrams — Publication-Quality Vector SVG Diagrams in Markdown',
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'alternate',
+            type: 'text/plain',
+            title: 'LLM & AI Context Specification',
+            href: '/llms.txt',
           },
         },
         {
@@ -307,6 +463,11 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'DSL Syntax & Parser', slug: 'api/dsl-syntax' },
+            {
+              label: 'Domain API & AI Reference',
+              slug: 'api/domains-reference',
+              badge: { text: 'New', variant: 'tip' },
+            },
             { label: 'Core Primitives', slug: 'api/core-primitives' },
             { label: 'Programmatic TypeScript API', slug: 'api/programmatic-api' },
           ],

@@ -457,3 +457,5 @@ export function drawTriangle(
     });
   });
 }
+
+export * from './mathVisuals.js';

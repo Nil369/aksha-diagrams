@@ -9,6 +9,8 @@ export interface PresetItem {
   meta?: string;
   articleTitle?: string;
   articleText?: string;
+  markdown?: string;
+  preferredAlign?: 'left' | 'right' | 'center';
   code: string;
 }
 
@@ -19,6 +21,8 @@ interface Props {
   title?: string;
   articleTitle?: string;
   articleText?: string;
+  markdown?: string;
+  preferredAlign?: 'left' | 'right' | 'center';
   presets?: PresetItem[];
   showEditorByDefault?: boolean;
   defaultView?: 'diagram' | 'article';
@@ -31,9 +35,11 @@ const {
   title = 'Live Interactive Preview',
   articleTitle,
   articleText,
+  markdown,
+  preferredAlign,
   presets = [],
   showEditorByDefault = true,
-  defaultView = 'diagram',
+  defaultView = 'article',
 } = Astro.props;
 
 const cleanCode = code.trim();
@@ -48,8 +54,11 @@ const buildMdForItem = (
   itemMeta: string,
   itemDomain: string,
   customTitle?: string,
-  customText?: string
+  customText?: string,
+  customMarkdown?: string,
+  align?: 'left' | 'right' | 'center'
 ) =>
+  customMarkdown?.trim() ||
   buildDefaultMarkdownDoc({
     title: itemTitle,
     domain: itemDomain,
@@ -57,6 +66,7 @@ const buildMdForItem = (
     meta: itemMeta,
     articleTitle: customTitle,
     articleText: customText,
+    preferredAlign: align,
   });
 
 const initialMarkdown = buildMdForItem(
@@ -65,7 +75,9 @@ const initialMarkdown = buildMdForItem(
   effectiveMeta,
   initial.domain,
   articleTitle ?? firstPreset?.articleTitle,
-  articleText ?? firstPreset?.articleText
+  articleText ?? firstPreset?.articleText,
+  markdown ?? firstPreset?.markdown,
+  preferredAlign ?? firstPreset?.preferredAlign
 );
 
 const initialArticle = await renderMarkdownArticle(
@@ -81,7 +93,9 @@ const serializedPresets = presets.map((p) => ({
     p.meta ?? effectiveMeta,
     '',
     p.articleTitle,
-    p.articleText
+    p.articleText,
+    p.markdown,
+    p.preferredAlign
   ),
 }));
 const startArticle = defaultView === 'article';

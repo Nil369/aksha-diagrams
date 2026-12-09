@@ -35,6 +35,40 @@ molecule("CC(=O)OCC", x=430, y=110, scale=0.85, label="Ethyl Acetate")
   </TabItem>
 </Tabs>
 
+## Orbitals, Activation Energy & Titration Curves
+
+<Tabs>
+  <TabItem label="Activation Energy Profile" icon="laptop">
+    <AdLivePreview
+      title="Exothermic Energy Profile — Live Preview"
+      meta='center width="90%" caption="Fig 4: Uncatalyzed vs Catalyzed Reaction Pathway"'
+      code={`domain chem
+size 540 310
+energyDiagram(type="exothermic", catalyst=true, eaLabel="$E_a$", dhLabel="$\\Delta H < 0$", title="Exothermic Activation Energy")`}
+    />
+  </TabItem>
+  <TabItem label="Atomic Orbitals" icon="laptop">
+    <AdLivePreview
+      title="Atomic & Hybrid Orbitals — Live Preview"
+      meta='center width="90%" caption="Fig 5: s, 2p, and d Wave-Phase Lobes"'
+      code={`domain chem
+size 580 260
+orbital(110, 125, type="s", scale=0.85, label="1s")
+orbital(290, 125, type="p", scale=0.9, label="2p")
+orbital(470, 125, type="d", scale=0.85, label="3d")`}
+    />
+  </TabItem>
+  <TabItem label="pH Titration Curve" icon="laptop">
+    <AdLivePreview
+      title="Acid-Base Titration Curve — Live Preview"
+      meta='center width="90%" caption="Fig 6: Strong Acid vs Strong Base Titration"'
+      code={`domain chem
+size 540 310
+titrationCurve(eqVolume=25, eqPh=7.0, title="HCl vs NaOH Titration")`}
+    />
+  </TabItem>
+</Tabs>
+
 ## Primitives Reference
 
 ### `molecule(smiles, x?, y?, scale=1, label?, opts?)`
@@ -54,3 +88,12 @@ Draws a curved quadratic Bezier organic mechanism arrow.
 - `bend`: curvature magnitude & side (default `0.35`; negative flips side)
 - `doubleHead`: `true` for 2e⁻ pair arrow (default), `false` for 1e⁻ radical fishhook half-arrow
 - `color`
+
+### `orbital(x, y, opts?)`
+Draws atomic and hybrid orbital wave-phase lobes (`type="s" | "p" | "px" | "py" | "d" | "sp3"`, `scale`, `label`).
+
+### `energyDiagram(opts?)`
+Draws reaction coordinate potential energy profiles (`type="exothermic" | "endothermic"`, `catalyst=true`, `eaLabel`, `dhLabel`, `title`).
+
+### `titrationCurve(opts?)`
+Draws pH titration plots with equivalence point marker (`eqVolume`, `eqPh`, `initialPh`, `finalPh`, `maxVolume`, `title`).

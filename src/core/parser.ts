@@ -11,6 +11,12 @@ const DOMAIN_HINTS: Record<string, DiagramDomain> = {
   resistor: 'physics',
   capacitor: 'physics',
   lens: 'physics',
+  battery: 'physics',
+  inductor: 'physics',
+  diode: 'physics',
+  transistor: 'physics',
+  logicgate: 'physics',
+  pendulum: 'physics',
 
   axes: 'math',
   plot: 'math',
@@ -18,15 +24,30 @@ const DOMAIN_HINTS: Record<string, DiagramDomain> = {
   tangent: 'math',
   triangle: 'math',
   anglearc: 'math',
+  venn: 'math',
+  numberline: 'math',
+  conic: 'math',
 
   molecule: 'chem',
   reactionarrow: 'chem',
   electronarrow: 'chem',
+  orbital: 'chem',
+  energydiagram: 'chem',
+  titrationcurve: 'chem',
 
   bilayer: 'bio',
   dna: 'bio',
   pathwaynode: 'bio',
   pathwayedge: 'bio',
+  heart: 'bio',
+  respiratory: 'bio',
+  digestive: 'bio',
+  brain: 'bio',
+  reproductive: 'bio',
+  skeletal: 'bio',
+  muscular: 'bio',
+  lymphatic: 'bio',
+  plant: 'bio',
 
   node: 'arch',
   edge: 'arch',
@@ -312,7 +333,20 @@ export function parseAdScript(script: string): ParsedAdScript {
     // Top-level header directives
     if (stack.length === 1) {
       if (lower === 'domain') {
-        const d = String(cmd.kwargs.domain ?? cmd.args[0] ?? '').toLowerCase() as DiagramDomain;
+        const rawDomain = String(cmd.kwargs.domain ?? cmd.args[0] ?? '').toLowerCase();
+        const domainAliases: Record<string, DiagramDomain> = {
+          semiconductors: 'physics',
+          semiconductor: 'physics',
+          electronics: 'physics',
+          biology: 'bio',
+          chemistry: 'chem',
+          mathematics: 'math',
+          maths: 'math',
+          architecture: 'arch',
+          geology: 'geo',
+          dataviz: 'data',
+        };
+        const d = domainAliases[rawDomain] ?? (rawDomain as DiagramDomain);
         if (VALID_DOMAINS.has(d)) result.domain = d;
         continue;
       }

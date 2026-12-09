@@ -191,4 +191,96 @@ describe('Domain Modules (PCMB + Software Engineering)', () => {
     expect(geoFeatures.svg).toContain('ad-geo-block');
     expect(geoFeatures.svg).toContain('ad-geo-contours');
   });
+
+  it('renders Biology anatomical and botanical systems (heart, respiratory, digestive, brain, reproductive, skeletal, muscular, lymphatic, plant)', async () => {
+    const heartRes = await renderAd(`domain bio\nheart(title="Heart")`);
+    expect(heartRes.svg).toContain('ad-bio-heart');
+    expect(heartRes.svg).toContain('Left ventricle');
+
+    const respRes = await renderAd(`domain bio\nrespiratory(title="Lungs")`);
+    expect(respRes.svg).toContain('ad-bio-respiratory');
+    expect(respRes.svg).toContain('Trachea');
+
+    const digRes = await renderAd(`domain bio\ndigestive()`);
+    expect(digRes.svg).toContain('ad-bio-digestive');
+    expect(digRes.svg).toContain('Stomach');
+
+    const brainRes = await renderAd(`domain bio\nbrain()`);
+    expect(brainRes.svg).toContain('ad-bio-brain');
+    expect(brainRes.svg).toContain('Cerebellum');
+
+    const femRes = await renderAd(`domain bio\nreproductive(type="female")`);
+    expect(femRes.svg).toContain('ad-bio-reproductive ad-bio-female');
+    expect(femRes.svg).toContain('Ovary');
+
+    const maleRes = await renderAd(`domain bio\nreproductive(type="male")`);
+    expect(maleRes.svg).toContain('ad-bio-reproductive ad-bio-male');
+    expect(maleRes.svg).toContain('Prostate');
+
+    const skelRes = await renderAd(`domain bio\nskeletal()`);
+    expect(skelRes.svg).toContain('ad-bio-skeletal');
+    expect(skelRes.svg).toContain('Cranium');
+
+    const muscRes = await renderAd(`domain bio\nmuscular()`);
+    expect(muscRes.svg).toContain('ad-bio-muscular');
+    expect(muscRes.svg).toContain('Biceps');
+
+    const lymphRes = await renderAd(`domain bio\nlymphatic()`);
+    expect(lymphRes.svg).toContain('ad-bio-lymphatic');
+    expect(lymphRes.svg).toContain('Spleen');
+
+    const cellRes = await renderAd(`domain bio\nplant(type="cell")`);
+    expect(cellRes.svg).toContain('ad-bio-plant-cell');
+    expect(cellRes.svg).toContain('Chloroplast');
+
+    const flowerRes = await renderAd(`domain bio\nplant(type="flower")`);
+    expect(flowerRes.svg).toContain('ad-bio-plant-flower');
+    expect(flowerRes.svg).toContain('Anther');
+
+    const photoRes = await renderAd(`domain bio\nplant(type="photosynthesis")`);
+    expect(photoRes.svg).toContain('ad-bio-plant-photosynthesis');
+    expect(photoRes.svg).toContain('Chloroplast');
+  });
+
+  it('renders Physics semiconductors, circuits, pendulum, Chemistry orbitals/profiles, and Math venn/numberLine/conics', async () => {
+    const semiRes = await renderAd(`
+      domain semiconductors
+      battery([40, 120], [150, 120], voltage="5 V")
+      inductor([160, 120], [280, 120], core=true, label="L")
+      diode([290, 120], [400, 120], type="led", label="LED")
+      transistor(180, 250, type="npn", label="Q1")
+      logicGate(420, 250, type="NAND", inputs=["A", "B"], output="Y")
+      pendulum(540, 44, angle=25, label="m")
+    `);
+    expect(semiRes.domain).toBe('physics');
+    expect(semiRes.svg).toContain('ad-physics-battery');
+    expect(semiRes.svg).toContain('ad-physics-inductor');
+    expect(semiRes.svg).toContain('ad-physics-diode');
+    expect(semiRes.svg).toContain('ad-physics-transistor');
+    expect(semiRes.svg).toContain('ad-physics-gate');
+    expect(semiRes.svg).toContain('ad-physics-pendulum');
+
+    const chemRes = await renderAd(`
+      domain chem
+      orbital(120, 120, type="p", label="2p")
+      energyDiagram(type="exothermic", catalyst=true, title="Activation")
+    `);
+    expect(chemRes.svg).toContain('ad-chem-orbital');
+    expect(chemRes.svg).toContain('ad-chem-energy');
+
+    const titrRes = await renderAd(`domain chem\ntitrationCurve(eqVolume=25, eqPh=7)`);
+    expect(titrRes.svg).toContain('ad-chem-titration');
+
+    const mathRes = await renderAd(`
+      domain math
+      venn(sets=3, labels=["P", "C", "M"], intersection="PCM")
+    `);
+    expect(mathRes.svg).toContain('ad-math-venn');
+
+    const nlRes = await renderAd(`domain math\nnumberLine(min=-4, max=4, closed=[-2], open=[3], highlight=[-2, 3])`);
+    expect(nlRes.svg).toContain('ad-math-numberline');
+
+    const conicRes = await renderAd(`domain math\nconic(type="hyperbola", title="Hyperbola")`);
+    expect(conicRes.svg).toContain('ad-math-conic');
+  });
 });

@@ -527,10 +527,18 @@ h1#_top {
 }
 
 .ad-md-article h2 {
+  clear: both;
   font-size: 1.04rem;
   font-weight: 700;
-  margin: 1rem 0 0.45rem;
+  margin: 0.9rem 0 0.4rem;
   color: var(--ad-fg, var(--sl-color-text));
+}
+
+.ad-md-article hr {
+  clear: both;
+  border: 0;
+  border-top: 1px solid var(--ad-border, var(--sl-color-hairline));
+  margin: 0.8rem 0;
 }
 
 .ad-md-article p {

@@ -1,22 +1,34 @@
 import { AkshaDiagram as BaseDiagram } from './core/canvas.js';
 import type { PointInput, RenderOptions, RenderResult } from './types.js';
 import {
+  drawBattery,
   drawCapacitor,
+  drawDiode,
   drawIncline,
+  drawInductor,
   drawLens,
+  drawLogicGate,
   drawMass,
+  drawPendulum,
   drawPulley,
   drawResistor,
   drawSpring,
+  drawTransistor,
   drawVector,
   drawWall,
+  type BatteryOptions,
   type CapacitorOptions,
+  type DiodeOptions,
   type InclineOptions,
+  type InductorOptions,
   type LensOptions,
+  type LogicGateOptions,
   type MassOptions,
+  type PendulumOptions,
   type PulleyOptions,
   type ResistorOptions,
   type SpringOptions,
+  type TransistorOptions,
   type VectorOptions,
   type WallOptions,
 } from './domains/physics.js';
@@ -24,33 +36,57 @@ import {
   drawAngleArc,
   drawArea,
   drawAxes,
+  drawConic,
+  drawNumberLine,
   drawPlot,
   drawTangent,
   drawTriangle,
+  drawVenn,
   type AngleArcOptions,
   type AreaOptions,
   type AxesOptions,
+  type ConicOptions,
+  type NumberLineOptions,
   type PlotOptions,
   type TangentOptions,
   type TriangleOptions,
+  type VennOptions,
 } from './domains/math.js';
 import {
   drawElectronArrow,
+  drawEnergyDiagram,
   drawMolecule,
+  drawOrbital,
   drawReactionArrow,
+  drawTitrationCurve,
   type ElectronArrowOptions,
+  type EnergyDiagramOptions,
   type MoleculeOptions,
+  type OrbitalOptions,
   type ReactionArrowOptions,
+  type TitrationCurveOptions,
 } from './domains/chem.js';
 import {
   drawBilayer,
+  drawDigestiveSystem,
   drawDna,
+  drawHumanBrain,
+  drawHumanHeart,
+  drawLymphaticSystem,
+  drawMuscularSystem,
   drawPathwayEdge,
   drawPathwayNode,
+  drawPlantDiagram,
+  drawReproductiveSystem,
+  drawRespiratorySystem,
+  drawSkeletalSystem,
+  type AnatomyOptions,
   type BilayerOptions,
   type DnaOptions,
   type PathwayEdgeOptions,
   type PathwayNodeOptions,
+  type PlantDiagramOptions,
+  type ReproductiveOptions,
 } from './domains/bio.js';
 import {
   flushArchGraph,
@@ -162,6 +198,36 @@ export class AkshaDiagram extends BaseDiagram {
     return this;
   }
 
+  public battery(from: PointInput, to: PointInput, opts?: BatteryOptions): this {
+    drawBattery(this, from, to, opts);
+    return this;
+  }
+
+  public inductor(from: PointInput, to: PointInput, opts?: InductorOptions): this {
+    drawInductor(this, from, to, opts);
+    return this;
+  }
+
+  public diode(from: PointInput, to: PointInput, opts?: DiodeOptions): this {
+    drawDiode(this, from, to, opts);
+    return this;
+  }
+
+  public transistor(x: number, y: number, opts?: TransistorOptions): this {
+    drawTransistor(this, x, y, opts);
+    return this;
+  }
+
+  public logicGate(x: number, y: number, opts?: LogicGateOptions): this {
+    drawLogicGate(this, x, y, opts);
+    return this;
+  }
+
+  public pendulum(pivotX?: number, pivotY?: number, opts?: PendulumOptions): this {
+    drawPendulum(this, pivotX, pivotY, opts);
+    return this;
+  }
+
   // ---- Mathematics ----
   public axes(opts?: AxesOptions): this {
     drawAxes(this, opts);
@@ -198,6 +264,21 @@ export class AkshaDiagram extends BaseDiagram {
     return this;
   }
 
+  public venn(opts?: VennOptions): this {
+    drawVenn(this, opts);
+    return this;
+  }
+
+  public numberLine(opts?: NumberLineOptions): this {
+    drawNumberLine(this, opts);
+    return this;
+  }
+
+  public conic(opts?: ConicOptions): this {
+    drawConic(this, opts);
+    return this;
+  }
+
   // ---- Chemistry ----
   public molecule(
     smiles: string,
@@ -229,6 +310,21 @@ export class AkshaDiagram extends BaseDiagram {
     return this;
   }
 
+  public orbital(x?: number, y?: number, opts?: OrbitalOptions): this {
+    drawOrbital(this, x, y, opts);
+    return this;
+  }
+
+  public energyDiagram(opts?: EnergyDiagramOptions): this {
+    drawEnergyDiagram(this, opts);
+    return this;
+  }
+
+  public titrationCurve(opts?: TitrationCurveOptions): this {
+    drawTitrationCurve(this, opts);
+    return this;
+  }
+
   // ---- Biology ----
   public bilayer(from: PointInput, to: PointInput, opts?: BilayerOptions): this {
     drawBilayer(this, from, to, opts);
@@ -251,6 +347,51 @@ export class AkshaDiagram extends BaseDiagram {
     opts?: PathwayEdgeOptions
   ): this {
     drawPathwayEdge(this, from, to, opts);
+    return this;
+  }
+
+  public heart(opts?: AnatomyOptions): this {
+    drawHumanHeart(this, opts);
+    return this;
+  }
+
+  public respiratory(opts?: AnatomyOptions): this {
+    drawRespiratorySystem(this, opts);
+    return this;
+  }
+
+  public digestive(opts?: AnatomyOptions): this {
+    drawDigestiveSystem(this, opts);
+    return this;
+  }
+
+  public brain(opts?: AnatomyOptions): this {
+    drawHumanBrain(this, opts);
+    return this;
+  }
+
+  public reproductive(opts?: ReproductiveOptions): this {
+    drawReproductiveSystem(this, opts);
+    return this;
+  }
+
+  public skeletal(opts?: AnatomyOptions): this {
+    drawSkeletalSystem(this, opts);
+    return this;
+  }
+
+  public muscular(opts?: AnatomyOptions): this {
+    drawMuscularSystem(this, opts);
+    return this;
+  }
+
+  public lymphatic(opts?: AnatomyOptions): this {
+    drawLymphaticSystem(this, opts);
+    return this;
+  }
+
+  public plant(opts?: PlantDiagramOptions): this {
+    drawPlantDiagram(this, opts);
     return this;
   }
 

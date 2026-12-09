@@ -10,11 +10,16 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/aksha-diagrams"><img src="https://img.shields.io/npm/v/aksha-diagrams?style=flat-square&logo=npm&color=CB3837" alt="npm version" /></a>
+  <a href="https://aksha-diagrams.akashhalder.in/"><img src="https://img.shields.io/badge/docs-online-blue?style=flat-square&logo=readthedocs&logoColor=white" alt="docs" /></a>
+  <a href="https://akashhalder.in/portfolio"><img src="https://img.shields.io/badge/portfolio-akashhalder.in-purple?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>
+</p>
+
+<p align="center">
   <a href="#-installation">Installation</a> ·
   <a href="#-quick-start">Quick Start</a> ·
   <a href="#-diagram-gallery">Gallery</a> ·
-  <a href="#-integrations">Integrations</a> ·
-  <a href="#-contributing">Contributing</a>
+  <a href="#-integrations">Integrations</a>
 </p>
 
 ---
@@ -36,15 +41,7 @@ It is designed to drop into React Markdown editors (like [Aksha MD Editor](https
 | 📐 | **Text-wrapping layout** | Float diagrams `left`, `right` or `center` with custom width, caption and theme |
 | 🌗 | **Light / Dark themes** | Responsive, print-safe CSS included |
 
-### Entry points
-
-| Import | Purpose |
-|---|---|
-| `aksha-diagrams` | Programmatic API (`new AkshaDiagram()`) and DSL-to-SVG compiler (`renderAd`, `renderAdSync`) |
-| `aksha-diagrams/remark` | Unified / Remark plugin: `remarkAkshaDiagrams` |
-| `aksha-diagrams/markdown-it` | Markdown-it plugin: `markdownItAkshaDiagrams` |
-| `aksha-diagrams/auto` | Standalone browser IIFE (`dist/auto.global.js`) that auto-renders `<code class="language-ad">` |
-| `aksha-diagrams/styles.css` | Print-safe, responsive, text-wrapping layout and Light/Dark theme CSS |
+---
 
 ## 📦 Installation
 
@@ -88,6 +85,27 @@ The info string after ` ```ad ` controls placement and styling:
 | `width` | `"45%"`, `"280px"`, … | Diagram width |
 | `caption` | any string | Figure caption |
 | `theme` | e.g. `"blueprint"` | Visual theme |
+
+---
+
+
+## 📖 Documentation & Quick API Reference
+
+Full interactive documentation, textbook examples, and the live Markdown playground are hosted at **[https://aksha-diagrams.akashhalder.in/](https://aksha-diagrams.akashhalder.in/)**
+
+| Domain / API | Key DSL Commands | TypeScript Methods | Docs Link |
+|---|---|---|---|
+| **DSL & Core** | `group`, `rect`, `circle`, `ellipse`, `line`, `arrow`, `path`, `text`, `math` | `.rect()`, `.circle()`, `.arrow()`, `.math()`, `.group()` | [DSL Syntax](https://aksha-diagrams.akashhalder.in/api/dsl-syntax/) · [Core Primitives](https://aksha-diagrams.akashhalder.in/api/core-primitives/) |
+| **Physics & Semiconductors** | `wall`, `spring`, `mass`, `pulley`, `incline`, `vector`, `resistor`, `capacitor`, `battery`, `inductor`, `diode`, `transistor`, `logicGate`, `lens`, `pendulum` | `.spring()`, `.resistor()`, `.diode()`, `.transistor()`, `.logicGate()`, `.lens()` | [Physics Docs](https://aksha-diagrams.akashhalder.in/domains/physics/) · [API Ref](https://aksha-diagrams.akashhalder.in/api/domains-reference/#2-physics--semiconductors-domain-physics--domain-semiconductors) |
+| **Mathematics** | `axes`, `plot`, `area`, `tangent`, `triangle`, `angleArc`, `venn`, `numberLine`, `conic` | `.axes()`, `.plot()`, `.area()`, `.venn()`, `.numberLine()`, `.conic()` | [Math Docs](https://aksha-diagrams.akashhalder.in/domains/math/) · [API Ref](https://aksha-diagrams.akashhalder.in/api/domains-reference/#3-mathematics-domain-math) |
+| **Chemistry** | `molecule` (SMILES), `reactionArrow`, `electronArrow`, `orbital`, `energyDiagram`, `titrationCurve` | `.molecule()`, `.orbital()`, `.energyDiagram()`, `.titrationCurve()` | [Chemistry Docs](https://aksha-diagrams.akashhalder.in/domains/chemistry/) · [API Ref](https://aksha-diagrams.akashhalder.in/api/domains-reference/#4-chemistry-domain-chem) |
+| **Biology** | `bilayer`, `dna`, `pathwayNode`, `pathwayEdge`, `heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic`, `plant` | `.bilayer()`, `.dna()`, `.heart()`, `.brain()`, `.reproductive()`, `.plant()` | [Biology Docs](https://aksha-diagrams.akashhalder.in/domains/biology/) · [API Ref](https://aksha-diagrams.akashhalder.in/api/domains-reference/#5-biology-domain-bio) |
+| **Charts & Data Viz** | `series`, `barChart`, `lineChart`, `stackedArea`, `histogram`, `heatmap`, `pieChart`, `donutChart`, `bubblePlot`, `flowSteps`, `compareCards`, `perspective`, `textureSphere` | `.barChart()`, `.lineChart()`, `.heatmap()`, `.pieChart()`, `.bubblePlot()` | [Charts Docs](https://aksha-diagrams.akashhalder.in/charts/bar-charts/) · [API Ref](https://aksha-diagrams.akashhalder.in/api/domains-reference/#6-data-visualization--charts-domain-data) |
+| **Geology** | `layer`, `strata`, `fault`, `earthLayers`, `geoBlock`, `contourMap` | `.strata()`, `.fault()`, `.earthLayers()`, `.geoBlock()` | [Geology Docs](https://aksha-diagrams.akashhalder.in/domains/geology/) · [API Ref](https://aksha-diagrams.akashhalder.in/api/domains-reference/#7-geology--earth-sciences-domain-geo) |
+| **Architecture** | `direction`, `node`, `edge` (ELK orthogonal auto-layout) | `.direction()`, `.node()`, `.edge()` | [Architecture Docs](https://aksha-diagrams.akashhalder.in/domains/architecture/) · [API Ref](https://aksha-diagrams.akashhalder.in/api/domains-reference/#8-software-engineering--architecture-domain-arch) |
+| **Programmatic TS** | Fluent builder & `renderAd` / `renderAdSync` | `AkshaDiagram.create(...)`, `.render()`, `.toSvg()` | [Programmatic API](https://aksha-diagrams.akashhalder.in/api/programmatic-api/) · [Complete Domain API](https://aksha-diagrams.akashhalder.in/api/domains-reference/) |
+
+---
 
 ## 🖼️ Diagram Gallery
 
@@ -268,5 +286,5 @@ Released under the [MIT License](./LICENSE).
 ---
 
 <p align="center">
-  Made with ❤️ by <a href="https://akashhalder.in">Akash Halder</a>
+  Made with ❤️ by <a href="https://akashhalder.in/portfolio">Akash Halder</a>
 </p>

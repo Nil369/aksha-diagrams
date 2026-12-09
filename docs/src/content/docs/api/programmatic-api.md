@@ -51,10 +51,10 @@ const { svg, html } = diagram.renderSync();
 ## Available Fluent Methods on `AkshaDiagram`
 
 - **Core**: `.rect()`, `.circle()`, `.ellipse()`, `.line()`, `.path()`, `.polygon()`, `.arrow()`, `.text()`, `.math()`, `.smartText()`, `.group()`, `.pushGroup()`, `.popGroup()`
-- **Physics**: `.wall()`, `.spring()`, `.mass()`, `.box()`, `.pulley()`, `.incline()`, `.vector()`, `.resistor()`, `.capacitor()`, `.lens()`
-- **Mathematics**: `.axes()`, `.plot()`, `.area()`, `.tangent()`, `.triangle()`, `.angleArc()`
-- **Chemistry**: `.molecule()`, `.reactionArrow()`, `.electronArrow()`
-- **Biology**: `.bilayer()`, `.dna()`, `.pathwayNode()`, `.pathwayEdge()`
+- **Physics & Semiconductors**: `.wall()`, `.spring()`, `.mass()`, `.box()`, `.pulley()`, `.incline()`, `.vector()`, `.resistor()`, `.capacitor()`, `.battery()`, `.inductor()`, `.diode()`, `.transistor()`, `.logicGate()`, `.lens()`, `.pendulum()`
+- **Mathematics**: `.axes()`, `.plot()`, `.area()`, `.tangent()`, `.triangle()`, `.angleArc()`, `.venn()`, `.numberLine()`, `.conic()`
+- **Chemistry**: `.molecule()`, `.reactionArrow()`, `.electronArrow()`, `.orbital()`, `.energyDiagram()`, `.titrationCurve()`
+- **Biology**: `.bilayer()`, `.dna()`, `.pathwayNode()`, `.pathwayEdge()`, `.heart()`, `.respiratory()`, `.digestive()`, `.brain()`, `.reproductive()`, `.skeletal()`, `.muscular()`, `.lymphatic()`, `.plant()`
 - **Data Visualization**: `.barChart()`, `.lineChart()`, `.histogram()`, `.heatmap()`, `.pieChart()`, `.bubblePlot()`, `.flowSteps()`, `.compareCards()`, `.perspective()`, `.textureSphere()`
 - **Geology**: `.strata()`, `.fault()`, `.earthLayers()`, `.geoBlock()`, `.contourMap()`
 - **Architecture**: `.direction()`, `.node()`, `.edge()`
