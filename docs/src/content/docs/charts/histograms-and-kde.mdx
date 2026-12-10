@@ -1,49 +1,93 @@
 ---
-title: Histograms, KDE & Ridgeline Plots
-description: Binned histograms, Gaussian Kernel Density Estimation (KDE) overlays, and ridgeline joyplots (Seaborn histplot, kdeplot & displot parity).
+title: Statistical Distributions (Hist, KDE, ECDF, Hexbin, Event)
+description: All Matplotlib and Seaborn statistical distribution plots—histogram + KDE, ridgeline densities, empirical CDF (ecdf), event raster (eventplot), hexbin, and hist2d.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-Visualize continuous probability distributions using `histogram(...)` (with optional Silverman Gaussian `kde=true`) and `ridgePlot(...)`—delivering the crisp publication look of **Matplotlib `plt.hist`** and **Seaborn `sns.histplot(kde=True)` / `sns.kdeplot`** directly inside Markdown.
+Cover the full suite of **Matplotlib Statistical Distributions** and **Seaborn `displot` / `histplot` / `kdeplot` / `ecdfplot`** visuals cleanly inside ```` ```ad ```` fences:
 
-## Histogram + Gaussian KDE Overlay (`sns.histplot(kde=True)`)
+- `histogram(counts=[...], kde=true)` -> `plt.hist` / `sns.histplot(kde=True)`
+- `ridgePlot(...)` -> stacked multi-cohort `sns.kdeplot` ridgeline joyplot
+- `ecdfPlot(...)` -> `plt.ecdf` / `sns.ecdfplot` empirical cumulative step curve
+- `eventPlot(...)` -> `plt.eventplot` multi-track event / neural spike raster
+- `hexbinPlot(points=[...])` & `hist2d(points=[...])` -> `plt.hexbin` & `plt.hist2d` 2D density tessellations
 
-<Tabs>
-  <TabItem label="Live Preview" icon="laptop">
-    <AdLivePreview
-      title="Histogram & Gaussian KDE — Live Preview"
-      presets={[
-        {
-          id: "hist-kde",
-          label: "Histogram + KDE Curve",
-          code: `domain data
+## Interactive Distribution Plot Explorer
+
+<AdLivePreview
+  title="Statistical Distributions — Interactive Explorer"
+  presets={[
+    {
+      id: "hist-kde",
+      label: "hist(x) + KDE Curve (sns.histplot)",
+      code: `domain data
 size 640 360
 histogram(counts=[4, 11, 22, 34, 41, 28, 17, 7, 3], labels=["10","20","30","40","50","60","70","80","90"], kde=true, title="Score Distribution with Gaussian KDE", subtitle="Seaborn histplot(kde=True) equivalent", xLabel="Exam Score (%)", yLabel="Cohort Count")`
-        },
-        {
-          id: "ridgeline",
-          label: "Multi-Layer Ridgeline KDE Plot",
-          code: `domain data
+    },
+    {
+      id: "ecdf",
+      label: "ecdf(x) — Empirical CDF (sns.ecdfplot)",
+      code: `domain data
+size 640 360
+series("Control", [12, 15, 18, 21, 24, 27, 30, 34, 39])
+series("Treated", [19, 22, 26, 31, 35, 38, 42, 46, 51])
+ecdfPlot(title="Empirical Cumulative Distribution — ecdf(x)", xLabel="Latency (ms)")`
+    },
+    {
+      id: "hexbin",
+      label: "hexbin(x, y, C) — 2D Hexagonal Binned Density",
+      code: `domain data
+size 640 370
+hexbinPlot(
+  points=[[1.1,2.2],[1.4,2.5],[1.3,2.4],[2.0,3.1],[2.2,3.4],[2.3,3.2],[2.1,3.5],[3.4,4.2],[3.6,4.5],[3.5,4.3],[4.2,5.1],[4.5,5.4],[2.4,3.3],[2.5,3.1]],
+  bins=6,
+  palette="viridis",
+  scaleLabel="Samples",
+  title="2D Hexagonal Density — hexbin(x, y)",
+  xLabel="Feature 1",
+  yLabel="Feature 2"
+)`
+    },
+    {
+      id: "hist2d",
+      label: "hist2d(x, y) — Rectangular 2D Histogram",
+      code: `domain data
+size 640 370
+hist2d(
+  points=[[1.1,2.2],[1.4,2.5],[1.3,2.4],[2.0,3.1],[2.2,3.4],[2.3,3.2],[2.1,3.5],[3.4,4.2],[3.6,4.5],[3.5,4.3],[4.2,5.1],[4.5,5.4]],
+  bins=5,
+  palette="plasma",
+  scaleLabel="Counts",
+  title="2D Binned Histogram — hist2d(x, y)",
+  xLabel="X",
+  yLabel="Y"
+)`
+    },
+    {
+      id: "eventplot",
+      label: "eventplot(D) — Spike & Event Raster",
+      code: `domain data
+size 640 340
+series("Neuron 1", [12, 28, 45, 79, 102, 134, 168])
+series("Neuron 2", [18, 33, 52, 61, 88, 115, 149, 175])
+series("Neuron 3", [9, 41, 72, 95, 128, 160])
+eventPlot(title="Neural Spike Train Raster — eventplot(D)", xLabel="Time (ms)")`
+    },
+    {
+      id: "ridgeline",
+      label: "ridgePlot — Joyplot KDE Densities",
+      code: `domain data
 size 640 360
 series("Layer 1 (Early)", [1.2, 1.8, 2.1, 2.4, 2.0, 2.6, 1.9])
 series("Layer 4 (Mid)", [2.8, 3.3, 3.6, 3.9, 3.5, 4.1, 3.7])
 series("Layer 8 (Deep)", [4.4, 4.9, 5.2, 5.5, 5.1, 5.6, 4.8])
 series("Output Head", [5.6, 6.0, 6.4, 6.2, 6.7, 5.9, 6.3])
-ridgePlot(title="Activation Norm Shift Across Network Depth", subtitle="Overlapping Gaussian KDE joyplot", xLabel="L2 Activation Norm")`
-        }
-      ]}
-      code={`domain data
+ridgePlot(title="Activation Norm Shift Across Depth", subtitle="Overlapping Gaussian KDE ridgelines", xLabel="L2 Activation Norm")`
+    }
+  ]}
+  code={`domain data
 size 640 360
 histogram(counts=[4, 11, 22, 34, 41, 28, 17, 7, 3], labels=["10","20","30","40","50","60","70","80","90"], kde=true, title="Score Distribution with Gaussian KDE", subtitle="Seaborn histplot(kde=True) equivalent", xLabel="Exam Score (%)", yLabel="Cohort Count")`}
-    />
-  </TabItem>
-  <TabItem label="DSL Code" icon="seti:markdown">
-```ad {4} title="hist-kde.ad"
-domain data
-size 640 360
-histogram(counts=[4, 11, 22, 34, 41, 28, 17, 7, 3], labels=["10","20","30","40","50","60","70","80","90"], kde=true, title="Score Distribution with Gaussian KDE", xLabel="Score", yLabel="Count")
-```
-  </TabItem>
-</Tabs>
+/>

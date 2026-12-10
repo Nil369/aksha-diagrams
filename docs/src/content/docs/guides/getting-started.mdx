@@ -208,36 +208,83 @@ Both `renderAd()` and `renderAdSync()` resolve to a `RenderResult` object:
 | `idPrefix` | `string` | Deterministic FNV-1a ID prefix (e.g. `ad-1a2b3c4`) |
 | `meta` | `FenceMeta` | Parsed fence alignment, width, caption, theme, and class metadata |
 
-## Understanding the `.ad` File Format
+## The `.ad` File Format in Detail
 
-An `.ad` file (or ```` ```ad ```` Markdown code block) uses a clean, line-based language organized into three parts:
+Every **`.ad`** file (and every ```` ```ad ```` Markdown code block) follows a clean, deterministic top-to-bottom structure made of **directives**, **commands**, **value literals**, and optional **scoped transform groups**:
 
 ```ad title="anatomy.ad"
-# 1. File-level Header Directives (configure canvas, domain & theme)
-domain physics
+# 1. Header Directives (must appear before drawing shapes)
+domain data
 size 640 360
-theme dark
-title "Damped Harmonic Oscillator"
+theme light
+padding 24
+title "Dose-Response Study"
 
-# 2. Comments start with # or // (hex colors inside quotes stay safe!)
-#    Commands support keyword, positional, or space-separated syntax:
-wall(40, 60, 180)
-spring(from=[40, 150], to=[240, 150], coils=10, label="$k$")
-mass(240, 115, 76, 70, label="$m$", fill="#3b82f6")
+# 2. Comments start with # or // at line start or after whitespace
+#    Hex colors like "#7c3aed" inside quotes are never mistaken for comments.
+series("Placebo", [12, 14, 15, 16, 17, 13, 15], errors=[1.2, 1.4, 1.1, 1.3, 1.5, 1.2, 1.3])
+series("Drug A",  [19, 21, 23, 20, 22, 24, 21], errors=[1.5, 1.6, 1.4, 1.7, 1.5, 1.8, 1.6])
 
-# 3. Scoped transform groups apply transforms to all nested children
-group(x=400, y=60, rotate=0) {
-  vector([0, 90], [120, 90], label="$F = -kx - c\\dot{x}$", color="#ef4444")
+# 3. Calling Styles: Keyword, Positional, Space-Separated & Multiline
+pointPlot(
+  x=["D1", "D2", "D3", "D4", "D5", "D6", "D7"],
+  yLabel="Biomarker $\\Delta C$ (ng/mL)"
+)
+```
+
+### 1. File Header Directives
+
+Directives set global diagram parameters before primitives execute (`directive value` or `directive=value`):
+
+| Directive | Purpose | Example |
+| :--- | :--- | :--- |
+| `domain` | Selects active domain (`core`, `physics`, `math`, `chem`, `bio`, `arch`, `data`, `geo`) | `domain biology`, `domain data` |
+| `size` / `canvas` | Sets logical SVG canvas `width` and `height` | `size 820 560` |
+| `viewBox` | Custom SVG `minX minY width height` coordinate space | `viewBox 0 0 820 560` |
+| `theme` | Built-in palette (`default`, `light`, `dark`, `blueprint`, `paper`) | `theme paper` |
+| `padding` | Canvas outer margin in pixels (`24` default, `18` for anatomy plates) | `padding 32` |
+| `title` | Diagram heading / figure metadata | `title "Harmonic Oscillator"` |
+| `direction` | Layout direction for `arch` ELK graphs (`RIGHT`, `DOWN`, `LEFT`, `UP`) | `direction DOWN` |
+
+### 2. Three Calling Syntaxes & Multiline Blocks
+
+Commands in `.ad` are forgiving and allow keyword arguments, positional arguments, shell-like space separation, or multiline parenthesis calls:
+
+```ad title="syntax-styles.ad"
+# Keyword style (recommended)
+spring(from=[40, 120], to=[180, 120], coils=8, label="$k$")
+
+# Positional style
+spring([40, 120], [180, 120], 8, label="$k$")
+
+# Space-separated shorthand without parentheses
+spring 40,120 180,120 8 label="$k$"
+```
+
+### 3. Value Literals, LaTeX & Scoped Groups
+
+- **Coordinates & Ranges**: `[x, y]`, `(x, y)`, or bare `x,y` (`40,120`); intervals use `[min, max]`.
+- **Nested Matrices & Arrays**: `["Q1", "Q2"]` and 2D numeric matrices `[[1.0, 0.7], [0.7, 1.0]]`.
+- **Inline Math (`$...$`)**: Any string wrapped in `$...$` compiles via MathJax directly into pure SVG `<path>` elements—zero HTML `<foreignObject>`, so PDF/PNG exports stay razor-sharp.
+- **Transform Groups (`group ... { ... }`)**: Apply shared `x`, `y`, `rotate`, `scale`, or `opacity` to nested primitives (closed with `}` or `end`):
+
+```ad title="group-transform.ad"
+domain core
+size 520 220
+
+group(x=120, y=60, rotate=12) {
+  rect(0, 0, 140, 70, rx=8, fill="#eef2ff", stroke="#4f46e5")
+  text(70, 35, "Scoped Group", weight=600)
 }
 ```
 
-Key syntax rules at a glance:
-- **Directives first**: `domain` (`core`, `physics`, `math`, `chem`, `bio`, `arch`, `data`, `geo`), `size W H`, `theme`, `padding`, `title`, and `direction`.
-- **Points & coordinates**: write `[x, y]`, `(x, y)`, or bare `x,y` interchangeably.
-- **Inline LaTeX math**: wrap formulas in `$...$` inside any string label (`"$E = mc^2$"`) to compile crisp SVG `<path>` typography via MathJax.
-- **Comments vs Colors**: `# ...` or `// ...` begins a comment when at line start or after whitespace; `"#ef4444"` inside quotes is parsed as a hex color.
+### 4. Stateful Queue Commands
 
-Read the complete specification in [DSL Syntax & Parser](/api/dsl-syntax/).
+Multi-item charts and graphs queue items cleanly before rendering:
+- **Charts (`domain data`)**: `series(...)` feeds `barChart`, `lineChart`, `stackedArea`, `violinPlot`, `pointPlot`, `ecdfPlot`, `eventPlot`, `pairPlot`, `ridgePlot`, `radarChart`; `slice(...)` feeds `pieChart`/`donutChart`; `study(...)` feeds `forestPlot`; `rocSeries(...)` feeds `rocCurve`.
+- **Architecture (`domain arch`)**: `node(...)` and `edge(...)` queue graph elements and automatically flush through Eclipse Layout Kernel (ELK) at EOF.
+
+Explore the full formal grammar & AST API in [DSL Syntax & Parser](/api/dsl-syntax/).
 
 ## Web Editor Highlighters (`@aksha-diagrams/web-editor`)
 

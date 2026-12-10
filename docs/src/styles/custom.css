@@ -311,14 +311,102 @@ h1#_top {
   max-width: 100%;
 }
 
-aksha-live-preview:fullscreen {
+aksha-live-preview:fullscreen,
+aksha-mini-playground:fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 !important;
+  padding: 0;
+  border-radius: 0;
   background: var(--sl-color-bg);
-  overflow: auto;
-  padding: 0.75rem;
+  overflow: hidden;
+}
+
+aksha-live-preview:fullscreen .ad-live-toolbar,
+aksha-mini-playground:fullscreen .ad-pg-header {
+  flex: 0 0 auto;
+}
+
+aksha-live-preview:fullscreen .ad-live-body {
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: none !important;
+  min-height: 0;
+  overflow: hidden;
+}
+
+aksha-live-preview:fullscreen .ad-live-body.has-editor {
+  grid-template-columns: minmax(280px, 42%) 1fr;
+}
+
+aksha-live-preview:fullscreen .ad-live-editor-wrap,
+aksha-live-preview:fullscreen .ad-live-stage-wrap {
+  height: 100%;
+  max-height: none !important;
+  min-height: 0;
+}
+
+aksha-live-preview:fullscreen .ad-code-textarea,
+aksha-live-preview:fullscreen .ad-md-textarea {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  max-height: none !important;
 }
 
 aksha-live-preview:fullscreen .ad-live-stage {
-  min-height: 76vh;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  align-items: flex-start;
+  padding: 1.25rem;
+}
+
+aksha-live-preview:fullscreen .ad-live-article-sheet {
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: none !important;
+  overflow-y: auto;
+}
+
+aksha-mini-playground:fullscreen .ad-pg-grid {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(280px, 42%) 1fr;
+}
+
+@media (max-width: 768px) {
+  .ad-pg-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .ad-pg-editor-pane {
+    min-height: 260px;
+    border-right: none;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .ad-pg-preview-pane {
+    min-height: 300px;
+  }
+
+  aksha-live-preview:fullscreen .ad-live-body.has-editor,
+  aksha-mini-playground:fullscreen .ad-pg-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(220px, 44%) minmax(260px, 56%);
+  }
+
+  aksha-live-preview:fullscreen .ad-live-editor-wrap,
+  aksha-mini-playground:fullscreen .ad-pg-editor-pane {
+    border-right: none;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
 }
 
 .ad-anatomy-inspector {

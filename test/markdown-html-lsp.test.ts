@@ -155,7 +155,7 @@ describe('Language Server Protocol Foundation (Phase 8)', () => {
 describe('VS Code Extension Packaging & Bundle Verification (Phase 3 & 12)', () => {
   it('ships valid PNG icon, SVG file icon, grammars, snippets, VSIX, and runnable CJS bundle', () => {
     const pkg = JSON.parse(readFileSync(resolve('packages/vscode/package.json'), 'utf8'));
-    expect(pkg.name).toBe('aksha-diagrams');
+    expect(pkg.name).toBe('aksha-diagrams-studio');
     expect(pkg.icon).toBe('media/icon.png');
     expect(pkg.contributes.languages[0].extensions).toContain('.ad');
     expect(pkg.contributes['markdown.markdownItPlugins']).toBe(true);
@@ -168,8 +168,8 @@ describe('VS Code Extension Packaging & Bundle Verification (Phase 3 & 12)', () 
     expect(existsSync(resolve('packages/vscode/syntaxes/aksha-diagrams.tmLanguage.json'))).toBe(true);
     expect(existsSync(resolve('packages/vscode/snippets/aksha-diagrams.json'))).toBe(true);
     expect(existsSync(resolve('packages/vscode/dist/extension.js'))).toBe(true);
-    expect(existsSync(resolve('packages/vscode/aksha-diagrams-1.0.4.vsix'))).toBe(true);
-    expect(pkg.version).toBe('1.0.4');
+    expect(existsSync(resolve('packages/vscode/aksha-diagrams-studio-1.0.0.vsix'))).toBe(true);
+    expect(pkg.version).toBe('1.0.0');
 
     // Smoke-test loading the compiled CJS extension bundle with a mock `vscode` module
     const req = createRequire(import.meta.url);

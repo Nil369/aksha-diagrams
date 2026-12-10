@@ -1,0 +1,219 @@
+---
+title: Gridded, Irregular & 3D Volumetric Plots
+description: Matplotlib Gridded (imshow, pcolormesh, contour, contourf, barbs, quiver, streamplot), Irregular Triangulation (triplot, tripcolor, tricontour, tricontourf), and 3D mplot3d (bar3d, scatter3d, plot3d, stem3d, quiver3d, surface, wireframe, trisurf, voxels, fill_between) live SVG plots.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+`aksha-diagrams` renders **Gridded Regular Fields**, **Irregular Unstructured Triangular Meshes**, and **3D Volumetric (`mplot3d`)** visualizations natively as pure-vector SVG—scaling infinitely for scientific manuscripts and browser docs.
+
+## 1. Gridded Data (`imshow`, `pcolormesh`, `contour`, `contourf`, `barbs`, `quiver`, `streamplot`)
+
+<Tabs>
+  <TabItem label="Live Explorer (Gridded)" icon="laptop">
+    <AdLivePreview
+      title="Matplotlib Gridded Data — Live Preview"
+      presets={[
+        {
+          id: "contourf",
+          label: "contourf(X, Y, Z) — Filled Contours",
+          code: `domain data
+size 620 380
+contourf(
+  matrix=[[1.2,2.1,3.4,2.6,1.4],[2.4,4.3,6.2,4.8,2.2],[3.1,5.9,8.5,6.1,3.0],[2.2,4.1,5.8,4.2,2.0],[1.1,2.0,3.1,2.3,1.2]],
+  palette="viridis",
+  scaleLabel="Potential φ",
+  title="Filled Scalar Contours — contourf(X, Y, Z)",
+  xLabel="X",
+  yLabel="Y"
+)`
+        },
+        {
+          id: "contour",
+          label: "contour(X, Y, Z) — Contour Isolines",
+          code: `domain data
+size 620 380
+contourPlot(
+  mode="contour",
+  matrix=[[1.2,2.1,3.4,2.6,1.4],[2.4,4.3,6.2,4.8,2.2],[3.1,5.9,8.5,6.1,3.0],[2.2,4.1,5.8,4.2,2.0],[1.1,2.0,3.1,2.3,1.2]],
+  palette="plasma",
+  title="Isoline Contours — contour(X, Y, Z)",
+  xLabel="X",
+  yLabel="Y"
+)`
+        },
+        {
+          id: "pcolormesh",
+          label: "pcolormesh(X, Y, Z) & imshow(Z)",
+          code: `domain data
+size 620 380
+pcolormesh(
+  matrix=[[0.2,0.5,0.8,0.4],[0.5,0.9,1.0,0.6],[0.4,0.8,0.7,0.3],[0.1,0.3,0.4,0.2]],
+  palette="plasma",
+  scaleLabel="Intensity",
+  title="Regular Mesh Scalar Grid — pcolormesh / imshow"
+)`
+        },
+        {
+          id: "streamplot",
+          label: "streamplot(X, Y, U, V) — Curved Flow Lines",
+          code: `domain data
+size 620 380
+streamplot(palette="viridis", title="Vortex Velocity Field — streamplot(X, Y, U, V)", xLabel="x", yLabel="y")`
+        },
+        {
+          id: "quiver",
+          label: "quiver(X, Y, U, V) — Vector Arrows",
+          code: `domain data
+size 620 380
+quiverPlot(palette="plasma", title="Vector Quiver Field — quiver(X, Y, U, V)", xLabel="x", yLabel="y")`
+        },
+        {
+          id: "barbs",
+          label: "barbs(X, Y, U, V) — Meteorological Wind Barbs",
+          code: `domain data
+size 620 380
+barbsPlot(palette="viridis", title="Wind Vector Field — barbs(X, Y, U, V)", xLabel="Longitude", yLabel="Latitude")`
+        }
+      ]}
+      code={`domain data
+size 620 380
+contourf(
+  matrix=[[1.2,2.1,3.4,2.6,1.4],[2.4,4.3,6.2,4.8,2.2],[3.1,5.9,8.5,6.1,3.0],[2.2,4.1,5.8,4.2,2.0],[1.1,2.0,3.1,2.3,1.2]],
+  palette="viridis",
+  scaleLabel="Potential φ",
+  title="Filled Scalar Contours — contourf(X, Y, Z)",
+  xLabel="X",
+  yLabel="Y"
+)`}
+    />
+  </TabItem>
+</Tabs>
+
+## 2. Irregularly Gridded Data (`triplot`, `tripcolor`, `tricontour`, `tricontourf`)
+
+Render unstructured 2D scattered point sets $(x_i, y_i, z_i)$ automatically triangulated into crisp meshes:
+
+<AdLivePreview
+  title="Irregular / Unstructured Triangulated Grids"
+  presets={[
+    {
+      id: "tripcolor",
+      label: "tripcolor(x, y, z) — Shaded Triangular Mesh",
+      code: `domain data
+size 620 380
+tripcolor(
+  points=[[0,0,1.2],[1.4,0.4,2.8],[2.9,0.2,1.6],[0.6,1.9,4.1],[2.1,1.7,5.8],[3.5,1.8,3.4],[1.1,3.3,3.1],[2.8,3.2,2.5]],
+  palette="plasma",
+  title="Unstructured Field — tripcolor(x, y, z)",
+  xLabel="x",
+  yLabel="y"
+)`
+    },
+    {
+      id: "triplot",
+      label: "triplot(x, y) — Delaunay Mesh Edges",
+      code: `domain data
+size 620 380
+triPlot(
+  mode="triplot",
+  points=[[0,0,1],[1.4,0.4,2],[2.9,0.2,1],[0.6,1.9,4],[2.1,1.7,5],[3.5,1.8,3],[1.1,3.3,3],[2.8,3.2,2]],
+  title="Unstructured Triangulation — triplot(x, y)",
+  xLabel="x",
+  yLabel="y"
+)`
+    },
+    {
+      id: "tricontourf",
+      label: "tricontourf & tricontour — Unstructured Contours",
+      code: `domain data
+size 620 380
+tricontourf(
+  points=[[0,0,1.2],[1.4,0.4,2.8],[2.9,0.2,1.6],[0.6,1.9,4.1],[2.1,1.7,5.8],[3.5,1.8,3.4],[1.1,3.3,3.1],[2.8,3.2,2.5]],
+  palette="viridis",
+  title="Unstructured Contours — tricontourf(x, y, z)",
+  xLabel="x",
+  yLabel="y"
+)`
+    }
+  ]}
+  code={`domain data
+size 620 380
+tripcolor(
+  points=[[0,0,1.2],[1.4,0.4,2.8],[2.9,0.2,1.6],[0.6,1.9,4.1],[2.1,1.7,5.8],[3.5,1.8,3.4],[1.1,3.3,3.1],[2.8,3.2,2.5]],
+  palette="plasma",
+  title="Unstructured Field — tripcolor(x, y, z)",
+  xLabel="x",
+  yLabel="y"
+)`}
+/>
+
+## 3. 3D & Volumetric Data (`mpl_toolkits.mplot3d` Parity)
+
+Every `mplot3d` primitive (`bar3d`, `fill_between`, `plot(xs,ys,zs)`, `quiver`, `scatter`, `stem`, `plot_surface`, `plot_trisurf`, `voxels`, `plot_wireframe`) renders natively in isometric 3D projection:
+
+<AdLivePreview
+  title="3D & Volumetric mplot3d Plots — Interactive Explorer"
+  presets={[
+    {
+      id: "surface-3d",
+      label: "plot_surface(X, Y, Z) — Shaded 3D Surface",
+      code: `domain data
+size 620 390
+plot3D(mode="surface", palette="viridis", title="3D Scalar Surface — plot_surface(X, Y, Z)")`
+    },
+    {
+      id: "wireframe-3d",
+      label: "plot_wireframe(X, Y, Z) — Mesh Wireframe",
+      code: `domain data
+size 620 390
+plot3D(mode="wireframe", title="3D Mesh Wireframe — plot_wireframe(X, Y, Z)")`
+    },
+    {
+      id: "trisurf-3d",
+      label: "plot_trisurf(x, y, z) — Triangular Surface",
+      code: `domain data
+size 620 390
+plot3D(mode="trisurf", palette="plasma", title="3D Triangular Surface — plot_trisurf(x, y, z)")`
+    },
+    {
+      id: "bar3d",
+      label: "bar3d(x, y, z, dx, dy, dz) — 3D Bar Columns",
+      code: `domain data
+size 620 390
+bar3d(palette="viridis", title="3D Bar Histogram — bar3d(x, y, z, dx, dy, dz)")`
+    },
+    {
+      id: "voxels-3d",
+      label: "voxels([x, y, z], filled) — Volumetric Cubes",
+      code: `domain data
+size 620 390
+voxels(palette="plasma", title="3D Volumetric Lattice — voxels(filled)")`
+    },
+    {
+      id: "line-3d",
+      label: "plot(xs, ys, zs) & stem(x, y, z) & scatter(xs, ys, zs)",
+      code: `domain data
+size 620 390
+plot3D(mode="stem", palette="viridis", title="3D Helical Stems — stem(x, y, z) / scatter(xs, ys, zs)")`
+    },
+    {
+      id: "fill-between-3d",
+      label: "fill_between(x1,y1,z1, x2,y2,z2) — 3D Curtains",
+      code: `domain data
+size 620 390
+plot3D(mode="fill_between", title="3D Curve Ribbon — fill_between(3D)")`
+    },
+    {
+      id: "quiver-3d",
+      label: "quiver(X, Y, Z, U, V, W) — 3D Vector Field",
+      code: `domain data
+size 620 390
+plot3D(mode="quiver", palette="plasma", title="3D Curl Vector Field — quiver(X, Y, Z, U, V, W)")`
+    }
+  ]}
+  code={`domain data
+size 620 390
+plot3D(mode="surface", palette="viridis", title="3D Scalar Surface — plot_surface(X, Y, Z)")`}
+/>

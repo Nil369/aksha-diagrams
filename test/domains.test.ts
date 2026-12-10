@@ -393,4 +393,29 @@ describe('Domain Modules (PCMB + Software Engineering)', () => {
     expect(archPhdRes.svg).toContain('ad-arch-fsm');
     expect(archPhdRes.svg).toContain('ad-arch-neural');
   });
+
+  it('renders extended Matplotlib & Seaborn chart suite (stem, stairs, fillBetween, pointPlot, ecdf, eventplot, hexbin, jointPlot, contour, gridField, triPlot, plot3D, clusterMap, pairPlot)', async () => {
+    const scripts = [
+      { cls: 'ad-data-stemplot', code: `domain data\nstemPlot(x=[1,2,3,4], y=[2,4,-1,3], title="Stem")` },
+      { cls: 'ad-data-stairsplot', code: `domain data\nstairsPlot(values=[3,5,2,6], title="Stairs")` },
+      { cls: 'ad-data-fillbetween', code: `domain data\nfillBetween(x=[1,2,3,4], y1=[1,2,3,4], y2=[2,3,4,5], bandLabel="CI")` },
+      { cls: 'ad-data-pointplot', code: `domain data\nseries("A", [10,20,30], errors=[2,3,2])\npointPlot(x=["L","M","H"])` },
+      { cls: 'ad-data-ecdfplot', code: `domain data\nseries("C", [1,3,2,5,4])\necdfPlot()` },
+      { cls: 'ad-data-eventplot', code: `domain data\nseries("N1", [10,30,50])\neventPlot()` },
+      { cls: 'ad-data-hexbin', code: `domain data\nhexbinPlot(points=[[1,2],[2,3],[3,4],[2.5,3.2]])` },
+      { cls: 'ad-data-jointplot', code: `domain data\njointPlot(points=[[1,2],[2,3],[3,5],[4,6]])` },
+      { cls: 'ad-data-contourplot', code: `domain data\ncontourf(matrix=[[1,2,3],[2,4,3],[1,2,2]])` },
+      { cls: 'ad-data-gridfield', code: `domain data\nstreamplot(palette="viridis")` },
+      { cls: 'ad-data-triplot', code: `domain data\ntripcolor(points=[[0,0,1],[2,1,4],[1,3,3],[3,3,5]])` },
+      { cls: 'ad-data-plot3d', code: `domain data\nbar3d()` },
+      { cls: 'ad-data-clustermap', code: `domain data\nclusterMap(matrix=[[1,0.7,0.2],[0.7,1,0.3],[0.2,0.3,1]], rows=["A","B","C"], cols=["A","B","C"])` },
+      { cls: 'ad-data-pairplot', code: `domain data\nseries("X", [1,2,3,4])\nseries("Y", [2,4,3,5])\npairPlot()` },
+    ];
+    for (const s of scripts) {
+      const res = await renderAd(s.code);
+      expect(res.svg).toContain(s.cls);
+      expect(res.svg).not.toContain('NaN');
+      expect(res.svg).not.toContain('undefined');
+    }
+  });
 });

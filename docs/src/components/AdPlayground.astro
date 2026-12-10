@@ -71,7 +71,11 @@ const serializedPresets = presets.map((p) => ({
         <option value="paper">Paper</option>
       </select>
 
+      <button type="button" class="ad-live-btn ad-pg-fullscreen" title="Toggle Fullscreen">⛶</button>
       <button type="button" class="ad-live-btn ad-pg-reset" title="Reset Markdown">Reset</button>
+      <button type="button" class="ad-live-btn ad-pg-svg" title="Download clean SVG">
+        SVG ↓
+      </button>
       <button type="button" class="ad-live-btn ad-pg-png" title="Download diagram PNG">
         PNG ↓
       </button>
@@ -133,6 +137,7 @@ const serializedPresets = presets.map((p) => ({
     bindInteractiveAnatomy,
     exportMarkdownHtmlAsPdf,
     exportSvgAsPng,
+    exportSvgFile,
     resolveEffectiveTheme,
     THEME_PALETTES,
   } from '../lib/exportMedia';
@@ -188,6 +193,8 @@ const serializedPresets = presets.map((p) => ({
 
     const presetSelect = root.querySelector('.ad-pg-preset') as HTMLSelectElement | null;
     const themeSelect = root.querySelector('.ad-pg-theme') as HTMLSelectElement | null;
+    const fullscreenBtn = root.querySelector('.ad-pg-fullscreen') as HTMLButtonElement | null;
+    const svgBtn = root.querySelector('.ad-pg-svg') as HTMLButtonElement | null;
     const resetBtn = root.querySelector('.ad-pg-reset') as HTMLButtonElement | null;
     const pngBtn = root.querySelector('.ad-pg-png') as HTMLButtonElement | null;
     const pdfBtn = root.querySelector('.ad-pg-pdf') as HTMLButtonElement | null;
@@ -261,6 +268,21 @@ const serializedPresets = presets.map((p) => ({
       textarea.value = p.markdown;
       if (themeSelect) themeSelect.value = 'default';
       void runRender();
+    });
+
+    fullscreenBtn?.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        root.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    svgBtn?.addEventListener('click', () => {
+      const svgEl = previewEl.querySelector('svg') as SVGSVGElement | null;
+      if (!svgEl) return;
+      exportSvgFile(svgEl, `aksha-${currentPreset()?.id ?? 'diagram'}.svg`);
+      if (statusEl) statusEl.textContent = 'Downloaded standalone vector SVG';
     });
 
     pngBtn?.addEventListener('click', async () => {

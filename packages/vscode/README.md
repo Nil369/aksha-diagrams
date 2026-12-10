@@ -1,5 +1,14 @@
 <img src="https://ik.imagekit.io/AkashPortfolioAssets/aksha-diagrams-banner.png" alt="aksha-diagrams banner" width="100%" />
 
+<br/>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/aksha-diagrams"><img src="https://img.shields.io/npm/v/aksha-diagrams?logo=npm&label=npm&color=CB3837" alt="npm version" /></a>
+  <a href="https://aksha-diagrams.akashhalder.in/"><img src="https://img.shields.io/badge/docs-online-blue?style=flat-square&logo=readthedocs&logoColor=white" alt="Aksha Diagrams website" /></a>
+  <a href="https://akashhalder.in/portfolio"><img src="https://img.shields.io/badge/Portfolio-Akash%20Halder-7c3aed?logo=googlechrome&logoColor=white" alt="Akash's Portfolio" /></a>
+</p>
+<br/>
+
 # Aksha Diagrams for VS Code
 
 Create, edit, validate, and live-preview publication-quality scientific and technical vector diagrams (`.ad`) directly inside Visual Studio Code, Markdown, and HTML.

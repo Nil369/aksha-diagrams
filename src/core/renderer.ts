@@ -128,25 +128,44 @@ import {
 import {
   drawBarChart,
   drawBubblePlot,
+  drawClusterMap,
   drawCompareCards,
+  drawContourPlot,
+  drawEcdfPlot,
+  drawEventPlot,
+  drawFillBetween,
   drawFlowSteps,
   drawForestPlot,
+  drawGridFieldPlot,
   drawHeatmap,
+  drawHexbinPlot,
   drawHistogram,
+  drawJointPlot,
   drawLineChart,
+  drawPairPlot,
   drawPerspective,
   drawPieChart,
+  drawPlot3D,
+  drawPointPlot,
   drawRadarChart,
   drawRidgePlot,
   drawRocCurve,
+  drawStairsPlot,
+  drawStemPlot,
   drawTextureSphere,
+  drawTriPlot,
   drawViolinPlot,
   type BubblePoint,
+  type ContourPlotOptions,
   type DataSeries,
   type ForestStudy,
+  type GridFieldOptions,
   type HeatmapPalette,
+  type HexbinPlotOptions,
   type PieSlice,
+  type Plot3DOptions,
   type RocCurveSeries,
+  type TriPlotOptions,
 } from '../domains/data.js';
 import {
   drawContourMap,
@@ -1539,6 +1558,7 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
         name: str(k.name ?? a[0]) ?? `Series ${list.length + 1}`,
         values: numArray(k.values ?? a[1]),
         color: str(k.color ?? a[2]),
+        errors: k.errors ? numArray(k.errors) : undefined,
       });
       d.state.dataSeries = list;
       break;
@@ -1835,6 +1855,229 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
         subtitle: str(k.subtitle),
         maxVal: optNum(k.max ?? k.maxVal),
         levels: optNum(k.levels),
+        colors: k.colors ? strArray(k.colors) : undefined,
+      });
+      break;
+    }
+
+    case 'stemplot': {
+      drawStemPlot(d, numArray(k.x ?? a[0]), numArray(k.y ?? a[1]), {
+        baseline: optNum(k.baseline),
+        color: str(k.color),
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+      });
+      break;
+    }
+
+    case 'stairsplot': {
+      drawStairsPlot(d, numArray(k.values ?? a[0]), k.edges ? numArray(k.edges) : undefined, {
+        fillArea: bool(k.fill ?? k.fillArea, true),
+        color: str(k.color),
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+      });
+      break;
+    }
+
+    case 'fillbetween': {
+      drawFillBetween(
+        d,
+        numArray(k.x ?? a[0]),
+        numArray(k.y1 ?? k.yLow ?? a[1]),
+        numArray(k.y2 ?? k.yHigh ?? a[2]),
+        k.mean ? numArray(k.mean) : undefined,
+        {
+          color: str(k.color),
+          bandLabel: str(k.bandLabel ?? k.label),
+          title: str(k.title),
+          subtitle: str(k.subtitle),
+          xLabel: str(k.xLabel),
+          yLabel: str(k.yLabel),
+        }
+      );
+      break;
+    }
+
+    case 'pointplot':
+    case 'errorbar': {
+      const cats = strArray(k.x ?? k.categories ?? a[0]);
+      const series = parseSeriesList(d, k.series ?? a[1]);
+      drawPointPlot(d, cats, series, {
+        joinLines: bool(k.join ?? k.joinLines, true),
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+        colors: k.colors ? strArray(k.colors) : undefined,
+      });
+      break;
+    }
+
+    case 'ecdfplot':
+    case 'ecdf': {
+      const groups = parseSeriesList(d, k.series ?? a[0]);
+      drawEcdfPlot(d, groups, {
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+        colors: k.colors ? strArray(k.colors) : undefined,
+      });
+      break;
+    }
+
+    case 'eventplot': {
+      const tracks = parseSeriesList(d, k.tracks ?? k.series ?? a[0]);
+      drawEventPlot(d, tracks, {
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        colors: k.colors ? strArray(k.colors) : undefined,
+      });
+      break;
+    }
+
+    case 'hexbinplot':
+    case 'hexbin':
+    case 'hist2d':
+    case 'hist2dplot': {
+      const rawPts = k.points ?? a[0];
+      const pts: Array<[number, number]> = Array.isArray(rawPts)
+        ? rawPts
+            .filter((p) => Array.isArray(p) && p.length >= 2)
+            .map((p) => [num((p as DslValue[])[0], 0), num((p as DslValue[])[1], 0)])
+        : [];
+      const fallbackMode: HexbinPlotOptions['mode'] =
+        name === 'hist2d' || name === 'hist2dplot' ? 'hist2d' : 'hexbin';
+      drawHexbinPlot(d, pts, {
+        mode: (str(k.mode) as HexbinPlotOptions['mode']) ?? fallbackMode,
+        bins: optNum(k.bins),
+        palette: (str(k.palette) as HeatmapPalette) ?? 'viridis',
+        scaleLabel: str(k.scaleLabel),
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+      });
+      break;
+    }
+
+    case 'jointplot': {
+      const rawPts = k.points ?? a[0];
+      const pts: Array<[number, number]> = Array.isArray(rawPts)
+        ? rawPts
+            .filter((p) => Array.isArray(p) && p.length >= 2)
+            .map((p) => [num((p as DslValue[])[0], 0), num((p as DslValue[])[1], 0)])
+        : [];
+      drawJointPlot(d, pts, {
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+        colors: k.colors ? strArray(k.colors) : undefined,
+      });
+      break;
+    }
+
+    case 'contourplot':
+    case 'contourf':
+    case 'pcolormesh': {
+      const mat = numMatrix(k.matrix ?? k.z ?? a[0]);
+      const defaultMode: ContourPlotOptions['mode'] =
+        name === 'pcolormesh' ? 'pcolormesh' : 'contourf';
+      drawContourPlot(d, mat, {
+        mode: (str(k.mode) as ContourPlotOptions['mode']) ?? defaultMode,
+        palette: (str(k.palette) as HeatmapPalette) ?? 'viridis',
+        scaleLabel: str(k.scaleLabel),
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+      });
+      break;
+    }
+
+    case 'gridfield':
+    case 'quiverplot':
+    case 'streamplot':
+    case 'barbsplot': {
+      const defaultFieldMode: GridFieldOptions['mode'] =
+        name === 'streamplot' ? 'stream' : name === 'barbsplot' ? 'barbs' : 'quiver';
+      drawGridFieldPlot(d, {
+        mode: (str(k.mode) as GridFieldOptions['mode']) ?? defaultFieldMode,
+        palette: (str(k.palette) as HeatmapPalette) ?? 'viridis',
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+      });
+      break;
+    }
+
+    case 'triplot':
+    case 'tripcolor':
+    case 'tricontour':
+    case 'tricontourf': {
+      const rawPts = k.points ?? a[0];
+      const pts: Array<[number, number, number]> = Array.isArray(rawPts)
+        ? rawPts
+            .filter((p) => Array.isArray(p) && p.length >= 2)
+            .map((p) => [
+              num((p as DslValue[])[0], 0),
+              num((p as DslValue[])[1], 0),
+              num((p as DslValue[])[2], 0),
+            ])
+        : [];
+      const fallbackTriMode: TriPlotOptions['mode'] =
+        name === 'triplot' || name === 'tripcolor' || name === 'tricontour' || name === 'tricontourf'
+          ? (name as TriPlotOptions['mode'])
+          : 'tripcolor';
+      drawTriPlot(d, pts, {
+        mode: (str(k.mode) as TriPlotOptions['mode']) ?? fallbackTriMode,
+        palette: (str(k.palette) as HeatmapPalette) ?? 'plasma',
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+        xLabel: str(k.xLabel),
+        yLabel: str(k.yLabel),
+      });
+      break;
+    }
+
+    case 'plot3d':
+    case 'bar3d':
+    case 'voxels': {
+      const default3dMode: Plot3DOptions['mode'] =
+        name === 'bar3d' ? 'bar3d' : name === 'voxels' ? 'voxels' : 'surface';
+      drawPlot3D(d, {
+        mode: (str(k.mode ?? a[0]) as Plot3DOptions['mode']) ?? default3dMode,
+        palette: (str(k.palette) as HeatmapPalette) ?? 'viridis',
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+      });
+      break;
+    }
+
+    case 'clustermap': {
+      drawClusterMap(d, numMatrix(k.matrix ?? k.data ?? a[0]), {
+        rows: k.rows ? strArray(k.rows) : undefined,
+        cols: k.cols ? strArray(k.cols) : undefined,
+        palette: (str(k.palette) as HeatmapPalette) ?? 'diverging',
+        title: str(k.title),
+        subtitle: str(k.subtitle),
+      });
+      break;
+    }
+
+    case 'pairplot': {
+      const series = parseSeriesList(d, k.features ?? k.series ?? a[0]);
+      drawPairPlot(d, series, {
+        title: str(k.title),
+        subtitle: str(k.subtitle),
         colors: k.colors ? strArray(k.colors) : undefined,
       });
       break;

@@ -1826,14 +1826,15 @@
       "name": "series",
       "domain": "data",
       "aliases": [],
-      "description": "Queues a named numeric data series for `barChart`, `lineChart`, `stackedArea`, `violinPlot`, `ridgePlot`, or `radarChart`.",
-      "args": ["name", "values", "color"],
+      "description": "Queues a named numeric data series for `barChart`, `lineChart`, `stackedArea`, `violinPlot`, `pointPlot`, `ecdfPlot`, `eventPlot`, `pairPlot`, `ridgePlot`, or `radarChart`.",
+      "args": ["name", "values", "color", "errors"],
       "params": {
         "name": { "type": "string", "required": true },
         "values": { "type": "array", "required": true },
-        "color": { "type": "color" }
+        "color": { "type": "color" },
+        "errors": { "type": "array" }
       },
-      "example": "series(\"Product A\", [50, 45, 62, 45])"
+      "example": "series(\"Product A\", [50, 45, 62, 45], errors=[3, 4, 5, 3])"
     },
     {
       "name": "barChart",
@@ -2166,6 +2167,255 @@
         "colors": { "type": "array" }
       },
       "example": "radarChart(axes=[\"Speed\", \"Memory\", \"Safety\", \"DX\", \"Ecosystem\"], title=\"Benchmark\")"
+    },
+    {
+      "name": "stemPlot",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a Matplotlib-style discrete stem plot with baseline and lollipop markers.",
+      "args": ["x", "y"],
+      "params": {
+        "x": { "type": "array", "required": true },
+        "y": { "type": "array", "required": true },
+        "baseline": { "type": "number" },
+        "color": { "type": "color" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "stemPlot(x=[1,2,3,4,5], y=[2.1,4.8,3.2,5.6,1.9], title=\"Impulse Response\")"
+    },
+    {
+      "name": "stairsPlot",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a Matplotlib-style piecewise constant step plot (`stairs`).",
+      "args": ["values", "edges"],
+      "params": {
+        "values": { "type": "array", "required": true },
+        "edges": { "type": "array" },
+        "fill": { "type": "boolean", "aliases": ["fillArea"], "default": true },
+        "color": { "type": "color" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "stairsPlot(values=[2, 5, 3, 7, 4], title=\"Step Function\")"
+    },
+    {
+      "name": "fillBetween",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a shaded confidence band (`fill_between`) between lower and upper bounds with center trajectory.",
+      "args": ["x", "y1", "y2"],
+      "params": {
+        "x": { "type": "array", "required": true },
+        "y1": { "type": "array", "aliases": ["yLow"], "required": true },
+        "y2": { "type": "array", "aliases": ["yHigh"], "required": true },
+        "mean": { "type": "array" },
+        "color": { "type": "color" },
+        "bandLabel": { "type": "string", "aliases": ["label"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "fillBetween(x=[1,2,3,4], y1=[1,1.8,2.4,3.1], y2=[1.8,2.9,3.8,4.6], bandLabel=\"95% CI\")"
+    },
+    {
+      "name": "pointPlot",
+      "domain": "data",
+      "aliases": ["errorbar"],
+      "isFullCanvas": true,
+      "description": "Draws a Seaborn pointplot / Matplotlib errorbar chart with error caps across categories.",
+      "args": ["x", "series"],
+      "params": {
+        "x": { "type": "array", "aliases": ["categories"], "required": true },
+        "series": { "type": "array" },
+        "join": { "type": "boolean", "aliases": ["joinLines"], "default": true },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "colors": { "type": "array" }
+      },
+      "example": "pointPlot(x=[\"Low\", \"Med\", \"High\"], title=\"Mean ± SEM\")"
+    },
+    {
+      "name": "ecdfPlot",
+      "domain": "data",
+      "aliases": ["ecdf"],
+      "isFullCanvas": true,
+      "description": "Draws a Matplotlib/Seaborn Empirical Cumulative Distribution Function (`ecdfplot`).",
+      "args": ["series"],
+      "params": {
+        "series": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "colors": { "type": "array" }
+      },
+      "example": "ecdfPlot(title=\"Empirical CDF\")"
+    },
+    {
+      "name": "eventPlot",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a multi-track discrete event / neural spike raster plot (`eventplot`).",
+      "args": ["tracks"],
+      "params": {
+        "tracks": { "type": "array", "aliases": ["series"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "colors": { "type": "array" }
+      },
+      "example": "eventPlot(title=\"Neuronal Spike Raster\", xLabel=\"Time (ms)\")"
+    },
+    {
+      "name": "hexbinPlot",
+      "domain": "data",
+      "aliases": ["hexbin", "hist2d", "hist2dPlot"],
+      "isFullCanvas": true,
+      "description": "Draws a 2D hexagonal (`hexbin`) or rectangular (`hist2d`) binned density plot.",
+      "args": ["points"],
+      "params": {
+        "points": { "type": "array", "required": true },
+        "mode": { "type": "string" },
+        "bins": { "type": "number" },
+        "palette": { "type": "enum", "enum": "HeatmapPalette", "default": "viridis" },
+        "scaleLabel": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "hexbinPlot(points=[[1,2],[1.4,2.3],[2,3.1]], bins=6, palette=\"viridis\")"
+    },
+    {
+      "name": "jointPlot",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a Seaborn `jointplot` pairing a central 2D scatter with top & right marginal histograms.",
+      "args": ["points"],
+      "params": {
+        "points": { "type": "array", "required": true },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "colors": { "type": "array" }
+      },
+      "example": "jointPlot(points=[[1,2],[2,3.5],[3,4.2]], title=\"Joint + Marginal Distributions\")"
+    },
+    {
+      "name": "contourPlot",
+      "domain": "data",
+      "aliases": ["contourf", "pcolormesh"],
+      "isFullCanvas": true,
+      "description": "Draws Matplotlib `contour`, `contourf`, or `pcolormesh` 2D gridded scalar surfaces.",
+      "args": ["matrix"],
+      "params": {
+        "matrix": { "type": "array", "aliases": ["z"], "required": true },
+        "mode": { "type": "string" },
+        "palette": { "type": "enum", "enum": "HeatmapPalette", "default": "viridis" },
+        "scaleLabel": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "contourf(matrix=[[1,2,3],[2,4,3],[1,2,2]], palette=\"viridis\", title=\"Filled Contours\")"
+    },
+    {
+      "name": "gridField",
+      "domain": "data",
+      "aliases": ["quiverPlot", "streamplot", "barbsPlot"],
+      "isFullCanvas": true,
+      "description": "Draws Matplotlib `quiver`, `streamplot`, or wind `barbs` regular 2D vector fields.",
+      "args": [],
+      "params": {
+        "mode": { "type": "string" },
+        "palette": { "type": "enum", "enum": "HeatmapPalette", "default": "viridis" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "gridField(mode=\"stream\", title=\"Velocity Streamlines\")"
+    },
+    {
+      "name": "triPlot",
+      "domain": "data",
+      "aliases": ["tripcolor", "tricontour", "tricontourf"],
+      "isFullCanvas": true,
+      "description": "Draws Matplotlib `triplot`, `tripcolor`, `tricontour`, or `tricontourf` unstructured grids.",
+      "args": ["points"],
+      "params": {
+        "points": { "type": "array", "required": true },
+        "mode": { "type": "string" },
+        "palette": { "type": "enum", "enum": "HeatmapPalette", "default": "plasma" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "triPlot(points=[[0,0,1],[2,1,4],[1,3,3],[3,3,5]], mode=\"tripcolor\")"
+    },
+    {
+      "name": "plot3D",
+      "domain": "data",
+      "aliases": ["bar3d", "voxels"],
+      "isFullCanvas": true,
+      "description": "Draws isometric 3D & volumetric plots (`scatter`, `line`, `stem`, `bar3d`, `voxels`, `surface`, `wireframe`, `trisurf`, `quiver`, `fill_between`).",
+      "args": ["mode"],
+      "params": {
+        "mode": { "type": "string" },
+        "palette": { "type": "enum", "enum": "HeatmapPalette", "default": "viridis" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" }
+      },
+      "example": "plot3D(mode=\"bar3d\", title=\"3D Volumetric Bars\")"
+    },
+    {
+      "name": "clusterMap",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a Seaborn `clustermap` pairing top & left hierarchical dendrograms with an annotated heatmap.",
+      "args": ["matrix"],
+      "params": {
+        "matrix": { "type": "array", "aliases": ["data"], "required": true },
+        "rows": { "type": "array" },
+        "cols": { "type": "array" },
+        "palette": { "type": "enum", "enum": "HeatmapPalette", "default": "diverging" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" }
+      },
+      "example": "clusterMap(matrix=[[1,0.8,0.1],[0.8,1,0.2],[0.1,0.2,1]], rows=[\"G1\",\"G2\",\"G3\"], cols=[\"G1\",\"G2\",\"G3\"])"
+    },
+    {
+      "name": "pairPlot",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a Seaborn `pairplot` matrix of diagonal distributions and off-diagonal scatter correlations.",
+      "args": ["features"],
+      "params": {
+        "features": { "type": "array", "aliases": ["series"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "colors": { "type": "array" }
+      },
+      "example": "pairPlot(title=\"Iris-Style Feature PairPlot\")"
     },
     {
       "name": "layer",

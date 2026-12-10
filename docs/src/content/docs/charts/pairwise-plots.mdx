@@ -1,0 +1,115 @@
+---
+title: Pairwise Data Plots (Matplotlib Parity)
+description: All 7 Matplotlib Pairwise Data commands—plot(x, y), scatter(x, y), bar(x, height), stem(x, y), fill_between(x, y1, y2), stackplot(x, y), and stairs(values)—rendered live as vector SVGs.
+---
+
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Every **Matplotlib Pairwise Data** command (`(x, y)`, tabular series `(var₀ … varₙ)`, and functional `f(x) = y`) renders natively in `aksha-diagrams`—producing clean publication SVG figures with crisp axes, LaTeX labels, and instant light/dark/paper/blueprint themes.
+
+| Matplotlib Command | Aksha `.ad` Command | Purpose |
+| :--- | :--- | :--- |
+| `plot(x, y)` | `lineChart(...)` | Continuous curves, multi-series lines, optional spline smoothing (`smooth=true`) |
+| `scatter(x, y)` | `scatterPlot(...)` | 2D quantitative points with optional OLS linear regression & $R^2$ |
+| `bar(x, height)` | `barChart(...)` | Single-series, grouped, or stacked bars with value labels & error bars |
+| `stem(x, y)` | `stemPlot(x, y)` | Discrete vertical lollipop stems anchored to a dashed `baseline` |
+| `fill_between(x, y1, y2)` | `fillBetween(x, y1, y2)` | Shaded confidence/error band between `y1` and `y2` with center mean curve |
+| `stackplot(x, y)` | `stackedArea(x, series)` | Cumulative stacked time-series composition |
+| `stairs(values)` | `stairsPlot(values, edges?)` | Piecewise-constant horizontal step intervals with shaded region |
+
+## Interactive Pairwise Plot Explorer
+
+Switch presets below to inspect and edit all 7 Pairwise Matplotlib plot types live:
+
+<AdLivePreview
+  title="Matplotlib Pairwise Data — Interactive Showcase"
+  presets={[
+    {
+      id: "stem",
+      label: "stem(x, y) — Discrete Stem Plot",
+      code: `domain data
+size 640 360
+stemPlot(
+  x=[0, 1, 2, 3, 4, 5, 6, 7],
+  y=[1.0, 2.8, 3.9, 2.4, -1.2, -2.5, 0.8, 1.9],
+  baseline=0,
+  title="Discrete Impulse Response — stem(x, y)",
+  xLabel="Sample Index n",
+  yLabel="Amplitude h[n]"
+)`
+    },
+    {
+      id: "fill-between",
+      label: "fill_between(x, y1, y2) — Confidence Band",
+      code: `domain data
+size 640 360
+fillBetween(
+  x=[1, 2, 3, 4, 5, 6, 7],
+  y1=[1.2, 2.1, 2.9, 3.8, 4.4, 5.1, 5.8],
+  y2=[2.4, 3.6, 4.5, 5.9, 6.7, 7.6, 8.5],
+  mean=[1.8, 2.85, 3.7, 4.85, 5.55, 6.35, 7.15],
+  bandLabel="95% Confidence Band",
+  title="Mean Trajectory with Confidence Envelope — fill_between",
+  xLabel="Epoch",
+  yLabel="Validation Accuracy (%)"
+)`
+    },
+    {
+      id: "stairs",
+      label: "stairs(values) — Piecewise Step Function",
+      code: `domain data
+size 640 360
+stairsPlot(
+  values=[12, 28, 19, 36, 31, 44, 26],
+  fill=true,
+  title="Quantized Telemetry Rate — stairs(values)",
+  xLabel="Interval Bin",
+  yLabel="Events / sec"
+)`
+    },
+    {
+      id: "plot-xy",
+      label: "plot(x, y) — Smooth Line & Area",
+      code: `domain data
+size 640 360
+series("Signal A", [14, 23, 31, 28, 39, 48])
+series("Signal B", [10, 16, 22, 26, 31, 37])
+lineChart(x=[0, 1, 2, 3, 4, 5], smooth=true, title="Pairwise Functional Curves — plot(x, y)", xLabel="x", yLabel="f(x)")`
+    },
+    {
+      id: "scatter-xy",
+      label: "scatter(x, y) — Regression Scatter",
+      code: `domain data
+size 640 360
+scatterPlot(points=[[1,2.2],[2,4.1],[3,5.8],[4,8.2],[5,9.9],[6,12.4]], regression=true, title="Pairwise Scatter + Fit — scatter(x, y)", xLabel="x", yLabel="y")`
+    },
+    {
+      id: "bar-xy",
+      label: "bar(x, height) — Grouped Bars",
+      code: `domain data
+size 640 360
+series("Height", [34, 52, 47, 68, 61])
+barChart(categories=["T1","T2","T3","T4","T5"], values=true, title="Categorical Magnitudes — bar(x, height)", yLabel="Height")`
+    },
+    {
+      id: "stackplot-xy",
+      label: "stackplot(x, y) — Stacked Area",
+      code: `domain data
+size 640 360
+series("Layer 1", [15, 19, 24, 22, 28, 31])
+series("Layer 2", [12, 16, 18, 25, 29, 33])
+series("Layer 3", [8, 11, 15, 19, 24, 29])
+stackedArea(x=[1,2,3,4,5,6], title="Cumulative Stack — stackplot(x, y)", xLabel="Step", yLabel="Total")`
+    }
+  ]}
+  code={`domain data
+size 640 360
+stemPlot(
+  x=[0, 1, 2, 3, 4, 5, 6, 7],
+  y=[1.0, 2.8, 3.9, 2.4, -1.2, -2.5, 0.8, 1.9],
+  baseline=0,
+  title="Discrete Impulse Response — stem(x, y)",
+  xLabel="Sample Index n",
+  yLabel="Amplitude h[n]"
+)`}
+/>

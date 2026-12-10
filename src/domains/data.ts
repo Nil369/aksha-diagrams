@@ -2,9 +2,9 @@ import { scaleLinear } from 'd3-scale';
 import { AkshaDiagram } from '../core/canvas.js';
 import { addLinearGradient, drawFigureHeader } from '../core/svgDefs.js';
 
-const DEFAULT_PALETTE = ['#0072b2', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#56b4e9'];
+export const DEFAULT_PALETTE = ['#0072b2', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#56b4e9'];
 
-function smoothSplinePath(pts: Array<{ x: number; y: number }>): string {
+export function smoothSplinePath(pts: Array<{ x: number; y: number }>): string {
   if (pts.length === 0) return '';
   if (pts.length === 1) return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
   if (pts.length === 2) {
@@ -439,7 +439,7 @@ const PLASMA_STOPS: Array<[number, number, number]> = [
   [240, 249, 33],
 ];
 
-function mapHeatmapColor(val: number, min: number, max: number, palette: HeatmapPalette): { fill: string; text: string } {
+export function mapHeatmapColor(val: number, min: number, max: number, palette: HeatmapPalette): { fill: string; text: string } {
   const norm = max === min ? 0.5 : Math.max(0, Math.min(1, (val - min) / (max - min)));
   if (palette === 'viridis') {
     return { fill: sampleStops(VIRIDIS_STOPS, norm), text: norm > 0.62 ? '#0f172a' : '#ffffff' };
@@ -1105,3 +1105,4 @@ export function drawBubblePlot(
 }
 
 export * from './dataPhd.js';
+export * from './dataChartsExtra.js';

@@ -868,9 +868,9 @@
   },
   "Data: series": {
     "prefix": "series",
-    "description": "[Data] Queues a named numeric data series for `barChart`, `lineChart`, `stackedArea`, `violinPlot`, `ridgePlot`, or `radarChart`.",
+    "description": "[Data] Queues a named numeric data series for `barChart`, `lineChart`, `stackedArea`, `violinPlot`, `pointPlot`, `ecdfPlot`, `eventPlot`, `pairPlot`, `ridgePlot`, or `radarChart`.",
     "body": [
-      "series(\"${1:name}\", [${2:\"A\", \"B\"}], \"${3:color}\")"
+      "series(\"${1:name}\", [${2:\"A\", \"B\"}], \"${3:color}\", [${4:\"A\", \"B\"}])"
     ]
   },
   "Data: barChart": {
@@ -1004,6 +1004,104 @@
     "description": "[Data] Draws a multivariate spider/radar chart across `axes` from queued `series`.",
     "body": [
       "radarChart([${1:\"A\", \"B\"}], [${2:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: stemPlot": {
+    "prefix": "stemPlot",
+    "description": "[Data] Draws a Matplotlib-style discrete stem plot with baseline and lollipop markers.",
+    "body": [
+      "stemPlot([${1:\"A\", \"B\"}], [${2:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: stairsPlot": {
+    "prefix": "stairsPlot",
+    "description": "[Data] Draws a Matplotlib-style piecewise constant step plot (`stairs`).",
+    "body": [
+      "stairsPlot([${1:\"A\", \"B\"}], [${2:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: fillBetween": {
+    "prefix": "fillBetween",
+    "description": "[Data] Draws a shaded confidence band (`fill_between`) between lower and upper bounds with center trajectory.",
+    "body": [
+      "fillBetween([${1:\"A\", \"B\"}], [${2:\"A\", \"B\"}], [${3:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: pointPlot": {
+    "prefix": "pointPlot",
+    "description": "[Data] Draws a Seaborn pointplot / Matplotlib errorbar chart with error caps across categories.",
+    "body": [
+      "pointPlot([${1:\"A\", \"B\"}], [${2:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: ecdfPlot": {
+    "prefix": "ecdfPlot",
+    "description": "[Data] Draws a Matplotlib/Seaborn Empirical Cumulative Distribution Function (`ecdfplot`).",
+    "body": [
+      "ecdfPlot([${1:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: eventPlot": {
+    "prefix": "eventPlot",
+    "description": "[Data] Draws a multi-track discrete event / neural spike raster plot (`eventplot`).",
+    "body": [
+      "eventPlot([${1:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: hexbinPlot": {
+    "prefix": "hexbinPlot",
+    "description": "[Data] Draws a 2D hexagonal (`hexbin`) or rectangular (`hist2d`) binned density plot.",
+    "body": [
+      "hexbinPlot([${1:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: jointPlot": {
+    "prefix": "jointPlot",
+    "description": "[Data] Draws a Seaborn `jointplot` pairing a central 2D scatter with top & right marginal histograms.",
+    "body": [
+      "jointPlot([${1:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: contourPlot": {
+    "prefix": "contourPlot",
+    "description": "[Data] Draws Matplotlib `contour`, `contourf`, or `pcolormesh` 2D gridded scalar surfaces.",
+    "body": [
+      "contourPlot([${1:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: gridField": {
+    "prefix": "gridField",
+    "description": "[Data] Draws Matplotlib `quiver`, `streamplot`, or wind `barbs` regular 2D vector fields.",
+    "body": [
+      "gridField()"
+    ]
+  },
+  "Data: triPlot": {
+    "prefix": "triPlot",
+    "description": "[Data] Draws Matplotlib `triplot`, `tripcolor`, `tricontour`, or `tricontourf` unstructured grids.",
+    "body": [
+      "triPlot([${1:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: plot3D": {
+    "prefix": "plot3D",
+    "description": "[Data] Draws isometric 3D & volumetric plots (`scatter`, `line`, `stem`, `bar3d`, `voxels`, `surface`, `wireframe`, `trisurf`, `quiver`, `fill_between`).",
+    "body": [
+      "plot3D(\"${1:mode}\")"
+    ]
+  },
+  "Data: clusterMap": {
+    "prefix": "clusterMap",
+    "description": "[Data] Draws a Seaborn `clustermap` pairing top & left hierarchical dendrograms with an annotated heatmap.",
+    "body": [
+      "clusterMap([${1:\"A\", \"B\"}])"
+    ]
+  },
+  "Data: pairPlot": {
+    "prefix": "pairPlot",
+    "description": "[Data] Draws a Seaborn `pairplot` matrix of diagonal distributions and off-diagonal scatter correlations.",
+    "body": [
+      "pairPlot([${1:\"A\", \"B\"}])"
     ]
   },
   "Geo: layer": {

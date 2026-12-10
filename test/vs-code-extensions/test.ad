@@ -1,0 +1,10 @@
+domain physics
+size 600 210
+theme light
+
+voltageSource([80, 150], [80, 50], type="dc", label="$V_{in}$")
+resistor([80, 50], [320, 50], label="$R = 10\\,\\Omega$")
+line([320, 50], [480, 50])
+line([480, 50], [480, 150])
+capacitor([480, 150], [260, 150], label="$C = 470\\,\\mu F$")
+line([260, 150], [80, 150])

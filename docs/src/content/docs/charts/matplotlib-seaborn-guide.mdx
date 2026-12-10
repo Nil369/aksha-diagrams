@@ -1,94 +1,97 @@
 ---
-title: Matplotlib & Seaborn in Aksha
-description: Complete mapping of Matplotlib and Seaborn chart categories to pure-vector .ad DSL diagrams with LaTeX, CSS dark/light theming, and zero Python runtime.
+title: Matplotlib & Seaborn Atlas Guide
+description: Complete mapping of all Matplotlib Plot Types (Pairwise, Statistical, Gridded, Irregular, 3D) and Seaborn Example Gallery styles into declarative .ad SVG diagrams.
 ---
 
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-Every core **Matplotlib** and **Seaborn** chart category renders directly in `aksha-diagrams` from declarative `.ad` text—with **crisp infinite-zoom SVG paths**, **native CSS dark/light/paper/blueprint themes**, **MathJax LaTeX labels**, and **zero Python kernel required** in the browser, Markdown, or VS Code.
+Every **Matplotlib** plot category and **Seaborn Example Gallery** layout style compiles directly in `aksha-diagrams`—producing publication-grade vector SVGs with automatic CSS light/dark/paper/blueprint themes, MathJax LaTeX labels, zero Python kernel dependency, and instant SVG/PNG/PDF export.
 
-## Complete Category Comparison
+## Complete Matplotlib Plot Types Matrix
 
-| Plot Category | Matplotlib / Seaborn Equivalent | Aksha DSL Command | Why Aksha Is Cleaner |
+| Category | Matplotlib Command | Aksha `.ad` Command | Live Showcase |
 | :--- | :--- | :--- | :--- |
-| **Grouped / Stacked Bars** | `plt.bar`, `sns.barplot` | `barChart(categories=[...], stacked?, values=true)` | Automatic Tufte despine, gradients, value labels & error bars |
-| **Line, Spline & Area** | `plt.plot`, `plt.stackplot`, `sns.lineplot` | `lineChart(smooth=true, area=true)` / `stackedArea` | Built-in cubic splines, translucent fills & CSS themes |
-| **Histogram + KDE** | `plt.hist`, `sns.histplot(kde=True)` | `histogram(counts=[...], kde=true)` | Automatic Silverman Gaussian KDE overlay |
-| **Ridgeline Density** | `sns.kdeplot` + `FacetGrid` | `ridgePlot(title=...)` | Multi-layer overlapping Gaussian densities in 4 lines |
-| **Violin, Box & Swarm** | `sns.violinplot` + `boxplot` + `swarmplot` | `violinPlot(box=true, points=true, half?)` | All 3 statistical layers composed automatically |
-| **Scatter & Regression** | `plt.scatter`, `sns.regplot`, `sns.scatterplot` | `scatterPlot(regression=true)` / `bubblePlot` | Instant OLS regression line, R² label & scaled radii |
-| **Heatmap / Matrix** | `plt.imshow`, `sns.heatmap(annot=True)` | `heatmap(palette="diverging \| viridis \| plasma")` | Continuous colorbar + auto-contrasted cell annotations |
-| **Pie & Donut** | `plt.pie(wedgeprops=...)` | `pieChart` / `donutChart(centerLabel=...)` | Balanced percentage labels & crisp legends |
-| **Polar Radar** | `plt.subplot(polar=True)` | `radarChart(axes=[...])` | Multi-series filled polar polygons with grid rings |
-| **ROC / AUC & Forest** | `sklearn.metrics.roc_curve` / custom `errorbar` | `rocCurve` / `forestPlot(summary=[...])` | Built-in trapezoidal AUC & 95% CI diamond meta-analysis |
+| **Pairwise Data** | `plot(x, y)`, `scatter(x, y)`, `bar(x, height)`, `stem(x, y)`, `fill_between(x, y1, y2)`, `stackplot(x, y)`, `stairs(values)` | `lineChart`, `scatterPlot`, `barChart`, `stemPlot`, `fillBetween`, `stackedArea`, `stairsPlot` | [Pairwise Plots →](/charts/pairwise-plots/) |
+| **Statistical Distributions** | `hist(x)`, `boxplot(X)`, `errorbar(x, y, yerr)`, `violinplot(D)`, `eventplot(D)`, `hist2d(x, y)`, `hexbin(x, y)`, `pie(x)`, `ecdf(x)` | `histogram`, `boxPlot`, `pointPlot` (`errorbar`), `violinPlot`, `eventPlot`, `hist2d`, `hexbinPlot`, `pieChart`, `ecdfPlot` | [Distributions →](/charts/histograms-and-kde/) & [Violin/Box →](/charts/violin-and-box/) |
+| **Gridded Data** | `imshow(Z)`, `pcolormesh(X, Y, Z)`, `contour`, `contourf`, `barbs`, `quiver`, `streamplot` | `heatmap`, `pcolormesh`, `contourPlot`, `contourf`, `barbsPlot`, `quiverPlot`, `streamplot` | [Gridded & 3D →](/charts/gridded-and-3d/) |
+| **Irregularly Gridded** | `triplot(x, y)`, `tripcolor(x, y, z)`, `tricontour(x, y, z)`, `tricontourf(x, y, z)` | `triPlot`, `tripcolor`, `tricontour`, `tricontourf` | [Gridded & 3D →](/charts/gridded-and-3d/) |
+| **3D & Volumetric** | `bar3d`, `fill_between`, `plot(xs,ys,zs)`, `quiver`, `scatter`, `stem`, `plot_surface`, `plot_trisurf`, `voxels`, `plot_wireframe` | `plot3D(mode=...)`, `bar3d`, `voxels`, `surface3D` | [Gridded & 3D →](/charts/gridded-and-3d/) |
 
-## Interactive Multi-Category Sampler
+## Seaborn Example Gallery Styles — Interactive Multi-Style Explorer
 
-Switch between Matplotlib & Seaborn chart equivalents live below:
+Switch presets below to explore signature **Seaborn Gallery** styles—including **`jointplot`**, **`pairplot`**, **`clustermap`**, **`pointplot`**, **`violinplot` + `swarmplot`**, **`lmplot`/`regplot`**, **`histplot(kde=True)`**, and **`ridgeplot`**:
 
 <AdLivePreview
-  title="Matplotlib & Seaborn Categories — Live Explorer"
+  title="Seaborn Gallery Styles — Live Interactive Explorer"
   presets={[
     {
+      id: "sns-jointplot",
+      label: "sns.jointplot — Scatter + Top/Right Marginal Histograms",
+      code: `domain data
+size 640 420
+jointPlot(
+  points=[[1.1,2.0],[1.5,2.7],[1.9,3.1],[2.3,3.9],[2.8,4.4],[3.1,4.8],[3.5,5.5],[3.9,6.1],[4.2,6.4],[4.6,7.1],[2.1,3.5],[3.3,5.2]],
+  title="Joint Distribution + Marginals — sns.jointplot",
+  xLabel="Sepal Length (cm)",
+  yLabel="Petal Length (cm)"
+)`
+    },
+    {
+      id: "sns-pairplot",
+      label: "sns.pairplot — Multi-Feature Scatter & KDE Grid",
+      code: `domain data
+size 620 440
+series("Feature A", [1.2, 2.4, 3.1, 4.0, 2.8, 3.6])
+series("Feature B", [2.0, 3.5, 4.2, 5.8, 3.9, 5.1])
+series("Feature C", [4.8, 3.9, 3.2, 2.1, 3.4, 2.6])
+pairPlot(title="Pairwise Feature Relationships — sns.pairplot")`
+    },
+    {
+      id: "sns-clustermap",
+      label: "sns.clustermap — Dendrogram + Annotated Matrix",
+      code: `domain data
+size 640 410
+clusterMap(
+  matrix=[[1.0,0.82,0.18,-0.45],[0.82,1.0,0.29,-0.52],[0.18,0.29,1.0,0.68],[-0.45,-0.52,0.68,1.0]],
+  rows=["Gene A","Gene B","Gene C","Gene D"],
+  cols=["Gene A","Gene B","Gene C","Gene D"],
+  palette="diverging",
+  title="Hierarchical Clustermap — sns.clustermap"
+)`
+    },
+    {
+      id: "sns-pointplot",
+      label: "sns.pointplot / errorbar — Mean ± 95% CI Caps",
+      code: `domain data
+size 640 360
+series("Control", [24, 31, 36, 39], errors=[3.2, 4.0, 3.5, 4.2])
+series("Treatment", [26, 42, 58, 71], errors=[2.8, 4.5, 5.1, 4.8])
+pointPlot(x=["Week 1","Week 2","Week 4","Week 8"], title="Categorical Point & Errorbar — sns.pointplot", yLabel="Response ± SEM")`
+    },
+    {
       id: "sns-violin",
-      label: "Seaborn: Violin + Box + Swarm",
+      label: "sns.violinplot + boxplot + swarmplot",
       code: `domain data
 size 640 360
 series("Control", [12, 14, 15, 16, 17, 13, 15, 14, 18])
 series("Treatment A", [19, 21, 23, 20, 22, 24, 21, 25])
 series("Treatment B", [25, 28, 27, 30, 26, 29, 31, 28])
-violinPlot(box=true, points=true, title="Violin + IQR Box + Swarm", yLabel="Response")`
+violinPlot(box=true, points=true, title="Violin + IQR Box + Swarm — sns.violinplot", yLabel="Biomarker")`
     },
     {
       id: "sns-reg",
-      label: "Seaborn: Regplot (OLS + R²)",
+      label: "sns.regplot / lmplot — Linear Fit + R²",
       code: `domain data
 size 640 360
-bubble(1, 2.2, 8, "1")
-bubble(2, 4.4, 8, "2")
-bubble(3, 5.8, 8, "3")
-bubble(4, 8.3, 8, "4")
-bubble(5, 10.1, 8, "5")
-scatterPlot(regression=true, title="Linear Regression Fit", xLabel="Input x", yLabel="Measured y")`
-    },
-    {
-      id: "sns-heatmap",
-      label: "Seaborn: Annotated Heatmap",
-      code: `domain data
-size 620 390
-heatmap(matrix=[[1.0,0.7,0.3,-0.4],[0.7,1.0,0.6,-0.5],[0.3,0.6,1.0,-0.2],[-0.4,-0.5,-0.2,1.0]], rows=["A","B","C","D"], cols=["A","B","C","D"], palette="viridis", values=true, title="Correlation Heatmap", scaleLabel="r")`
-    },
-    {
-      id: "sns-hist-kde",
-      label: "Seaborn: Histogram + KDE",
-      code: `domain data
-size 640 350
-histogram(counts=[5, 14, 27, 38, 29, 16, 7], labels=["20","30","40","50","60","70","80"], kde=true, title="Histogram + Gaussian KDE", xLabel="Value", yLabel="Frequency")`
-    },
-    {
-      id: "plt-stack",
-      label: "Matplotlib: Stackplot",
-      code: `domain data
-size 640 340
-series("CPU", [18, 22, 24, 28, 30, 34])
-series("GPU", [12, 16, 22, 29, 36, 44])
-series("Memory", [10, 12, 14, 15, 18, 20])
-stackedArea(x=[1,2,3,4,5,6], title="Resource Utilization Stackplot", xLabel="Time (h)", yLabel="Load %")`
-    },
-    {
-      id: "plt-polar",
-      label: "Matplotlib: Polar Radar",
-      code: `domain data
-size 620 370
-series("v2.0", [92, 88, 95, 86, 94])
-series("v1.0", [68, 72, 61, 74, 65])
-radarChart(axes=["Speed", "Memory", "Clarity", "Themes", "Docs"], title="Polar Capability Radar")`
+scatterPlot(points=[[1,2.2],[2,4.4],[3,5.8],[4,8.3],[5,10.1]], regression=true, title="Linear Regression Fit — sns.regplot", xLabel="Input x", yLabel="Measured y")`
     }
   ]}
   code={`domain data
-size 640 360
-series("Control", [12, 14, 15, 16, 17, 13, 15, 14, 18])
-series("Treatment A", [19, 21, 23, 20, 22, 24, 21, 25])
-series("Treatment B", [25, 28, 27, 30, 26, 29, 31, 28])
-violinPlot(box=true, points=true, title="Violin + IQR Box + Swarm", yLabel="Response")`}
+size 640 420
+jointPlot(
+  points=[[1.1,2.0],[1.5,2.7],[1.9,3.1],[2.3,3.9],[2.8,4.4],[3.1,4.8],[3.5,5.5],[3.9,6.1],[4.2,6.4],[4.6,7.1],[2.1,3.5],[3.3,5.2]],
+  title="Joint Distribution + Marginals — sns.jointplot",
+  xLabel="Sepal Length (cm)",
+  yLabel="Petal Length (cm)"
+)`}
 />

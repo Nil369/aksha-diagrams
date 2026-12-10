@@ -1,6 +1,6 @@
 {
   "name": "aksha-diagrams",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "A JavaScript/TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, and Software Engineering.",
   "type": "module",
   "keywords": [

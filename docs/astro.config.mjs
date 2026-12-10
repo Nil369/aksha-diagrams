@@ -21,8 +21,13 @@ const FILE_ICON_DEFS = {
     inner: 'M10.7 13.4v7.6h1.9v-7.6h2.7v-1.6H8v1.6zm5.6 5.9c.7.4 1.6.7 2.6.7 1.8 0 3.1-.9 3.1-2.5 0-1.3-.8-2-2.4-2.6-1.1-.4-1.5-.7-1.5-1.2 0-.5.4-.8 1.2-.8.7 0 1.3.2 1.8.5l.6-1.5c-.6-.3-1.4-.5-2.3-.5-1.8 0-3 .9-3 2.4 0 1.3.9 2 2.4 2.5 1.1.4 1.5.7 1.5 1.2 0 .5-.5.9-1.3.9-.8 0-1.6-.3-2.2-.7z',
   },
   tsx: {
-    color: '#38bdf8',
-    path: 'M12 10.1a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zm0-4.1c-5.5 0-10 2.7-10 6s4.5 6 10 6 10-2.7 10-6-4.5-6-10-6z',
+    color: '#06b6d4',
+    elements: [
+      { tag: 'circle', props: { cx: '12', cy: '12', r: '2.1', fill: 'currentColor' } },
+      { tag: 'ellipse', props: { cx: '12', cy: '12', rx: '10', ry: '4', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.35' } },
+      { tag: 'ellipse', props: { cx: '12', cy: '12', rx: '10', ry: '4', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.35', transform: 'rotate(60 12 12)' } },
+      { tag: 'ellipse', props: { cx: '12', cy: '12', rx: '10', ry: '4', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.35', transform: 'rotate(120 12 12)' } },
+    ],
   },
   md: {
     color: '#a855f7',
@@ -30,7 +35,8 @@ const FILE_ICON_DEFS = {
   },
   html: {
     color: '#e34f26',
-    path: 'M71 460L30 0h451l-41 460-185 52zm43-366l15 171h197l-7 73-63 17-63-17-4-45h-56l7 89 116 32 116-32 16-174H181l-5-58h216l5-56H114z',
+    path: 'M3 2l1.64 18.43L12 22.5l7.36-2.07L21 2H3z',
+    inner: 'M17.5 6.1H6.6l.65 7.1h7.36l-.25 2.74-2.36.64-2.36-.64-.15-1.68H7.18l.27 3.45 4.55 1.26 4.56-1.26.62-6.86H9.37l-.21-2.42h8.14l.2-2.33z',
   },
 
   mjs: {
@@ -82,14 +88,21 @@ const fileIconsPlugin = {
       if (!spec) return;
       const titleNode = findTitleNode(renderData.blockAst);
       if (!titleNode) return;
-      const iconChildren = [
-        {
-          type: 'element',
-          tagName: 'path',
-          properties: { d: spec.path, fill: spec.inner ? spec.color : 'currentColor' },
-          children: [],
-        },
-      ];
+      const iconChildren = spec.elements
+        ? spec.elements.map((el) => ({
+            type: 'element',
+            tagName: el.tag,
+            properties: el.props,
+            children: [],
+          }))
+        : [
+            {
+              type: 'element',
+              tagName: 'path',
+              properties: { d: spec.path, fill: spec.inner ? spec.color : 'currentColor' },
+              children: [],
+            },
+          ];
       if (spec.inner) {
         iconChildren.push({
           type: 'element',
@@ -442,13 +455,15 @@ export default defineConfig({
           collapsed: true,
           badge: { text: 'New', variant: 'note' },
           items: [
-            { label: 'Matplotlib & Seaborn Guide', slug: 'charts/matplotlib-seaborn-guide', badge: { text: 'New', variant: 'tip' } },
+            { label: 'Matplotlib & Seaborn Atlas', slug: 'charts/matplotlib-seaborn-guide', badge: { text: 'New', variant: 'tip' } },
+            { label: 'Pairwise Plots (Stem, Stairs, Fill)', slug: 'charts/pairwise-plots', badge: { text: 'New', variant: 'tip' } },
             { label: 'Bar & Grouped Charts', slug: 'charts/bar-charts' },
             { label: 'Line, Spline & Area Charts', slug: 'charts/line-and-area' },
-            { label: 'Histograms, KDE & Ridgeline', slug: 'charts/histograms-and-kde', badge: { text: 'New', variant: 'tip' } },
+            { label: 'Distributions, KDE, ECDF & Hexbin', slug: 'charts/histograms-and-kde', badge: { text: 'New', variant: 'tip' } },
             { label: 'Violin, Box & Swarm Plots', slug: 'charts/violin-and-box', badge: { text: 'New', variant: 'tip' } },
             { label: 'Scatter, Regression & Bubble', slug: 'charts/bubble-plots' },
             { label: 'Heatmaps & Matrices', slug: 'charts/heatmaps-and-matrices', badge: { text: 'New', variant: 'tip' } },
+            { label: 'Gridded, Irregular & 3D Plots', slug: 'charts/gridded-and-3d', badge: { text: 'New', variant: 'tip' } },
             { label: 'Pie & Donut Charts', slug: 'charts/pie-charts' },
             { label: 'Polar Radar, ROC & Forest', slug: 'charts/statistical-and-polar', badge: { text: 'New', variant: 'tip' } },
           ],

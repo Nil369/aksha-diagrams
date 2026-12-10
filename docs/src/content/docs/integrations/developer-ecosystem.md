@@ -43,17 +43,15 @@ import { registerAkshaPrism } from '@aksha-diagrams/web-editor/prism';
 registerAkshaPrism(Prism);
 ```
 
-## 5. VS Code Extension Installation
+## 5. VS Code Extension
 
-The extension lives in `packages/vscode/` and packages to a self-contained `.vsix` bundle (`aksha-diagrams-1.0.4.vsix`).
-
-Install locally from the Command Palette (`Extensions: Install from VSIX...`) or CLI:
+The extension lives in `packages/vscode/` (`aksha-diagrams-studio`) and packages as `aksha-diagrams-studio-1.0.0.vsix` (initial `v1.0.0` release):
 
 ```bash
-code --install-extension packages/vscode/aksha-diagrams-1.0.4.vsix
+code --install-extension aksha-diagrams-studio-1.0.0.vsix
 ```
 
-You can also activate the custom `.ad` file icon theme via **File Icon Theme → Aksha Diagrams Icons**.
+Install from the **VS Code Marketplace** or via Extensions (`Install from VSIX...`), then activate the custom `.ad` file icon theme via **File Icon Theme → Aksha Diagrams Icons**.
 
 ## 6. VS Code Live Preview & Commands
 
