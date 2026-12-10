@@ -6,7 +6,7 @@ import type { RenderOptions, RenderResult } from '../types.js';
 
 export interface AutoRenderOptions extends RenderOptions {
   /**
-   * CSS selector for code blocks to convert. Defaults to `'code.language-ad'`.
+   * CSS selector for code blocks to convert. Defaults to `'code.language-ad, pre.language-ad'`.
    */
   selector?: string;
   /**
@@ -42,7 +42,7 @@ export async function renderAll(options: AutoRenderOptions = {}): Promise<Render
   if (typeof document === 'undefined') return [];
 
   const root = options.root ?? document;
-  const selector = options.selector ?? 'code.language-ad';
+  const selector = options.selector ?? 'code.language-ad, pre.language-ad';
   const nodes = Array.from(root.querySelectorAll(selector));
   const results: RenderResult[] = [];
 

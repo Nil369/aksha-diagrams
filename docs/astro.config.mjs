@@ -4,56 +4,13 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeObsidian from 'starlight-theme-obsidian';
 
+const sharedTmGrammar = JSON.parse(
+  fs.readFileSync(path.resolve('../language/grammar/aksha-diagrams.tmLanguage.json'), 'utf8')
+);
 const adLanguageGrammar = {
+  ...sharedTmGrammar,
   name: 'ad',
-  scopeName: 'source.ad',
-  patterns: [
-    {
-      name: 'comment.line.number-sign.ad',
-      match: '(?:^|\\s)#.*$',
-    },
-    {
-      name: 'comment.line.double-slash.ad',
-      match: '(?:^|\\s)//.*$',
-    },
-    {
-      name: 'string.quoted.double.ad',
-      begin: '"',
-      end: '"',
-      patterns: [
-        { name: 'constant.character.escape.ad', match: '\\\\.' },
-        { name: 'markup.italic.math.ad', match: '\\$[^$]+\\$' },
-      ],
-    },
-    {
-      name: 'string.quoted.single.ad',
-      begin: "'",
-      end: "'",
-      patterns: [{ name: 'constant.character.escape.ad', match: '\\\\.' }],
-    },
-    {
-      name: 'keyword.control.directive.ad',
-      match: '\\b(?:domain|size|canvas|viewBox|theme|padding|title|direction|group|end)\\b',
-    },
-    {
-      name: 'support.function.primitive.ad',
-      match:
-        '\\b(?:rect|circle|ellipse|line|arrow|path|polygon|text|math|customSvg|embedPath|schematicFallback|wall|spring|mass|box|pulley|incline|freeBody|rayOptics|waveform|fieldLines|vector|resistor|capacitor|lens|battery|inductor|voltageSource|currentSource|ground|diode|transistor|pnJunction|bjt|mosfet|cmosInverter|logicGate|logicCircuit|pendulum|feynman|quantumWell|bandDiagram|spacetime|axes|axes3d|plot|area|riemannSum|tangent|unitCircle|triangle|circleGeometry|angleArc|venn|numberLine|conic|vectorField|surface3d|complexPlane|distribution|commDiagram|molecule|bohr|hybridization|galvanicCell|glassware|reactionArrow|electronArrow|orbital|energyDiagram|titrationCurve|moDiagram|jablonski|phaseDiagram|crystalLattice|bilayer|dna|pathwayNode|pathwayEdge|anatomy|anatomogram|heart|respiratory|digestive|brain|reproductive|skeletal|muscular|lymphatic|plant|neuron|sarcomere|actionPotential|nephron|node|edge|sequenceDiagram|seqMsg|automaton|fsm|fsmState|fsmEdge|neuralNet|series|barChart|lineChart|stackedArea|histogram|heatmap|flowSteps|compareCards|perspective|textureSphere|slice|pieChart|donutChart|bubble|bubblePlot|scatterPlot|violinPlot|boxPlot|rocCurve|rocSeries|forestPlot|study|ridgePlot|radarChart|layer|strata|fault|earthLayers|geoBlock|contourMap)\\b',
-    },
-    {
-      name: 'variable.parameter.ad',
-      match: '\\b[a-zA-Z_][\\w-]*(?=\\s*=)',
-    },
-    {
-      name: 'constant.language.boolean.ad',
-      match:
-        '\\b(?:true|false|null|physics|semiconductors|electronics|semi|math|maths|mathematics|chem|chemistry|bio|biology|arch|data|geo|core|blueprint|paper|dark|light|default|RIGHT|DOWN|LEFT|UP|normal|reverse|strike-slip|diverging|sequential|viridis|plasma|convex|concave|activate|inhibit|service|db|queue|client|cache|gateway|lambda|storage|lb|enzyme|receptor|metabolite|sandstone|limestone|shale|conglomerate|granite|basalt|coal|alluvium|npn|pnp|nmos|pmos|zener|led|photodiode|pn|mos|hetero|bulk|active|saturation|cutoff|linear|low|high|AND|OR|NOT|NAND|NOR|XOR|XNOR|half-adder|sr-latch|mux2to1|female|male|cell|animal-cell|cell-comparison|plant-vs-animal|flower|leaf|root|photosynthesis|cross-section|external|sagittal|lobes|anterior|posterior|back|kidney|liver|lung|pancreas|stomach|exothermic|endothermic|ellipse|parabola|hyperbola|px|py|sp|sp2|sp3|titration|distillation|beaker|erlenmeyer|round-bottom|convex-lens|concave-lens|concave-mirror|convex-mirror|prism|harmonic|damped|standing|superposition|dipole|parallel-plates|bar-magnet|point-charge|left|right|midpoint|trapezoid|inscribed-angle|tangent-radius|chord-bisector|secant-tangent|qed|compton|pair|beta|higgs|infinite|harmonic|barrier|equilibrium|forward|O2|N2|F2|CO|NO|H2|CO2|H2O|sc|bcc|fcc|student-t|chi2|mlp|transformer)\\b',
-    },
-    {
-      name: 'constant.numeric.ad',
-      match: '[+-]?(?:\\d+\\.\\d+|\\d+|\\.\\d+)(?:[eE][+-]?\\d+)?',
-    },
-  ],
+  aliases: ['aksha'],
 };
 
 // Crisp file-extension SVG icons for Expressive Code title tabs (.ts, .tsx, .md, .html, .mjs, .ad)
@@ -524,6 +481,7 @@ export default defineConfig({
           label: 'Integrations & Tooling',
           collapsed: true,
           items: [
+            { label: 'Developer Ecosystem (.ad & IDEs)', slug: 'integrations/developer-ecosystem', badge: { text: 'New', variant: 'tip' } },
             { label: 'Unified / Remark Plugin', slug: 'integrations/remark' },
             { label: 'Markdown-it Plugin', slug: 'integrations/markdown-it' },
             { label: 'Browser CDN Auto-Renderer', slug: 'integrations/browser-auto' },

@@ -7,6 +7,7 @@ export default defineConfig([
   {
     entry: {
       index: 'src/index.ts',
+      language: 'src/language/index.ts',
       remark: 'src/integrations/remark.ts',
       'markdown-it': 'src/integrations/markdown-it.ts',
       auto: 'src/integrations/auto.ts',

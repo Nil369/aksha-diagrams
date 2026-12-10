@@ -1,0 +1,132 @@
+export interface DiagramTemplate {
+  label: string;
+  domain: string;
+  description: string;
+  body: string;
+}
+
+export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
+  {
+    label: 'Physics: Harmonic Oscillator',
+    domain: 'physics',
+    description: 'Wall, helical spring, mass block, force vector, and LaTeX formula',
+    body: [
+      'domain physics',
+      'size 520 260',
+      'wall(40, 50, 160, orientation="vertical")',
+      'spring(from=[40, 130], to=[210, 130], coils=9, label="$k$")',
+      'mass(210, 96, 86, 68, label="$m$")',
+      'vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")',
+      'math(253, 215, "\\\\omega_0 = \\\\sqrt{\\\\frac{k}{m}}", size=18)',
+      '',
+    ].join('\n'),
+  },
+  {
+    label: 'Physics: Series RC Circuit',
+    domain: 'physics',
+    description: 'DC voltage source, resistor, capacitor, and reference ground',
+    body: [
+      'domain physics',
+      'size 520 240',
+      'voltageSource([60, 170], [60, 60], type="dc", label="$V_s$")',
+      'resistor([60, 60], [240, 60], label="$R$")',
+      'capacitor([240, 60], [420, 60], label="$C$")',
+      'line([420, 60], [420, 170])',
+      'line([60, 170], [420, 170])',
+      'ground(240, 170)',
+      '',
+    ].join('\n'),
+  },
+  {
+    label: 'Chemistry: Esterification Reaction',
+    domain: 'chem',
+    description: 'SMILES molecules with reversible reaction arrow',
+    body: [
+      'domain chem',
+      'size 560 240',
+      'molecule("CC(=O)O", x=110, y=115, scale=0.85, label="Acetic Acid")',
+      'reactionArrow([190, 115], [340, 115], top="EtOH, H+", bottom="reflux", reversible=true)',
+      'molecule("CC(=O)OCC", x=440, y=115, scale=0.85, label="Ethyl Acetate")',
+      '',
+    ].join('\n'),
+  },
+  {
+    label: 'Mathematics: Definite Integral & Tangent',
+    domain: 'math',
+    description: 'Cartesian axes, curve plot, shaded integral area, and tangent line',
+    body: [
+      'domain math',
+      'size 560 320',
+      'axes(x=[-1, 5], y=[-1, 4], grid=true, xLabel="x", yLabel="y")',
+      'area("0.35 * x^2 + 0.4", from=0.5, to=3.5, color="#10b981")',
+      'plot("0.35 * x^2 + 0.4", label="$f(x) = 0.35x^2 + 0.4$", color="#2563eb")',
+      'tangent("0.35 * x^2 + 0.4", at=2.2, label="Slope")',
+      '',
+    ].join('\n'),
+  },
+  {
+    label: 'Biology: Membrane & Signaling Pathway',
+    domain: 'bio',
+    description: 'Phospholipid bilayer, DNA double helix, and signaling pathway',
+    body: [
+      'domain bio',
+      'size 640 260',
+      'bilayer(from=[30, 65], to=[290, 65], spacing=15, wave=5)',
+      'dna(x=340, y=65, length=260, turns=3)',
+      'pathwayNode("ligand", "Growth Factor", shape="metabolite", x=110, y=190)',
+      'pathwayNode("rtk", "RTK Receptor", shape="receptor", x=300, y=190)',
+      'pathwayNode("mapk", "MAPK Kinase", shape="enzyme", x=490, y=190)',
+      'pathwayEdge("ligand", "rtk", type="activate", label="bind")',
+      'pathwayEdge("rtk", "mapk", type="activate", label="signal")',
+      '',
+    ].join('\n'),
+  },
+  {
+    label: 'Architecture: Microservice Pipeline',
+    domain: 'arch',
+    description: 'ELK auto-routed client, API gateway, cache, queue, and database',
+    body: [
+      'domain arch',
+      'theme blueprint',
+      'direction RIGHT',
+      'size 680 280',
+      'node("web", "Web App", type="client", sublabel="Browser")',
+      'node("gw", "API Gateway", type="gateway", sublabel="Auth & Rate Limit")',
+      'node("cache", "Redis Cache", type="cache", sublabel="TTL 60s")',
+      'node("db", "PostgreSQL", type="db", sublabel="Primary Store")',
+      'edge("web", "gw", weight=2, label="HTTPS")',
+      'edge("gw", "cache", weight=1, label="Lookup", style="dashed")',
+      'edge("gw", "db", weight=2, label="Persist")',
+      '',
+    ].join('\n'),
+  },
+  {
+    label: 'Data Visualization: Grouped Bar Chart',
+    domain: 'data',
+    description: 'Multi-series grouped vertical bar chart',
+    body: [
+      'domain data',
+      'size 560 320',
+      'series("Product A", [50, 45, 62, 45])',
+      'series("Product B", [65, 37, 53, 53])',
+      'series("Product C", [74, 31, 51, 70])',
+      'barChart(categories=["Q1", "Q2", "Q3", "Q4"], title="Quarterly Sales", yLabel="Units")',
+      '',
+    ].join('\n'),
+  },
+  {
+    label: 'Geology: Folded Strata Cross-Section',
+    domain: 'geo',
+    description: 'Stratigraphic layers with lithology patterns and anticline folding',
+    body: [
+      'domain geo',
+      'size 620 320',
+      'layer("Alluvium", lithology="alluvium", thickness=0.9)',
+      'layer("Sandstone", lithology="sandstone", thickness=1.3)',
+      'layer("Limestone", lithology="limestone", thickness=1.4)',
+      'layer("Shale", lithology="shale", thickness=1.2)',
+      'strata(foldAmplitude=16, foldFrequency=1.8, title="Folded Sedimentary Strata")',
+      '',
+    ].join('\n'),
+  },
+];

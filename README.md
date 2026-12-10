@@ -259,7 +259,7 @@ const { svg, html } = await diagram.render();
 
 ### Browser CDN Auto-Renderer
 
-Drop-in for plain HTML pages. It auto-renders every `<code class="language-ad">` block.
+Drop-in for plain HTML pages. It auto-renders `<code class="language-ad">` and `<pre class="language-ad">` blocks.
 
 ```html
 <!-- jsDelivr (recommended) -->
@@ -271,6 +271,16 @@ Drop-in for plain HTML pages. It auto-renders every `<code class="language-ad">`
 <link rel="stylesheet" href="https://unpkg.com/aksha-diagrams/dist/styles.css" />
 <script src="https://unpkg.com/aksha-diagrams/dist/auto.global.js"></script>
 ```
+
+## 🛠️ Developer Ecosystem & `.ad` Language Tooling
+
+Aksha Diagrams includes a complete tooling ecosystem built on a single language specification (`language/specification/`):
+
+- **Official `.ad` Specification & TextMate Grammar:** [`language/`](./language/README.md) (`syntax.md`, JSON schemas, `aksha-diagrams.tmLanguage.json`, and domain snippets).
+- **Shared Language Intelligence (`aksha-diagrams/language`):** `parseDiagram`, `validateDiagram`, `renderDiagram`, context-aware completions, hover docs, signature help, and quick-fix code actions.
+- **VS Code Extension (`packages/vscode/`):** `.ad` syntax highlighting, custom `.ad` file icons, live zoom/pan SVG preview, SVG export, Markdown preview integration, HTML preview, and VSIX packaging.
+- **Browser Editor Integrations (`packages/web-editor/`):** Monaco Editor (Monarch + light/dark themes + completions + diagnostics), CodeMirror 6, Highlight.js, and Prism.js.
+- **Language Server (`packages/language-server/`):** Stdio LSP server (`aksha-language-server`) for Neovim, JetBrains IDEs, and other LSP-compatible editors.
 
 ## 🤝 Contributing
 

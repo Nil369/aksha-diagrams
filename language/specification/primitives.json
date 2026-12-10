@@ -1,0 +1,2150 @@
+{
+  "version": "1.0.3",
+  "primitives": [
+    {
+      "name": "group",
+      "domain": "core",
+      "aliases": [],
+      "isBlock": true,
+      "description": "Creates a nested SVG `<g>` group with optional translation, rotation, scaling, and opacity, closed by `}` or `end`.",
+      "args": ["id"],
+      "params": {
+        "id": { "type": "string", "description": "Optional DOM id attribute for the group." },
+        "x": { "type": "number", "default": 0, "description": "Horizontal translation offset." },
+        "y": { "type": "number", "default": 0, "description": "Vertical translation offset." },
+        "rotate": { "type": "number", "description": "Rotation angle in degrees." },
+        "scale": { "type": "number", "description": "Uniform group scale factor." },
+        "opacity": { "type": "number", "description": "Group opacity (0 to 1)." },
+        "transform": { "type": "string", "description": "Raw SVG transform attribute string." },
+        "className": { "type": "string", "aliases": ["class"], "description": "CSS class name." }
+      },
+      "example": "group(x=120, y=80, rotate=15) {\n  rect(0, 0, 100, 50, label=\"Grouped\")\n}"
+    },
+    {
+      "name": "rect",
+      "domain": "core",
+      "aliases": [],
+      "description": "Draws a rectangle at `(x, y)` with width `w`, height `h`, and optional corner radius and centered label.",
+      "args": ["x", "y", "width", "height", "label"],
+      "params": {
+        "x": { "type": "number", "default": 0 },
+        "y": { "type": "number", "default": 0 },
+        "width": { "type": "number", "aliases": ["w"], "default": 80 },
+        "height": { "type": "number", "aliases": ["h"], "default": 48 },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color" },
+        "strokeWidth": { "type": "number", "aliases": ["sw"] },
+        "rx": { "type": "number", "description": "Horizontal corner radius." },
+        "ry": { "type": "number", "description": "Vertical corner radius." },
+        "opacity": { "type": "number" },
+        "dash": { "type": "string" },
+        "label": { "type": "string" },
+        "fontSize": { "type": "number" }
+      },
+      "example": "rect(40, 40, 140, 60, rx=8, label=\"Process\")"
+    },
+    {
+      "name": "circle",
+      "domain": "core",
+      "aliases": [],
+      "description": "Draws a circle centered at `(cx, cy)` with radius `r`.",
+      "args": ["cx", "cy", "r", "label"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"], "default": 100 },
+        "cy": { "type": "number", "aliases": ["y"], "default": 100 },
+        "r": { "type": "number", "default": 30 },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color" },
+        "strokeWidth": { "type": "number", "aliases": ["sw"] },
+        "opacity": { "type": "number" },
+        "dash": { "type": "string" },
+        "label": { "type": "string" },
+        "fontSize": { "type": "number" }
+      },
+      "example": "circle(cx=200, cy=140, r=40, label=\"Node\")"
+    },
+    {
+      "name": "ellipse",
+      "domain": "core",
+      "aliases": [],
+      "description": "Draws an ellipse centered at `(cx, cy)` with radii `rx` and `ry`.",
+      "args": ["cx", "cy", "rx", "ry", "label"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"], "default": 100 },
+        "cy": { "type": "number", "aliases": ["y"], "default": 100 },
+        "rx": { "type": "number", "default": 45 },
+        "ry": { "type": "number", "default": 25 },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color" },
+        "strokeWidth": { "type": "number" },
+        "opacity": { "type": "number" },
+        "dash": { "type": "string" },
+        "label": { "type": "string" }
+      },
+      "example": "ellipse(180, 120, 60, 32, label=\"Region\")"
+    },
+    {
+      "name": "line",
+      "domain": "core",
+      "aliases": [],
+      "description": "Draws a straight line between two points using either `from`/`to` pairs or `x1, y1, x2, y2` coordinates.",
+      "args": ["from", "to"],
+      "params": {
+        "from": { "type": "point" },
+        "to": { "type": "point" },
+        "x1": { "type": "number", "default": 0 },
+        "y1": { "type": "number", "default": 0 },
+        "x2": { "type": "number", "default": 100 },
+        "y2": { "type": "number", "default": 100 },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number", "aliases": ["sw"] },
+        "dash": { "type": "string" },
+        "opacity": { "type": "number" }
+      },
+      "example": "line(from=[40, 80], to=[240, 80], dash=\"4 3\")"
+    },
+    {
+      "name": "arrow",
+      "domain": "core",
+      "aliases": [],
+      "description": "Draws a single- or double-headed vector arrow between two points with an optional perpendicular label.",
+      "args": ["from", "to", "label"],
+      "params": {
+        "from": { "type": "point" },
+        "to": { "type": "point" },
+        "x1": { "type": "number" },
+        "y1": { "type": "number" },
+        "x2": { "type": "number" },
+        "y2": { "type": "number" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number", "aliases": ["sw"] },
+        "dash": { "type": "string" },
+        "headSize": { "type": "number" },
+        "double": { "type": "boolean", "default": false },
+        "label": { "type": "string" },
+        "labelOffset": { "type": "number" }
+      },
+      "example": "arrow(from=[60, 140], to=[220, 140], label=\"Transfer\")"
+    },
+    {
+      "name": "path",
+      "domain": "core",
+      "aliases": [],
+      "description": "Draws an arbitrary SVG `<path>` from a `d` path data string.",
+      "args": ["d"],
+      "params": {
+        "d": { "type": "string", "required": true, "description": "SVG path data commands." },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number" },
+        "dash": { "type": "string" },
+        "opacity": { "type": "number" }
+      },
+      "example": "path(d=\"M 40 160 Q 150 40 260 160\", fill=\"none\", stroke=\"#2563eb\")"
+    },
+    {
+      "name": "text",
+      "domain": "core",
+      "aliases": [],
+      "description": "Draws smart text at `(x, y)` with automatic inline `$...$` LaTeX routing.",
+      "args": ["x", "y", "text"],
+      "params": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "text": { "type": "string", "aliases": ["content", "label"], "required": true },
+        "fontSize": { "type": "number", "aliases": ["size"] },
+        "anchor": { "type": "enum", "enum": "TextAnchor" },
+        "fill": { "type": "color", "aliases": ["color"] },
+        "weight": { "type": "string" },
+        "italic": { "type": "boolean", "default": false },
+        "mono": { "type": "boolean", "default": false },
+        "rotate": { "type": "number" }
+      },
+      "example": "text(300, 40, \"System Overview\", size=18, weight=\"bold\")"
+    },
+    {
+      "name": "math",
+      "domain": "core",
+      "aliases": [],
+      "description": "Compiles a LaTeX expression via MathJax directly into inline SVG `<path>` vectors at `(x, y)`.",
+      "args": ["x", "y", "tex"],
+      "params": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "tex": { "type": "latex", "aliases": ["expr"], "required": true },
+        "size": { "type": "number", "aliases": ["fontSize"] },
+        "scale": { "type": "number" },
+        "color": { "type": "color", "aliases": ["fill"] },
+        "anchor": { "type": "enum", "enum": "TextAnchor" },
+        "display": { "type": "boolean", "default": false }
+      },
+      "example": "math(250, 210, \"\\\\omega_0 = \\\\sqrt{\\\\frac{k}{m}}\", size=18)"
+    },
+    {
+      "name": "customSvg",
+      "domain": "core",
+      "aliases": [],
+      "description": "Safely embeds external `<svg>` markup with automatic theme color remapping, optional grid, and frame.",
+      "args": ["svg"],
+      "params": {
+        "svg": { "type": "string", "aliases": ["markup"], "required": true },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "aliases": ["w"] },
+        "height": { "type": "number", "aliases": ["h"] },
+        "scale": { "type": "number" },
+        "remapTheme": { "type": "boolean", "default": true },
+        "grid": { "type": "boolean", "default": false },
+        "frame": { "type": "boolean", "default": false },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" }
+      },
+      "example": "customSvg(\"<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='35'/></svg>\", frame=true)"
+    },
+    {
+      "name": "embedPath",
+      "domain": "core",
+      "aliases": [],
+      "description": "Wraps raw SVG `<path>` `d` data inside a centered theme-aware diagram container.",
+      "args": ["d"],
+      "params": {
+        "d": { "type": "string", "aliases": ["path"], "required": true },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "aliases": ["w"] },
+        "height": { "type": "number", "aliases": ["h"] },
+        "scale": { "type": "number" },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number" },
+        "grid": { "type": "boolean", "default": false },
+        "frame": { "type": "boolean", "default": false },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" }
+      },
+      "example": "embedPath(\"M10 80 C 40 10, 65 10, 95 80\", grid=true, frame=true)"
+    },
+    {
+      "name": "schematicFallback",
+      "domain": "core",
+      "aliases": [],
+      "description": "Renders an ELK-routed schematic flow diagram for a given topic.",
+      "args": ["topic"],
+      "params": {
+        "topic": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "direction": { "type": "enum", "enum": "Direction" }
+      },
+      "example": "schematicFallback(topic=\"Signal Transduction\", direction=\"RIGHT\")"
+    },
+    {
+      "name": "wall",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a structural wall with 45-degree hatching.",
+      "args": ["x", "y", "length", "orientation"],
+      "params": {
+        "x": { "type": "number", "default": 40 },
+        "y": { "type": "number", "default": 60 },
+        "length": { "type": "number", "aliases": ["len"], "default": 160 },
+        "orientation": { "type": "enum", "enum": "WallOrientation" },
+        "hatchSide": { "type": "enum", "enum": "HatchSide" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number" }
+      },
+      "example": "wall(40, 50, 160, orientation=\"vertical\")"
+    },
+    {
+      "name": "spring",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a mechanical helical spring between `from` and `to`.",
+      "args": ["from", "to", "coils", "label"],
+      "params": {
+        "from": { "type": "point", "default": [40, 140] },
+        "to": { "type": "point", "default": [220, 140] },
+        "coils": { "type": "number", "default": 8 },
+        "amplitude": { "type": "number", "aliases": ["amp"] },
+        "lead": { "type": "number" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number" },
+        "label": { "type": "string" }
+      },
+      "example": "spring(from=[40, 130], to=[210, 130], coils=9, label=\"$k$\")"
+    },
+    {
+      "name": "mass",
+      "domain": "physics",
+      "aliases": ["box"],
+      "description": "Draws a mechanical mass block at `(x, y)` with width `w` and height `h`.",
+      "args": ["x", "y", "w", "h", "label"],
+      "params": {
+        "x": { "type": "number", "default": 200 },
+        "y": { "type": "number", "default": 110 },
+        "w": { "type": "number", "aliases": ["width"], "default": 64 },
+        "h": { "type": "number", "aliases": ["height"], "default": 48 },
+        "label": { "type": "string" },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number" },
+        "rotate": { "type": "number" },
+        "rx": { "type": "number" }
+      },
+      "example": "mass(210, 96, 86, 68, label=\"$m$\")"
+    },
+    {
+      "name": "pulley",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a grooved pulley wheel with mounting bracket.",
+      "args": ["cx", "cy", "r", "label"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"], "default": 300 },
+        "cy": { "type": "number", "aliases": ["y"], "default": 100 },
+        "r": { "type": "number", "aliases": ["radius"], "default": 24 },
+        "anchor": { "type": "enum", "enum": "PulleyAnchor" },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "fill": { "type": "color" }
+      },
+      "example": "pulley(260, 74, 28, anchor=\"top\", label=\"Pulley\")"
+    },
+    {
+      "name": "incline",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a right-triangle inclined plane with optional base hatching and angle arc.",
+      "args": ["angle", "x", "y", "width"],
+      "params": {
+        "angle": { "type": "number", "default": 30 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "aliases": ["w"] },
+        "label": { "type": "string" },
+        "showAngle": { "type": "boolean", "default": true },
+        "hatch": { "type": "boolean", "default": true },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color", "aliases": ["color"] }
+      },
+      "example": "incline(30, x=70, y=245, width=300)"
+    },
+    {
+      "name": "vector",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a physics vector arrow between `from` and `to` with an auto-offset perpendicular label.",
+      "args": ["from", "to", "label", "color"],
+      "params": {
+        "from": { "type": "point", "default": [100, 100] },
+        "to": { "type": "point", "default": [200, 100] },
+        "label": { "type": "string" },
+        "color": { "type": "color", "aliases": ["stroke"] },
+        "strokeWidth": { "type": "number" },
+        "headSize": { "type": "number" },
+        "labelOffset": { "type": "number" },
+        "dash": { "type": "string" }
+      },
+      "example": "vector([296, 130], [420, 130], label=\"$F = -kx$\", color=\"#ef4444\")"
+    },
+    {
+      "name": "resistor",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws an IEEE zigzag resistor along `from -> to`.",
+      "args": ["from", "to", "label"],
+      "params": {
+        "from": { "type": "point", "default": [60, 120] },
+        "to": { "type": "point", "default": [200, 120] },
+        "peaks": { "type": "number" },
+        "amplitude": { "type": "number" },
+        "label": { "type": "string", "aliases": ["value"] },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number" }
+      },
+      "example": "resistor(from=[50, 75], to=[210, 75], label=\"$R = 10\\\\,\\\\Omega$\")"
+    },
+    {
+      "name": "capacitor",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a parallel-plate capacitor along `from -> to`.",
+      "args": ["from", "to", "label"],
+      "params": {
+        "from": { "type": "point", "default": [60, 120] },
+        "to": { "type": "point", "default": [200, 120] },
+        "plateGap": { "type": "number", "aliases": ["gap"] },
+        "plateLength": { "type": "number", "aliases": ["length"] },
+        "label": { "type": "string", "aliases": ["value"] },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "strokeWidth": { "type": "number" }
+      },
+      "example": "capacitor(from=[210, 75], to=[370, 75], label=\"$C = 22\\\\,\\\\mu F$\")"
+    },
+    {
+      "name": "lens",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a convex or concave optical thin lens centered at `(x, y)`.",
+      "args": ["x", "y", "type"],
+      "params": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "type": { "type": "enum", "enum": "LensType", "default": "convex" },
+        "height": { "type": "number", "aliases": ["h"] },
+        "width": { "type": "number", "aliases": ["w"] },
+        "focalLength": { "type": "number", "aliases": ["f"] },
+        "opticalAxis": { "type": "boolean", "aliases": ["axis"], "default": true },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "fill": { "type": "color" }
+      },
+      "example": "lens(240, 195, type=\"convex\", height=120, focalLength=95, label=\"Convex Lens\")"
+    },
+    {
+      "name": "battery",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a DC battery symbol along `from -> to`.",
+      "args": ["from", "to", "voltage"],
+      "params": {
+        "from": { "type": "point", "default": [80, 120] },
+        "to": { "type": "point", "default": [180, 120] },
+        "cells": { "type": "number" },
+        "voltage": { "type": "string", "aliases": ["value"] },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] }
+      },
+      "example": "battery([35, 75], [135, 75], voltage=\"5 V\")"
+    },
+    {
+      "name": "inductor",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws an inductor or solenoid coil along `from -> to`.",
+      "args": ["from", "to", "label"],
+      "params": {
+        "from": { "type": "point", "default": [80, 120] },
+        "to": { "type": "point", "default": [220, 120] },
+        "loops": { "type": "number" },
+        "radius": { "type": "number", "aliases": ["r"] },
+        "core": { "type": "boolean", "default": false },
+        "label": { "type": "string", "aliases": ["value"] },
+        "stroke": { "type": "color", "aliases": ["color"] }
+      },
+      "example": "inductor([285, 75], [405, 75], core=true, label=\"L\")"
+    },
+    {
+      "name": "diode",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a semiconductor diode symbol (`pn`, `zener`, `led`, `photodiode`) along `from -> to`.",
+      "args": ["from", "to", "type", "label"],
+      "params": {
+        "from": { "type": "point", "default": [100, 120] },
+        "to": { "type": "point", "default": [220, 120] },
+        "type": { "type": "enum", "enum": "DiodeType" },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "fill": { "type": "color" }
+      },
+      "example": "diode([150, 75], [270, 75], type=\"led\", label=\"LED\")"
+    },
+    {
+      "name": "transistor",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a schematic BJT (`npn`, `pnp`) or MOSFET (`nmos`, `pmos`) symbol at `(x, y)`.",
+      "args": ["x", "y", "type", "label"],
+      "params": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "type": { "type": "enum", "enum": "TransistorType" },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "showPins": { "type": "boolean", "default": true }
+      },
+      "example": "transistor(145, 225, type=\"npn\", label=\"Q1\")"
+    },
+    {
+      "name": "logicGate",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a single ANSI digital logic gate symbol (`AND`, `OR`, `NOT`, `NAND`, `NOR`, `XOR`, `XNOR`).",
+      "args": ["x", "y", "type"],
+      "params": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "type": { "type": "enum", "enum": "LogicGateType" },
+        "inputs": { "type": "array" },
+        "output": { "type": "string", "aliases": ["out"] },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "fill": { "type": "color" }
+      },
+      "example": "logicGate(300, 180, type=\"NAND\", inputs=[\"A\", \"B\"], output=\"Y\")"
+    },
+    {
+      "name": "pendulum",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws a simple pendulum pivoted at `(x, y)` displaced by `angle` degrees.",
+      "args": ["x", "y", "angle"],
+      "params": {
+        "x": { "type": "number", "aliases": ["pivotX"] },
+        "y": { "type": "number", "aliases": ["pivotY"], "default": 44 },
+        "length": { "type": "number", "aliases": ["len"] },
+        "angle": { "type": "number", "aliases": ["angleDeg"] },
+        "bobRadius": { "type": "number", "aliases": ["r"] },
+        "label": { "type": "string" },
+        "showArc": { "type": "boolean", "default": true },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "fill": { "type": "color" }
+      },
+      "example": "pendulum(240, 40, length=165, angle=26, label=\"$m$\")"
+    },
+    {
+      "name": "feynman",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws QFT Feynman interaction diagrams (`qed`, `compton`, `pair`, `beta`, `higgs`).",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "FeynmanPreset" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" }
+      },
+      "example": "feynman(type=\"higgs\")"
+    },
+    {
+      "name": "quantumWell",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws quantum mechanics potential wells and tunneling barriers with quantized energy levels.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "QuantumWellType" },
+        "levels": { "type": "number" },
+        "probability": { "type": "boolean", "aliases": ["prob"], "default": false },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" }
+      },
+      "example": "quantumWell(type=\"harmonic\", levels=4, probability=true)"
+    },
+    {
+      "name": "bandDiagram",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws semiconductor energy band diagrams (`pn`, `mos`, `hetero`, `bulk`).",
+      "args": ["type", "bias"],
+      "params": {
+        "type": { "type": "enum", "enum": "BandDiagramType" },
+        "bias": { "type": "enum", "enum": "JunctionBias" },
+        "title": { "type": "string" }
+      },
+      "example": "bandDiagram(type=\"pn\", bias=\"forward\")"
+    },
+    {
+      "name": "spacetime",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws Minkowski spacetime light cones and Lorentz-boosted axes for velocity parameter `beta`.",
+      "args": ["beta"],
+      "params": {
+        "beta": { "type": "number" },
+        "title": { "type": "string" }
+      },
+      "example": "spacetime(beta=0.52, title=\"Minkowski Light Cone\")"
+    },
+    {
+      "name": "freeBody",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a parameterized Free-Body Diagram (`incline`, `block`, `hanging`, `pulley`).",
+      "args": ["type", "angle"],
+      "params": {
+        "type": { "type": "enum", "enum": "FreeBodyType" },
+        "angle": { "type": "number" },
+        "massLabel": { "type": "string", "aliases": ["label"] },
+        "friction": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "freeBody(type=\"incline\", angle=30, friction=true)"
+    },
+    {
+      "name": "rayOptics",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws ray optics diagrams for lenses, spherical mirrors, and dispersive prisms.",
+      "args": ["element"],
+      "params": {
+        "element": { "type": "enum", "enum": "RayOpticsElement", "aliases": ["type"] },
+        "focalLength": { "type": "number", "aliases": ["f"] },
+        "objectDist": { "type": "number", "aliases": ["do"] },
+        "objectHeight": { "type": "number", "aliases": ["ho"] },
+        "dispersion": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "rayOptics(element=\"convex-lens\", focalLength=90)"
+    },
+    {
+      "name": "voltageSource",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws an independent AC or DC voltage source symbol along `from -> to`.",
+      "args": ["from", "to", "type", "label"],
+      "params": {
+        "from": { "type": "point", "default": [80, 120] },
+        "to": { "type": "point", "default": [180, 120] },
+        "type": { "type": "enum", "enum": "SourceType" },
+        "label": { "type": "string", "aliases": ["voltage"] },
+        "stroke": { "type": "color", "aliases": ["color"] }
+      },
+      "example": "voltageSource([80, 120], [80, 220], type=\"ac\", label=\"$V_s$\")"
+    },
+    {
+      "name": "currentSource",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws an independent current source symbol along `from -> to`.",
+      "args": ["from", "to", "label"],
+      "params": {
+        "from": { "type": "point", "default": [80, 120] },
+        "to": { "type": "point", "default": [180, 120] },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] }
+      },
+      "example": "currentSource([80, 120], [80, 220], label=\"$I_s$\")"
+    },
+    {
+      "name": "ground",
+      "domain": "physics",
+      "aliases": [],
+      "description": "Draws an electrical reference ground symbol descending from `(x, y)`.",
+      "args": ["x", "y", "label"],
+      "params": {
+        "x": { "type": "number" },
+        "y": { "type": "number", "default": 240 },
+        "label": { "type": "string" },
+        "stroke": { "type": "color", "aliases": ["color"] }
+      },
+      "example": "ground(160, 240, label=\"GND\")"
+    },
+    {
+      "name": "waveform",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws periodic, damped, standing, or superimposed waveforms.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "WaveformType" },
+        "cycles": { "type": "number" },
+        "amplitude": { "type": "number", "aliases": ["amp"] },
+        "phase": { "type": "number" },
+        "damping": { "type": "number" },
+        "annotations": { "type": "boolean" },
+        "color": { "type": "color", "aliases": ["stroke"] },
+        "title": { "type": "string" }
+      },
+      "example": "waveform(type=\"damped\", cycles=4, damping=0.35)"
+    },
+    {
+      "name": "fieldLines",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws electric or magnetic field line visualizations.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "FieldLinesType" },
+        "polarity": { "type": "enum", "enum": "Polarity" },
+        "density": { "type": "number" },
+        "title": { "type": "string" }
+      },
+      "example": "fieldLines(type=\"dipole-electric\", density=12)"
+    },
+    {
+      "name": "pnJunction",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a P-N junction diode cross-section with bias-modulated depletion region.",
+      "args": ["bias"],
+      "params": {
+        "bias": { "type": "enum", "enum": "JunctionBias" },
+        "carriers": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "pnJunction(bias=\"reverse\", carriers=true)"
+    },
+    {
+      "name": "bjt",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a planar BJT (`npn` or `pnp`) semiconductor cross-section.",
+      "args": ["type", "mode"],
+      "params": {
+        "type": { "type": "enum", "enum": "BjtType" },
+        "mode": { "type": "enum", "enum": "BjtMode" },
+        "title": { "type": "string" }
+      },
+      "example": "bjt(type=\"npn\", mode=\"active\")"
+    },
+    {
+      "name": "mosfet",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a planar MOSFET (`nmos` or `pmos`) cross-section with channel pinch-off.",
+      "args": ["type", "bias"],
+      "params": {
+        "type": { "type": "enum", "enum": "MosfetType" },
+        "bias": { "type": "enum", "enum": "MosfetBias" },
+        "channel": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "mosfet(type=\"nmos\", bias=\"saturation\", channel=true)"
+    },
+    {
+      "name": "cmosInverter",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws an n-well CMOS inverter device cross-section.",
+      "args": ["view"],
+      "params": {
+        "view": { "type": "enum", "enum": "CmosView" },
+        "title": { "type": "string" }
+      },
+      "example": "cmosInverter(view=\"both\", title=\"CMOS Inverter\")"
+    },
+    {
+      "name": "logicCircuit",
+      "domain": "physics",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a multi-gate digital logic circuit routed automatically via ELK.",
+      "args": ["preset"],
+      "params": {
+        "preset": { "type": "enum", "enum": "LogicCircuitPreset", "aliases": ["type"] },
+        "title": { "type": "string" }
+      },
+      "example": "logicCircuit(preset=\"half-adder\")"
+    },
+    {
+      "name": "axes",
+      "domain": "math",
+      "aliases": [],
+      "description": "Configures and draws a 2D Cartesian coordinate frame for `plot`, `area`, `tangent`, and math geometry.",
+      "args": ["x", "y"],
+      "params": {
+        "x": { "type": "range", "default": [-5, 5] },
+        "y": { "type": "range", "default": [-4, 4] },
+        "grid": { "type": "boolean", "default": true },
+        "ticks": { "type": "number" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" }
+      },
+      "example": "axes(x=[-4, 4], y=[-2, 2], grid=true, xLabel=\"x\", yLabel=\"y\")"
+    },
+    {
+      "name": "axes3d",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws an isometric 3D coordinate system.",
+      "args": ["extent"],
+      "params": {
+        "extent": { "type": "number" },
+        "grid": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "axes3d(extent=3, grid=true)"
+    },
+    {
+      "name": "plot",
+      "domain": "math",
+      "aliases": [],
+      "description": "Evaluates and plots a mathematical expression `fn` over the active `axes` bounds.",
+      "args": ["fn", "label", "color"],
+      "params": {
+        "fn": { "type": "mathExpr", "aliases": ["expr"], "required": true },
+        "label": { "type": "string" },
+        "color": { "type": "color", "aliases": ["stroke"] },
+        "from": { "type": "number" },
+        "to": { "type": "number" },
+        "samples": { "type": "number" },
+        "strokeWidth": { "type": "number" },
+        "dash": { "type": "string" }
+      },
+      "example": "plot(\"sin(x) * exp(-0.2*x)\", label=\"$e^{-0.2x}\\\\sin x$\", color=\"#2563eb\")"
+    },
+    {
+      "name": "area",
+      "domain": "math",
+      "aliases": [],
+      "description": "Shades the definite integral area under `fn` (or between `fn` and `fn2`) from `from` to `to`.",
+      "args": ["fn", "from", "to", "color"],
+      "params": {
+        "fn": { "type": "mathExpr", "required": true },
+        "from": { "type": "number" },
+        "to": { "type": "number" },
+        "color": { "type": "color", "aliases": ["fill"] },
+        "opacity": { "type": "number" },
+        "fn2": { "type": "mathExpr" },
+        "label": { "type": "string" }
+      },
+      "example": "area(\"0.35 * x^2 + 0.4\", from=0.5, to=3.5, color=\"#10b981\")"
+    },
+    {
+      "name": "riemannSum",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a Riemann sum integral approximation with rectangles or trapezoids.",
+      "args": ["fn", "from", "to", "n"],
+      "params": {
+        "fn": { "type": "mathExpr", "default": "0.25*x^2 + 0.5" },
+        "from": { "type": "number" },
+        "to": { "type": "number" },
+        "n": { "type": "number" },
+        "method": { "type": "enum", "enum": "RiemannMethod" },
+        "x": { "type": "range" },
+        "y": { "type": "range" },
+        "color": { "type": "color" },
+        "curve": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "riemannSum(fn=\"0.25*x^2 + 0.5\", from=0, to=4, n=8, method=\"midpoint\")"
+    },
+    {
+      "name": "tangent",
+      "domain": "math",
+      "aliases": [],
+      "description": "Draws the tangent line to `fn` at `at`.",
+      "args": ["fn", "at", "color"],
+      "params": {
+        "fn": { "type": "mathExpr", "required": true },
+        "at": { "type": "number", "aliases": ["x"], "default": 1 },
+        "length": { "type": "number", "aliases": ["len"] },
+        "color": { "type": "color" },
+        "label": { "type": "string" },
+        "showPoint": { "type": "boolean", "default": true },
+        "dash": { "type": "string" }
+      },
+      "example": "tangent(\"0.35 * x^2 + 0.4\", at=2.2, label=\"Slope\")"
+    },
+    {
+      "name": "unitCircle",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a trigonometric unit circle with sine, cosine, tangent, and special angles.",
+      "args": ["angleDeg"],
+      "params": {
+        "angleDeg": { "type": "number", "aliases": ["angle"] },
+        "angleRad": { "type": "number" },
+        "specialAngles": { "type": "boolean" },
+        "sinCos": { "type": "boolean" },
+        "tan": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "unitCircle(angle=60, sinCos=true, tan=true)"
+    },
+    {
+      "name": "triangle",
+      "domain": "math",
+      "aliases": [],
+      "description": "Draws a triangle with vertices `A`, `B`, `C`, optional interior angle arcs, and vertex labels.",
+      "args": ["A", "B", "C"],
+      "params": {
+        "A": { "type": "point", "aliases": ["a"], "default": [0, 0] },
+        "B": { "type": "point", "aliases": ["b"], "default": [4, 0] },
+        "C": { "type": "point", "aliases": ["c"], "default": [1, 3] },
+        "angles": { "type": "boolean", "default": true },
+        "labels": { "type": "array" },
+        "fill": { "type": "color" },
+        "stroke": { "type": "color", "aliases": ["color"] },
+        "coords": { "type": "enum", "enum": "CoordsMode" }
+      },
+      "example": "triangle([70, 230], [390, 230], [210, 60], angles=true, coords=\"canvas\", labels=[\"A\", \"B\", \"C\"])"
+    },
+    {
+      "name": "circleGeometry",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws Euclidean circle theorem constructions (`inscribed-angle`, `tangent-radius`, `chord-bisector`, `secant-tangent`).",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "CircleGeometryType" },
+        "radius": { "type": "number", "aliases": ["r"] },
+        "title": { "type": "string" }
+      },
+      "example": "circleGeometry(type=\"inscribed-angle\")"
+    },
+    {
+      "name": "angleArc",
+      "domain": "math",
+      "aliases": [],
+      "description": "Draws an angle arc or right-angle marker at `vertex` between rays to `p1` and `p2`.",
+      "args": ["vertex", "p1", "p2", "label"],
+      "params": {
+        "vertex": { "type": "point", "aliases": ["v"] },
+        "p1": { "type": "point" },
+        "p2": { "type": "point" },
+        "radius": { "type": "number", "aliases": ["r"] },
+        "label": { "type": "string" },
+        "rightAngle": { "type": "boolean", "default": false },
+        "color": { "type": "color", "aliases": ["stroke"] },
+        "coords": { "type": "enum", "enum": "CoordsMode" }
+      },
+      "example": "angleArc(vertex=[0, 0], p1=[4, 0], p2=[0, 3], rightAngle=true, coords=\"math\")"
+    },
+    {
+      "name": "venn",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a 2-set or 3-set Venn diagram with labels, items, and intersection annotation.",
+      "args": ["sets"],
+      "params": {
+        "sets": { "type": "number" },
+        "labels": { "type": "array" },
+        "items": { "type": "array" },
+        "intersection": { "type": "string" },
+        "universal": { "type": "string" },
+        "colors": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "venn(sets=3, labels=[\"Physics\", \"Chem\", \"Math\"], intersection=\"PCM\")"
+    },
+    {
+      "name": "numberLine",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a real number line with closed/open interval endpoints and highlighted intervals.",
+      "args": ["min", "max"],
+      "params": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "type": "number" },
+        "closedPoints": { "type": "array", "aliases": ["closed"] },
+        "openPoints": { "type": "array", "aliases": ["open"] },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "numberLine(min=-5, max=5, closed=[-2], open=[3], highlight=[-2, 3])"
+    },
+    {
+      "name": "conic",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a conic section (`ellipse`, `parabola`, `hyperbola`) with foci, directrix, and asymptotes.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "ConicType" },
+        "a": { "type": "number" },
+        "b": { "type": "number" },
+        "showFoci": { "type": "boolean", "default": true },
+        "showDirectrix": { "type": "boolean", "default": true },
+        "showAsymptotes": { "type": "boolean", "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "conic(type=\"hyperbola\", showAsymptotes=true)"
+    },
+    {
+      "name": "vectorField",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a 2D vector field `(P(x,y), Q(x,y))` with optional streamlines.",
+      "args": ["P", "Q"],
+      "params": {
+        "P": { "type": "mathExpr", "aliases": ["p"] },
+        "Q": { "type": "mathExpr", "aliases": ["q"] },
+        "x": { "type": "range" },
+        "y": { "type": "range" },
+        "density": { "type": "number" },
+        "streamlines": { "type": "boolean", "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "vectorField(\"-y\", \"x - 0.3*y\", density=12, streamlines=true)"
+    },
+    {
+      "name": "surface3d",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws an isometric 3D surface wireframe plot for `z = fn(x, y)`.",
+      "args": ["fn"],
+      "params": {
+        "fn": { "type": "mathExpr", "aliases": ["expr"] },
+        "x": { "type": "range" },
+        "y": { "type": "range" },
+        "grid": { "type": "number" },
+        "title": { "type": "string" }
+      },
+      "example": "surface3d(\"sin(sqrt(x^2 + y^2))\", grid=18)"
+    },
+    {
+      "name": "complexPlane",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws an Argand complex plane with n-th roots of unity and contour circle.",
+      "args": ["roots"],
+      "params": {
+        "roots": { "type": "number" },
+        "contourRadius": { "type": "number", "aliases": ["radius"] },
+        "title": { "type": "string" }
+      },
+      "example": "complexPlane(roots=6, contourRadius=1.2)"
+    },
+    {
+      "name": "distribution",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws probability density curves (`normal`, `student-t`, `chi2`) with optional shaded p-value interval.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "DistributionType" },
+        "mu": { "type": "number" },
+        "sigma": { "type": "number" },
+        "df": { "type": "number" },
+        "shadeFrom": { "type": "number", "aliases": ["from"] },
+        "shadeTo": { "type": "number", "aliases": ["to"] },
+        "title": { "type": "string" }
+      },
+      "example": "distribution(type=\"normal\", mu=0, sigma=1, shadeFrom=-1, shadeTo=1)"
+    },
+    {
+      "name": "commDiagram",
+      "domain": "math",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a commutative category-theory diagram.",
+      "args": [],
+      "params": {
+        "objects": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "commDiagram(objects=[\"A\", \"B\", \"C\", \"D\"])"
+    },
+    {
+      "name": "molecule",
+      "domain": "chem",
+      "aliases": [],
+      "description": "Renders a 2D skeletal chemical structure from a SMILES string using OpenChemLib.",
+      "args": ["smiles", "x", "y", "scale", "label"],
+      "params": {
+        "smiles": { "type": "smiles", "default": "CCO" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "scale": { "type": "number", "default": 1 },
+        "label": { "type": "string" },
+        "width": { "type": "number", "aliases": ["w"] },
+        "height": { "type": "number", "aliases": ["h"] },
+        "atomColors": { "type": "boolean" }
+      },
+      "example": "molecule(\"CC(=O)Oc1ccccc1C(=O)O\", x=300, y=150, scale=0.9, label=\"Aspirin\")"
+    },
+    {
+      "name": "reactionArrow",
+      "domain": "chem",
+      "aliases": [],
+      "description": "Draws a forward or reversible equilibrium chemical reaction arrow with conditions above and below.",
+      "args": ["from", "to", "top", "bottom", "reversible"],
+      "params": {
+        "from": { "type": "point", "default": [180, 150] },
+        "to": { "type": "point", "default": [320, 150] },
+        "top": { "type": "string" },
+        "bottom": { "type": "string" },
+        "reversible": { "type": "boolean", "default": false },
+        "color": { "type": "color", "aliases": ["stroke"] },
+        "headSize": { "type": "number" }
+      },
+      "example": "reactionArrow([175, 105], [325, 105], top=\"EtOH, H+\", bottom=\"reflux\", reversible=true)"
+    },
+    {
+      "name": "electronArrow",
+      "domain": "chem",
+      "aliases": [],
+      "description": "Draws a curved organic mechanism electron-pushing arrow (full-headed or fishhook).",
+      "args": ["from", "to", "bend"],
+      "params": {
+        "from": { "type": "point", "default": [150, 120] },
+        "to": { "type": "point", "default": [240, 120] },
+        "bend": { "type": "number" },
+        "doubleHead": { "type": "boolean", "default": true },
+        "color": { "type": "color", "aliases": ["stroke"] }
+      },
+      "example": "electronArrow([250, 85], [340, 85], bend=0.45, color=\"#dc2626\")"
+    },
+    {
+      "name": "orbital",
+      "domain": "chem",
+      "aliases": [],
+      "description": "Draws atomic or hybrid orbital lobes (`s`, `p`, `px`, `py`, `d`, `sp`, `sp2`, `sp3`) at `(x, y)`.",
+      "args": ["x", "y", "type"],
+      "params": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "type": { "type": "enum", "enum": "OrbitalType" },
+        "scale": { "type": "number" },
+        "label": { "type": "string" },
+        "positiveColor": { "type": "color" },
+        "negativeColor": { "type": "color" }
+      },
+      "example": "orbital(290, 150, type=\"sp3\", label=\"sp^3\")"
+    },
+    {
+      "name": "energyDiagram",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a chemical reaction coordinate energy profile (`exothermic` or `endothermic`) with optional catalyzed path.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "EnergyDiagramType" },
+        "catalyst": { "type": "boolean", "default": false },
+        "reactantsLabel": { "type": "string", "aliases": ["reactants"] },
+        "productsLabel": { "type": "string", "aliases": ["products"] },
+        "eaLabel": { "type": "string", "aliases": ["ea"] },
+        "dhLabel": { "type": "string", "aliases": ["dh"] },
+        "title": { "type": "string" }
+      },
+      "example": "energyDiagram(type=\"exothermic\", catalyst=true, title=\"Reaction Profile\")"
+    },
+    {
+      "name": "titrationCurve",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws an acid-base pH titration curve with equivalence point marker.",
+      "args": ["eqVolume", "eqPh"],
+      "params": {
+        "eqVolume": { "type": "number", "aliases": ["eq"] },
+        "eqPh": { "type": "number" },
+        "initialPh": { "type": "number" },
+        "finalPh": { "type": "number" },
+        "maxVolume": { "type": "number" },
+        "title": { "type": "string" }
+      },
+      "example": "titrationCurve(eqVolume=25, eqPh=7.0, title=\"HCl vs NaOH\")"
+    },
+    {
+      "name": "moDiagram",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a molecular orbital (MO) energy level diagram for diatomic species.",
+      "args": ["molecule"],
+      "params": {
+        "molecule": { "type": "enum", "enum": "DiatomicSpecies", "aliases": ["species"] },
+        "title": { "type": "string" }
+      },
+      "example": "moDiagram(molecule=\"O2\", title=\"Dioxygen MO Diagram\")"
+    },
+    {
+      "name": "jablonski",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a photophysical Jablonski energy diagram (absorption, fluorescence, intersystem crossing, phosphorescence).",
+      "args": ["title"],
+      "params": {
+        "title": { "type": "string" }
+      },
+      "example": "jablonski(title=\"Jablonski Diagram\")"
+    },
+    {
+      "name": "phaseDiagram",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a P-T phase diagram for `CO2` or `H2O` showing triple point and critical point.",
+      "args": ["substance"],
+      "params": {
+        "substance": { "type": "enum", "enum": "PhaseSubstance" },
+        "title": { "type": "string" }
+      },
+      "example": "phaseDiagram(substance=\"H2O\", title=\"Water Phase Diagram\")"
+    },
+    {
+      "name": "crystalLattice",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a 3D cubic unit cell crystal lattice (`sc`, `bcc`, `fcc`).",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "CrystalLatticeType" },
+        "title": { "type": "string" }
+      },
+      "example": "crystalLattice(type=\"fcc\", title=\"Face-Centered Cubic\")"
+    },
+    {
+      "name": "bohr",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a Bohr atomic shell diagram by element symbol, atomic number, or custom shells.",
+      "args": ["element"],
+      "params": {
+        "element": { "type": "string" },
+        "atomicNumber": { "type": "number", "aliases": ["z"] },
+        "shells": { "type": "array" },
+        "charge": { "type": "number" },
+        "labels": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "bohr(element=\"C\", title=\"Carbon Atom\")"
+    },
+    {
+      "name": "hybridization",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws `sp`, `sp2`, or `sp3` atomic orbital hybridization geometry and energy mixing.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "HybridizationType" },
+        "energy": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "hybridization(type=\"sp2\", energy=true)"
+    },
+    {
+      "name": "galvanicCell",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a galvanic or electrolytic electrochemical cell with anode, cathode, salt bridge, and voltage.",
+      "args": ["anode", "cathode", "voltage"],
+      "params": {
+        "anode": { "type": "string" },
+        "cathode": { "type": "string" },
+        "voltage": { "type": "string" },
+        "type": { "type": "enum", "enum": "GalvanicCellType" },
+        "saltBridge": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "example": "galvanicCell(anode=\"Zn\", cathode=\"Cu\", voltage=\"1.10 V\")"
+    },
+    {
+      "name": "glassware",
+      "domain": "chem",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws laboratory chemistry glassware (`titration`, `distillation`, `beaker`, `erlenmeyer`, `round-bottom`).",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "GlasswareType" },
+        "liquidColor": { "type": "color", "aliases": ["color"] },
+        "title": { "type": "string" }
+      },
+      "example": "glassware(type=\"titration\", title=\"Acid-Base Titration Setup\")"
+    },
+    {
+      "name": "bilayer",
+      "domain": "bio",
+      "aliases": [],
+      "description": "Draws a phospholipid bilayer membrane segment from `from` to `to`.",
+      "args": ["from", "to"],
+      "params": {
+        "from": { "type": "point", "default": [40, 160] },
+        "to": { "type": "point", "default": [560, 160] },
+        "spacing": { "type": "number" },
+        "headRadius": { "type": "number" },
+        "tailLength": { "type": "number" },
+        "wave": { "type": "number" },
+        "headColor": { "type": "color", "aliases": ["color"] },
+        "tailColor": { "type": "color" },
+        "proteins": { "type": "boolean", "default": false }
+      },
+      "example": "bilayer(from=[30, 80], to=[300, 80], spacing=15, wave=5, proteins=true)"
+    },
+    {
+      "name": "dna",
+      "domain": "bio",
+      "aliases": [],
+      "description": "Draws a DNA double helix starting at `(x, y)`.",
+      "args": ["x", "y", "length", "turns"],
+      "params": {
+        "x": { "type": "number", "default": 60 },
+        "y": { "type": "number" },
+        "length": { "type": "number", "aliases": ["len"], "default": 420 },
+        "turns": { "type": "number", "default": 3 },
+        "amplitude": { "type": "number", "aliases": ["amp"] },
+        "orientation": { "type": "enum", "enum": "DnaOrientation" },
+        "basePairs": { "type": "boolean", "default": true },
+        "colorA": { "type": "color" },
+        "colorB": { "type": "color" }
+      },
+      "example": "dna(x=340, y=62, length=260, turns=3)"
+    },
+    {
+      "name": "pathwayNode",
+      "domain": "bio",
+      "aliases": [],
+      "description": "Registers and draws a metabolic or signaling pathway node.",
+      "args": ["id", "label", "shape", "x", "y"],
+      "params": {
+        "id": { "type": "string", "required": true },
+        "label": { "type": "string" },
+        "shape": { "type": "enum", "enum": "PathwayShape" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "aliases": ["w"] },
+        "height": { "type": "number", "aliases": ["h"] },
+        "color": { "type": "color" },
+        "fill": { "type": "color" }
+      },
+      "example": "pathwayNode(\"rtk\", \"RTK Receptor\", shape=\"receptor\", x=290, y=180)"
+    },
+    {
+      "name": "pathwayEdge",
+      "domain": "bio",
+      "aliases": [],
+      "description": "Connects two pathway node IDs or coordinate points with an activation or inhibition arrow.",
+      "args": ["from", "to", "type", "label"],
+      "params": {
+        "from": { "type": "string", "required": true },
+        "to": { "type": "string", "required": true },
+        "type": { "type": "enum", "enum": "PathwayEdgeType" },
+        "label": { "type": "string" },
+        "color": { "type": "color" },
+        "bend": { "type": "number" }
+      },
+      "example": "pathwayEdge(\"rtk\", \"mapk\", type=\"activate\", label=\"phosphorylate\")"
+    },
+    {
+      "name": "anatomy",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders an anatomical organ or system (falling back to ELK schematic if unknown).",
+      "args": ["system"],
+      "params": {
+        "system": { "type": "string", "aliases": ["type"], "default": "heart" },
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "chambers": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "anatomy(\"heart\", chambers=true, highlight=[\"aorta\"])"
+    },
+    {
+      "name": "anatomogram",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders an EMBL-EBI theme-mapped organ anatomogram (`brain`, `lung`, `gut`, `nephron`, `kidney`, `liver`, `pancreas`).",
+      "args": ["organ"],
+      "params": {
+        "organ": { "type": "enum", "enum": "AnatomogramOrgan", "aliases": ["type"] },
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "anatomogram(\"kidney\", title=\"Human Kidney\")"
+    },
+    {
+      "name": "heart",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders a detailed Human Heart cross-section or anterior external view.",
+      "args": ["cx", "cy"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "chambers": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "heart(chambers=true, title=\"Human Heart\")"
+    },
+    {
+      "name": "respiratory",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Human Respiratory System (trachea, bronchial tree, lungs, diaphragm).",
+      "args": ["cx", "cy"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "respiratory(title=\"Human Respiratory System\")"
+    },
+    {
+      "name": "digestive",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Human Digestive System.",
+      "args": ["cx", "cy"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "digestive(title=\"Human Digestive System\")"
+    },
+    {
+      "name": "brain",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Human Brain (mid-sagittal cross-section or lateral lobes).",
+      "args": ["cx", "cy"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "title": { "type": "string" }
+      },
+      "example": "brain(view=\"lobes\", title=\"Cortical Lobes\")"
+    },
+    {
+      "name": "reproductive",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Female or Male Human Reproductive System.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "ReproductiveType" },
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "reproductive(type=\"female\", title=\"Female Reproductive System\")"
+    },
+    {
+      "name": "skeletal",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Anterior Human Skeletal System.",
+      "args": ["cx", "cy"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "skeletal(title=\"Human Skeletal System\")"
+    },
+    {
+      "name": "muscular",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Anterior or Posterior Human Muscular System.",
+      "args": ["cx", "cy"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "title": { "type": "string" }
+      },
+      "example": "muscular(view=\"anterior\", title=\"Human Muscular System\")"
+    },
+    {
+      "name": "lymphatic",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Human Lymphatic & Immune System.",
+      "args": ["cx", "cy"],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "lymphatic(title=\"Human Lymphatic System\")"
+    },
+    {
+      "name": "plant",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders botanical and cellular diagrams (`cell`, `animal-cell`, `cell-comparison`, `plant-vs-animal`, `leaf`, `flower`, `root`, `photosynthesis`).",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "PlantDiagramType" },
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "plant(type=\"photosynthesis\", title=\"Photosynthesis\")"
+    },
+    {
+      "name": "neuron",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders a multipolar neuron with optional chemical synapse inset.",
+      "args": [],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "synapse": { "type": "boolean", "aliases": ["showSynapseInset"], "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "neuron(synapse=true, title=\"Motor Neuron & Synapse\")"
+    },
+    {
+      "name": "sarcomere",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders striated muscle sarcomere ultrastructure (Z-discs, A-band, I-band, H-zone, actin/myosin).",
+      "args": [],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "sarcomere(title=\"Sarcomere Ultrastructure\")"
+    },
+    {
+      "name": "actionPotential",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders a Hodgkin-Huxley neuronal action potential and Na+/K+ conductance graph.",
+      "args": [],
+      "params": {
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "actionPotential(title=\"Neuronal Action Potential\")"
+    },
+    {
+      "name": "nephron",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders a renal nephron and countercurrent loop.",
+      "args": [],
+      "params": {
+        "cx": { "type": "number", "aliases": ["x"] },
+        "cy": { "type": "number", "aliases": ["y"] },
+        "scale": { "type": "number" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "nephron(title=\"Renal Nephron\")"
+    },
+    {
+      "name": "node",
+      "domain": "arch",
+      "aliases": [],
+      "description": "Registers a software architecture node for automatic ELK orthogonal layout.",
+      "args": ["id", "label", "type"],
+      "params": {
+        "id": { "type": "string", "required": true },
+        "label": { "type": "string" },
+        "type": { "type": "enum", "enum": "ArchNodeType" },
+        "sublabel": { "type": "string" },
+        "color": { "type": "color" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "aliases": ["w"] },
+        "height": { "type": "number", "aliases": ["h"] }
+      },
+      "example": "node(\"gw\", \"API Gateway\", type=\"gateway\", sublabel=\"Auth & Rate Limit\")"
+    },
+    {
+      "name": "edge",
+      "domain": "arch",
+      "aliases": [],
+      "description": "Connects two architecture `node` IDs with an ELK-routed directed edge.",
+      "args": ["from", "to", "weight", "label", "style"],
+      "params": {
+        "from": { "type": "string", "required": true },
+        "to": { "type": "string", "required": true },
+        "weight": { "type": "number" },
+        "label": { "type": "string" },
+        "style": { "type": "enum", "enum": "EdgeStyle" },
+        "bidirectional": { "type": "boolean", "default": false },
+        "color": { "type": "color" }
+      },
+      "example": "edge(\"gw\", \"redis\", weight=1, label=\"Cache Lookup\", style=\"dashed\")"
+    },
+    {
+      "name": "seqMsg",
+      "domain": "arch",
+      "aliases": [],
+      "description": "Queues a sequence diagram message consumed by `sequenceDiagram`.",
+      "args": ["from", "to", "label", "style"],
+      "params": {
+        "from": { "type": "string", "required": true },
+        "to": { "type": "string", "required": true },
+        "label": { "type": "string", "required": true },
+        "style": { "type": "enum", "enum": "EdgeStyle" },
+        "color": { "type": "color" }
+      },
+      "example": "seqMsg(\"Client\", \"API\", \"POST /login\")"
+    },
+    {
+      "name": "sequenceDiagram",
+      "domain": "arch",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders a UML sequence diagram using `participants` and queued `seqMsg` calls.",
+      "args": ["participants"],
+      "params": {
+        "participants": { "type": "array", "required": true },
+        "title": { "type": "string" }
+      },
+      "example": "sequenceDiagram(participants=[\"Client\", \"API\", \"DB\"], title=\"Auth Flow\")"
+    },
+    {
+      "name": "fsmState",
+      "domain": "arch",
+      "aliases": [],
+      "description": "Queues a finite state machine state consumed by `automaton` / `fsm`.",
+      "args": ["id", "label"],
+      "params": {
+        "id": { "type": "string", "required": true },
+        "label": { "type": "string" },
+        "initial": { "type": "boolean", "default": false },
+        "accepting": { "type": "boolean", "default": false }
+      },
+      "example": "fsmState(\"q0\", \"Start\", initial=true)"
+    },
+    {
+      "name": "fsmEdge",
+      "domain": "arch",
+      "aliases": [],
+      "description": "Queues a finite state machine transition consumed by `automaton` / `fsm`.",
+      "args": ["from", "to", "label"],
+      "params": {
+        "from": { "type": "string", "required": true },
+        "to": { "type": "string", "required": true },
+        "label": { "type": "string" },
+        "bend": { "type": "number" }
+      },
+      "example": "fsmEdge(\"q0\", \"q1\", \"0, 1\")"
+    },
+    {
+      "name": "automaton",
+      "domain": "arch",
+      "aliases": ["fsm"],
+      "isFullCanvas": true,
+      "description": "Renders a finite state machine / automaton diagram from queued `fsmState` and `fsmEdge` commands.",
+      "args": [],
+      "params": {
+        "title": { "type": "string" }
+      },
+      "example": "automaton(title=\"Binary String DFA\")"
+    },
+    {
+      "name": "neuralNet",
+      "domain": "arch",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a multi-layer perceptron (`mlp`) or `transformer` neural network architecture diagram.",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "enum", "enum": "NeuralNetType" },
+        "layers": { "type": "array" },
+        "labels": { "type": "array" },
+        "title": { "type": "string" }
+      },
+      "example": "neuralNet(type=\"mlp\", layers=[4, 6, 6, 3], title=\"Classifier Network\")"
+    },
+    {
+      "name": "series",
+      "domain": "data",
+      "aliases": [],
+      "description": "Queues a named numeric data series for `barChart`, `lineChart`, `stackedArea`, `violinPlot`, `ridgePlot`, or `radarChart`.",
+      "args": ["name", "values", "color"],
+      "params": {
+        "name": { "type": "string", "required": true },
+        "values": { "type": "array", "required": true },
+        "color": { "type": "color" }
+      },
+      "example": "series(\"Product A\", [50, 45, 62, 45])"
+    },
+    {
+      "name": "barChart",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a grouped or stacked vertical bar chart using `categories` and queued `series`.",
+      "args": ["categories", "series"],
+      "params": {
+        "categories": { "type": "array", "aliases": ["x"], "required": true },
+        "series": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "stacked": { "type": "boolean", "default": false },
+        "showValues": { "type": "boolean", "aliases": ["values"], "default": false },
+        "colors": { "type": "array" },
+        "showLegend": { "type": "boolean", "aliases": ["legend"], "default": true }
+      },
+      "example": "barChart(categories=[\"Q1\", \"Q2\", \"Q3\", \"Q4\"], title=\"Quarterly Sales\", yLabel=\"Units\")"
+    },
+    {
+      "name": "lineChart",
+      "domain": "data",
+      "aliases": ["stackedArea"],
+      "isFullCanvas": true,
+      "description": "Draws a multi-series line or stacked area chart over `x` values.",
+      "args": ["x", "series"],
+      "params": {
+        "x": { "type": "array", "required": true },
+        "series": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "area": { "type": "boolean" },
+        "stacked": { "type": "boolean", "default": false },
+        "smooth": { "type": "boolean", "default": false },
+        "colors": { "type": "array" },
+        "showPoints": { "type": "boolean", "aliases": ["points"], "default": true },
+        "showLegend": { "type": "boolean", "aliases": ["legend"], "default": true }
+      },
+      "example": "lineChart(x=[1, 2, 3, 4], title=\"Revenue Trend\", smooth=true)"
+    },
+    {
+      "name": "histogram",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a frequency histogram with optional KDE curve overlay.",
+      "args": ["counts", "title"],
+      "params": {
+        "counts": { "type": "array", "aliases": ["values"], "required": true },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "color": { "type": "color" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "labels": { "type": "array" },
+        "kde": { "type": "boolean", "default": false }
+      },
+      "example": "histogram(counts=[4, 9, 15, 12, 6], labels=[\"0-20\", \"20-40\", \"40-60\", \"60-80\", \"80-100\"], kde=true)"
+    },
+    {
+      "name": "heatmap",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a 2D numeric matrix heatmap with color scale bar and optional cell values.",
+      "args": ["matrix"],
+      "params": {
+        "matrix": { "type": "array", "aliases": ["data"], "required": true },
+        "rows": { "type": "array", "aliases": ["rowLabels"] },
+        "cols": { "type": "array", "aliases": ["colLabels"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "palette": { "type": "enum", "enum": "HeatmapPalette", "default": "diverging" },
+        "values": { "type": "boolean", "aliases": ["showValues"], "default": true },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "scaleLabel": { "type": "string", "aliases": ["label"] }
+      },
+      "example": "heatmap(matrix=[[1.0, 0.6], [0.6, 1.0]], rows=[\"A\", \"B\"], cols=[\"A\", \"B\"], palette=\"viridis\")"
+    },
+    {
+      "name": "flowSteps",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a sequential workflow chevron diagram.",
+      "args": ["steps"],
+      "params": {
+        "steps": { "type": "array", "required": true },
+        "direction": { "type": "enum", "enum": "FlowDirection" },
+        "colors": { "type": "array" }
+      },
+      "example": "flowSteps(steps=[\"Parse\", \"Validate\", \"Render\", \"Export\"], direction=\"horizontal\")"
+    },
+    {
+      "name": "compareCards",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws side-by-side comparison cards with titles, subtitles, and bullet lists.",
+      "args": ["leftTitle", "rightTitle"],
+      "params": {
+        "leftTitle": { "type": "string", "default": "Option A" },
+        "leftSub": { "type": "string", "aliases": ["leftSubtitle"] },
+        "leftBullets": { "type": "array" },
+        "leftColor": { "type": "color" },
+        "rightTitle": { "type": "string", "default": "Option B" },
+        "rightSub": { "type": "string", "aliases": ["rightSubtitle"] },
+        "rightBullets": { "type": "array" },
+        "rightColor": { "type": "color" }
+      },
+      "example": "compareCards(leftTitle=\"SVG\", leftBullets=[\"+ Lossless\"], rightTitle=\"Canvas\", rightBullets=[\"+ Pixel fast\"])"
+    },
+    {
+      "name": "perspective",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a 1-point linear perspective projection diagram.",
+      "args": ["horizonY", "vpX", "count"],
+      "params": {
+        "horizonY": { "type": "number" },
+        "vpX": { "type": "number" },
+        "count": { "type": "number" },
+        "color": { "type": "color" },
+        "label": { "type": "string" }
+      },
+      "example": "perspective(count=4, label=\"Single-Point Perspective\")"
+    },
+    {
+      "name": "textureSphere",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a 2D UV texture grid mapped onto a 3D wireframe sphere.",
+      "args": ["cx", "cy", "r"],
+      "params": {
+        "cx": { "type": "number" },
+        "cy": { "type": "number" },
+        "r": { "type": "number" },
+        "fill": { "type": "color" },
+        "gridColor": { "type": "color" },
+        "label": { "type": "string" },
+        "showSourceGrid": { "type": "boolean", "default": true }
+      },
+      "example": "textureSphere(label=\"UV Texture Mapping\")"
+    },
+    {
+      "name": "slice",
+      "domain": "data",
+      "aliases": [],
+      "description": "Queues a wedge slice for `pieChart` or `donutChart`.",
+      "args": ["label", "value", "color"],
+      "params": {
+        "label": { "type": "string", "aliases": ["name"], "required": true },
+        "value": { "type": "number", "required": true },
+        "color": { "type": "color" }
+      },
+      "example": "slice(\"Compute\", 45, \"#2563eb\")"
+    },
+    {
+      "name": "pieChart",
+      "domain": "data",
+      "aliases": ["donutChart"],
+      "isFullCanvas": true,
+      "description": "Draws a pie or donut chart from `slices` or queued `slice` commands.",
+      "args": ["slices"],
+      "params": {
+        "slices": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "centerLabel": { "type": "string" },
+        "donut": { "type": "boolean", "default": false },
+        "percentages": { "type": "boolean", "aliases": ["showPercentages"], "default": true },
+        "legend": { "type": "boolean", "aliases": ["showLegend"], "default": true },
+        "colors": { "type": "array" }
+      },
+      "example": "pieChart(title=\"Resource Allocation\", donut=true)"
+    },
+    {
+      "name": "bubble",
+      "domain": "data",
+      "aliases": [],
+      "description": "Queues a 3D point `(x, y, size)` for `bubblePlot` or `scatterPlot`.",
+      "args": ["x", "y", "size", "label", "color"],
+      "params": {
+        "x": { "type": "number", "required": true },
+        "y": { "type": "number", "required": true },
+        "size": { "type": "number", "aliases": ["r"], "default": 12 },
+        "label": { "type": "string" },
+        "color": { "type": "color" }
+      },
+      "example": "bubble(2.5, 78, 24, label=\"Model A\")"
+    },
+    {
+      "name": "bubblePlot",
+      "domain": "data",
+      "aliases": ["scatterPlot"],
+      "isFullCanvas": true,
+      "description": "Draws a bubble or scatter plot with optional linear regression trend line.",
+      "args": ["points"],
+      "params": {
+        "points": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "minRadius": { "type": "number" },
+        "maxRadius": { "type": "number" },
+        "regression": { "type": "boolean", "default": false },
+        "colors": { "type": "array" }
+      },
+      "example": "bubblePlot(title=\"Latency vs Accuracy\", xLabel=\"Latency (ms)\", yLabel=\"Score (%)\", regression=true)"
+    },
+    {
+      "name": "violinPlot",
+      "domain": "data",
+      "aliases": ["boxPlot"],
+      "isFullCanvas": true,
+      "description": "Draws a KDE violin and/or IQR box plot from `groups` or queued `series`.",
+      "args": ["groups"],
+      "params": {
+        "groups": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "yLabel": { "type": "string" },
+        "box": { "type": "boolean", "aliases": ["showBox"], "default": true },
+        "points": { "type": "boolean", "aliases": ["showPoints"], "default": true },
+        "half": { "type": "boolean", "aliases": ["halfViolin"], "default": false },
+        "colors": { "type": "array" }
+      },
+      "example": "violinPlot(title=\"Sample Distributions\", box=true, points=true)"
+    },
+    {
+      "name": "rocSeries",
+      "domain": "data",
+      "aliases": [],
+      "description": "Queues a classifier `(FPR, TPR)` curve for `rocCurve`.",
+      "args": ["name", "points", "color"],
+      "params": {
+        "name": { "type": "string", "required": true },
+        "points": { "type": "array", "required": true },
+        "color": { "type": "color" }
+      },
+      "example": "rocSeries(\"XGBoost\", [[0, 0], [0.1, 0.85], [0.3, 0.95], [1, 1]])"
+    },
+    {
+      "name": "rocCurve",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a multi-model ROC curve with trapezoidal AUC calculation.",
+      "args": [],
+      "params": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "diagonal": { "type": "boolean", "aliases": ["showDiagonal"], "default": true },
+        "fillAuc": { "type": "boolean", "default": true },
+        "colors": { "type": "array" }
+      },
+      "example": "rocCurve(title=\"Classifier ROC\", fillAuc=true)"
+    },
+    {
+      "name": "study",
+      "domain": "data",
+      "aliases": [],
+      "description": "Queues a meta-analysis study row for `forestPlot`.",
+      "args": ["name", "estimate", "low", "high", "weight"],
+      "params": {
+        "name": { "type": "string", "required": true },
+        "estimate": { "type": "number", "required": true },
+        "low": { "type": "number", "required": true },
+        "high": { "type": "number", "required": true },
+        "weight": { "type": "number" }
+      },
+      "example": "study(\"Trial 2024\", 0.78, 0.62, 0.96, weight=24)"
+    },
+    {
+      "name": "forestPlot",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a meta-analysis forest plot from queued `study` commands.",
+      "args": [],
+      "params": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "nullValue": { "type": "number" },
+        "summary": { "type": "array" },
+        "color": { "type": "color" }
+      },
+      "example": "forestPlot(title=\"Meta-Analysis\", xLabel=\"Odds Ratio\", nullValue=1)"
+    },
+    {
+      "name": "ridgePlot",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws an overlapping ridgeline KDE density plot from `series`.",
+      "args": ["series"],
+      "params": {
+        "series": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "xLabel": { "type": "string" },
+        "overlap": { "type": "number" },
+        "colors": { "type": "array" }
+      },
+      "example": "ridgePlot(title=\"Monthly Temperature Density\", overlap=1.4)"
+    },
+    {
+      "name": "radarChart",
+      "domain": "data",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a multivariate spider/radar chart across `axes` from queued `series`.",
+      "args": ["axes", "series"],
+      "params": {
+        "axes": { "type": "array", "required": true },
+        "series": { "type": "array" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "maxVal": { "type": "number", "aliases": ["max"] },
+        "levels": { "type": "number" },
+        "colors": { "type": "array" }
+      },
+      "example": "radarChart(axes=[\"Speed\", \"Memory\", \"Safety\", \"DX\", \"Ecosystem\"], title=\"Benchmark\")"
+    },
+    {
+      "name": "layer",
+      "domain": "geo",
+      "aliases": [],
+      "description": "Queues a geological stratum layer for `strata`, `fault`, or `geoBlock`.",
+      "args": ["name", "lithology", "thickness"],
+      "params": {
+        "name": { "type": "string", "required": true },
+        "lithology": { "type": "enum", "enum": "LithologyType", "aliases": ["type"] },
+        "thickness": { "type": "number", "default": 1 },
+        "color": { "type": "color" }
+      },
+      "example": "layer(\"Sandstone\", lithology=\"sandstone\", thickness=1.3)"
+    },
+    {
+      "name": "strata",
+      "domain": "geo",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a geological stratigraphic cross-section with optional folding and dip.",
+      "args": ["layers"],
+      "params": {
+        "layers": { "type": "array" },
+        "foldAmplitude": { "type": "number", "aliases": ["fold"] },
+        "foldFrequency": { "type": "number" },
+        "dip": { "type": "number" },
+        "showLegend": { "type": "boolean", "aliases": ["legend"], "default": true },
+        "title": { "type": "string" }
+      },
+      "example": "strata(foldAmplitude=16, foldFrequency=1.8, title=\"Folded Anticline\")"
+    },
+    {
+      "name": "fault",
+      "domain": "geo",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a structural geological fault cross-section (`normal`, `reverse`, `strike-slip`).",
+      "args": ["type", "throwDist"],
+      "params": {
+        "type": { "type": "enum", "enum": "FaultType", "default": "normal" },
+        "throwDist": { "type": "number", "aliases": ["throw"] },
+        "layers": { "type": "array" },
+        "label": { "type": "string", "aliases": ["title"] }
+      },
+      "example": "fault(type=\"normal\", throw=28, label=\"Normal Faulting\")"
+    },
+    {
+      "name": "earthLayers",
+      "domain": "geo",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a cross-section of Earth's concentric interior layers.",
+      "args": ["cx", "cy", "r"],
+      "params": {
+        "cx": { "type": "number" },
+        "cy": { "type": "number" },
+        "r": { "type": "number" },
+        "title": { "type": "string" },
+        "showLabels": { "type": "boolean", "aliases": ["labels"], "default": true }
+      },
+      "example": "earthLayers(title=\"Earth Cross-Section\")"
+    },
+    {
+      "name": "geoBlock",
+      "domain": "geo",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a 3D geological block diagram with optional igneous intrusion.",
+      "args": ["layers"],
+      "params": {
+        "layers": { "type": "array" },
+        "depth": { "type": "number" },
+        "intrusion": { "type": "boolean", "default": false },
+        "title": { "type": "string" }
+      },
+      "example": "geoBlock(intrusion=true, title=\"3D Geological Block\")"
+    },
+    {
+      "name": "contourMap",
+      "domain": "geo",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Draws a topographic elevation contour map.",
+      "args": ["cx", "cy", "rings"],
+      "params": {
+        "cx": { "type": "number" },
+        "cy": { "type": "number" },
+        "rings": { "type": "number" },
+        "interval": { "type": "number" },
+        "baseElevation": { "type": "number", "aliases": ["base"] },
+        "title": { "type": "string" }
+      },
+      "example": "contourMap(rings=6, interval=50, baseElevation=100, title=\"Topographic Contours\")"
+    }
+  ]
+}

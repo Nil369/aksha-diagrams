@@ -1,0 +1,66 @@
+{
+  "name": "@aksha-diagrams/web-editor",
+  "version": "1.0.4",
+  "description": "Browser editor integrations for the Aksha Diagrams (.ad) DSL: Monaco, CodeMirror 6, Highlight.js, and Prism.js.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./monaco": {
+      "types": "./dist/monaco/index.d.ts",
+      "import": "./dist/monaco/index.js",
+      "require": "./dist/monaco/index.cjs"
+    },
+    "./codemirror": {
+      "types": "./dist/codemirror/index.d.ts",
+      "import": "./dist/codemirror/index.js",
+      "require": "./dist/codemirror/index.cjs"
+    },
+    "./highlightjs": {
+      "types": "./dist/highlightjs/index.d.ts",
+      "import": "./dist/highlightjs/index.js",
+      "require": "./dist/highlightjs/index.cjs"
+    },
+    "./prism": {
+      "types": "./dist/prism/index.d.ts",
+      "import": "./dist/prism/index.js",
+      "require": "./dist/prism/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "aksha-diagrams": "file:../.."
+  },
+  "peerDependencies": {
+    "@codemirror/autocomplete": ">=6.0.0",
+    "@codemirror/language": ">=6.0.0",
+    "@codemirror/lint": ">=6.0.0",
+    "@codemirror/view": ">=6.0.0",
+    "highlight.js": ">=11.0.0",
+    "monaco-editor": ">=0.45.0",
+    "prismjs": ">=1.29.0"
+  },
+  "peerDependenciesMeta": {
+    "@codemirror/autocomplete": { "optional": true },
+    "@codemirror/language": { "optional": true },
+    "@codemirror/lint": { "optional": true },
+    "@codemirror/view": { "optional": true },
+    "highlight.js": { "optional": true },
+    "monaco-editor": { "optional": true },
+    "prismjs": { "optional": true }
+  }
+}

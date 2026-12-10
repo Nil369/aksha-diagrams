@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "baseUrl": ".",
+    "paths": {
+      "aksha-diagrams": ["../../dist/index.d.ts"],
+      "aksha-diagrams/language": ["../../dist/language.d.ts"],
+      "aksha-diagrams/markdown-it": ["../../dist/markdown-it.d.ts"]
+    }
+  },
+  "include": ["src"]
+}

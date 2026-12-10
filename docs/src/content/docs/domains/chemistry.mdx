@@ -112,7 +112,7 @@ crystalLattice(type="fcc")`}
   </TabItem>
 </Tabs>
 
-## Bohr Atomic Models, Hybridization, Galvanic Cells & Lab Glassware
+## Atomic Structure & Orbital Hybridization
 
 <Tabs>
   <TabItem label="Bohr Model (Na)" icon="laptop">
@@ -133,6 +133,26 @@ size 580 320
 hybridization(type="sp2")`}
     />
   </TabItem>
+  <TabItem label="TypeScript & .ad" icon="seti:typescript">
+```ts title="atomic.ts"
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = await AkshaDiagram.create({ width: 520, height: 320, domain: 'chem' });
+diagram.chemistry.bohr({ element: 'Na' });
+const { svg } = await diagram.render();
+```
+
+```ad title="hybridization.ad"
+domain chem
+size 580 320
+hybridization(type="sp2")
+```
+  </TabItem>
+</Tabs>
+
+## Electrochemistry & Laboratory Glassware
+
+<Tabs>
   <TabItem label="Galvanic Cell" icon="laptop">
     <AdLivePreview
       title="Daniell Galvanic Cell — Live Preview"

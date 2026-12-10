@@ -27,6 +27,11 @@ export async function ensureSvgDocument(): Promise<SvgDomLike> {
   if (isBrowserDom()) {
     return window.document;
   }
+  const hostOverride = (globalThis as { __akshaSvgDocument?: SvgDomLike }).__akshaSvgDocument;
+  if (hostOverride) {
+    cachedNodeDoc = hostOverride;
+    return hostOverride;
+  }
   if (cachedNodeDoc) {
     return cachedNodeDoc;
   }
@@ -48,6 +53,11 @@ export async function ensureSvgDocument(): Promise<SvgDomLike> {
 export function getSvgDocumentSync(): SvgDomLike {
   if (isBrowserDom()) {
     return window.document;
+  }
+  const hostOverride = (globalThis as { __akshaSvgDocument?: SvgDomLike }).__akshaSvgDocument;
+  if (hostOverride) {
+    cachedNodeDoc = hostOverride;
+    return hostOverride;
   }
   if (cachedNodeDoc) {
     return cachedNodeDoc;

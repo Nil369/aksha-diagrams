@@ -113,11 +113,29 @@ mass(200, 90, 72, 60, label="$m$")
 vector([272, 120], [380, 120], label="$F = -kx$", color="#ef4444")`}
     />
   </TabItem>
-  <TabItem label="TypeScript Code" icon="seti:typescript">
-```ts {1, 12} title="quick-start.ts"
+  <TabItem label=".ad File" icon="document">
+```ad title="hooke.ad"
+# Standalone Aksha Diagram (.ad) file
+domain physics
+size 500 240
+wall(40, 40, 160)
+spring(
+  from=[40, 120],
+  to=[200, 120],
+  coils=8,
+  label="$k$"
+)
+mass(200, 90, 72, 60, label="$m$")
+vector([272, 120], [380, 120], label="$F = -kx$", color="#ef4444")
+```
+  </TabItem>
+  <TabItem label="React + TypeScript" icon="seti:react">
+```tsx title="HookeDiagram.tsx"
+import { useEffect, useState } from 'react';
 import { renderAd } from 'aksha-diagrams';
+import 'aksha-diagrams/styles.css';
 
-const script = `
+const SCRIPT = `
 domain physics
 size 500 240
 wall(40, 40, 160)
@@ -126,9 +144,29 @@ mass(200, 90, 72, 60, label="$m$")
 vector([272, 120], [380, 120], label="$F = -kx$", color="#ef4444")
 `;
 
-const result = await renderAd(script, {}, 'right width="45%" caption="Fig 1: Hooke\'s Law"');
-console.log(result.svg);  // Standalone <svg viewBox="0 0 500 240" ...>
-console.log(result.html); // <figure class="ad-figure ad-align-right" ...>...</figure>
+export function HookeDiagram() {
+  const [html, setHtml] = useState('');
+  useEffect(() => {
+    renderAd(SCRIPT, {}, 'center width="90%"').then((r) => setHtml(r.html));
+  }, []);
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+}
+```
+  </TabItem>
+  <TabItem label="HTML (<pre class='language-ad'>)" icon="seti:html">
+```html title="index.html"
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aksha-diagrams/dist/styles.css" />
+
+<pre class="language-ad" data-align="center" data-caption="Fig 1: Hooke's Law">
+domain physics
+size 500 240
+wall(40, 40, 160)
+spring(from=[40, 120], to=[200, 120], coils=8, label="$k$")
+mass(200, 90, 72, 60, label="$m$")
+vector([272, 120], [380, 120], label="$F = -kx$", color="#ef4444")
+</pre>
+
+<script src="https://cdn.jsdelivr.net/npm/aksha-diagrams/dist/auto.global.js"></script>
 ```
   </TabItem>
 </Tabs>

@@ -354,8 +354,81 @@ function parseCommandLine(
   };
 }
 
+function countDelimitersOutsideStrings(line: string): { parenDelta: number; bracketDelta: number } {
+  let quote: '"' | "'" | null = null;
+  let parenDelta = 0;
+  let bracketDelta = 0;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === quote && line[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') parenDelta++;
+    else if (ch === ')') parenDelta--;
+    else if (ch === '[') bracketDelta++;
+    else if (ch === ']') bracketDelta--;
+  }
+
+  return { parenDelta, bracketDelta };
+}
+
+interface LogicalStatement {
+  line: number;
+  text: string;
+}
+
+function collectLogicalStatements(script: string): LogicalStatement[] {
+  const lines = script.replace(/\r\n?/g, '\n').split('\n');
+  const statements: LogicalStatement[] = [];
+
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let currentLine = 0;
+  let currentText = '';
+
+  for (let i = 0; i < lines.length; i++) {
+    const lineNo = i + 1;
+    const stripped = stripInlineComment(lines[i]).trim();
+    if (!stripped) continue;
+
+    if (parenDepth === 0 && bracketDepth === 0) {
+      if (stripped === '}' || stripped.toLowerCase() === 'end') {
+        statements.push({ line: lineNo, text: stripped });
+        continue;
+      }
+      currentLine = lineNo;
+      currentText = stripped;
+    } else {
+      currentText = `${currentText} ${stripped}`;
+    }
+
+    const { parenDelta, bracketDelta } = countDelimitersOutsideStrings(stripped);
+    parenDepth = Math.max(0, parenDepth + parenDelta);
+    bracketDepth = Math.max(0, bracketDepth + bracketDelta);
+
+    if (parenDepth === 0 && bracketDepth === 0 && currentText) {
+      statements.push({ line: currentLine, text: currentText });
+      currentText = '';
+      currentLine = 0;
+    }
+  }
+
+  if (currentText) {
+    statements.push({ line: currentLine, text: currentText });
+  }
+
+  return statements;
+}
+
 /**
- * Parses a forgiving line-based `.ad` script into structured commands and diagram metadata.
+ * Parses a forgiving line-based `.ad` script (including multiline calls and arrays)
+ * into structured commands and diagram metadata.
  */
 export function parseAdScript(script: string): ParsedAdScript {
   const result: ParsedAdScript = {
@@ -363,12 +436,12 @@ export function parseAdScript(script: string): ParsedAdScript {
   };
 
   const stack: DslCommand[][] = [result.commands];
-  const lines = script.replace(/\r\n?/g, '\n').split('\n');
+  const statements = collectLogicalStatements(script);
   let inferredDomain: DiagramDomain | undefined;
 
-  for (let i = 0; i < lines.length; i++) {
-    const lineNo = i + 1;
-    const trimmed = stripInlineComment(lines[i]).trim();
+  for (const stmt of statements) {
+    const lineNo = stmt.line;
+    const trimmed = stmt.text;
     if (!trimmed) continue;
 
     if (trimmed === '}' || trimmed.toLowerCase() === 'end') {
@@ -378,7 +451,7 @@ export function parseAdScript(script: string): ParsedAdScript {
       continue;
     }
 
-    const parsed = parseCommandLine(lines[i], lineNo);
+    const parsed = parseCommandLine(trimmed, lineNo);
     if (!parsed) continue;
 
     const { cmd, opensBlock } = parsed;

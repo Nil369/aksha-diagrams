@@ -138,6 +138,8 @@ spacetime(beta=0.52)`}
 
 Use `diagram.physics` (or `domain physics` DSL) for parameterized inclined/pulley free-body diagrams (`freeBody`), ray-tracing lenses/mirrors/prisms (`rayOptics`), AC/DC voltage & current sources, periodic/damped/standing `waveform` plots, and `fieldLines`.
 
+### Free-Body & Ray Optics
+
 <Tabs>
   <TabItem label="Free-Body (Incline)" icon="laptop">
     <AdLivePreview
@@ -148,7 +150,7 @@ size 560 330
 freeBody(type="incline", angle=30, massLabel="$m$")`}
     />
   </TabItem>
-  <TabItem label="Ray Optics (Lens & Prism)" icon="laptop">
+  <TabItem label="Ray Optics (Lens)" icon="laptop">
     <AdLivePreview
       title="Ray Optics (Convex Lens) — Live Preview"
       meta='center width="92%" caption="Fig: Principal Ray Tracing Through Converging Lens"'
@@ -166,6 +168,22 @@ size 560 310
 rayOptics(element="prism", dispersion=true)`}
     />
   </TabItem>
+  <TabItem label="TypeScript API" icon="seti:typescript">
+```ts title="physics-extra.ts"
+import { AkshaDiagram } from 'aksha-diagrams';
+
+const diagram = await AkshaDiagram.create({ width: 580, height: 320, domain: 'physics', theme: 'light' });
+diagram.physics
+  .rayOptics({ element: 'concave-mirror', focalLength: 85, objectDist: 145 });
+
+const { svg } = await diagram.render();
+```
+  </TabItem>
+</Tabs>
+
+### Waves, Field Lines & Circuit Sources
+
+<Tabs>
   <TabItem label="Damped Waveform" icon="laptop">
     <AdLivePreview
       title="Damped Harmonic Waveform — Live Preview"
@@ -196,15 +214,14 @@ resistor([380, 120], [490, 120], label="$10\\,\\Omega$")
 ground(490, 120, label="GND")`}
     />
   </TabItem>
-  <TabItem label="TypeScript API" icon="seti:typescript">
-```ts title="physics-extra.ts"
-import { AkshaDiagram } from 'aksha-diagrams';
-
-const diagram = await AkshaDiagram.create({ width: 580, height: 320, domain: 'physics', theme: 'light' });
-diagram.physics
-  .rayOptics({ element: 'concave-mirror', focalLength: 85, objectDist: 145 });
-
-const { svg } = await diagram.render();
+  <TabItem label=".ad File" icon="document">
+```ad title="circuit-sources.ad"
+domain physics
+size 540 280
+voltageSource([60, 120], [190, 120], type="ac", label="12 Vrms")
+currentSource([230, 120], [360, 120], label="2 A")
+resistor([380, 120], [490, 120], label="$10\\,\\Omega$")
+ground(490, 120, label="GND")
 ```
   </TabItem>
 </Tabs>

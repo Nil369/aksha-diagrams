@@ -487,19 +487,53 @@ h1#_top {
 }
 
 .ad-live-card[data-view='article'] .ad-live-body {
-  max-height: 430px;
+  max-height: 560px;
 }
 
 .ad-live-card[data-view='article'] .ad-live-editor-wrap,
 .ad-live-card[data-view='article'] .ad-live-stage-wrap {
-  max-height: 430px;
+  max-height: 560px;
   min-height: 0;
 }
 
 .ad-live-card[data-view='article'] .ad-md-textarea {
   flex: 1;
-  min-height: 300px;
+  min-height: 430px;
   resize: none;
+}
+
+/* Prevent horizontal scrollbars on Starlight tab bars */
+starlight-tabs [role='tablist'] {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 0.25rem;
+}
+
+.ad-md-article h3 {
+  clear: both;
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin: 0.75rem 0 0.35rem;
+  color: var(--ad-fg, var(--sl-color-text));
+}
+
+.ad-md-article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.82rem;
+}
+
+.ad-md-article th,
+.ad-md-article td {
+  border: 1px solid var(--ad-border, var(--sl-color-hairline));
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+}
+
+.ad-md-article th {
+  background: var(--ad-surface, rgba(148, 163, 184, 0.14));
+  font-weight: 600;
 }
 
 .ad-live-card[data-view='article'] .ad-live-article-sheet {

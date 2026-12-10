@@ -8,6 +8,14 @@ export {
 } from './diagram.js';
 export { renderAd, renderAdSync } from './core/renderer.js';
 export { parseAdScript } from './core/parser.js';
+export {
+  parseDiagram,
+  validateDiagram,
+  renderDiagram,
+  renderDiagramSync,
+  type Diagnostic,
+  type DiagnosticSeverity,
+} from './language/intelligence.js';
 export { parseFenceMeta, wrapFigure, escapeHtml } from './core/layout.js';
 export { ensureSvgDocument, getSvgDocumentSync } from './core/dom.js';
 export { fnv1aHash, createIdFactory } from './core/hash.js';

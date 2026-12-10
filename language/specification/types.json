@@ -1,0 +1,106 @@
+{
+  "version": "1.0.3",
+  "primitives": {
+    "number": {
+      "description": "Integer, decimal, or scientific-notation numeric literal.",
+      "pattern": "^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$",
+      "examples": ["42", "-0.25", "1e-3", "+12.5"]
+    },
+    "string": {
+      "description": "Double-quoted or single-quoted string supporting \\\", \\', \\\\, and \\n escapes; unquoted non-numeric identifiers also parse as strings.",
+      "examples": ["\"Harmonic Oscillator\"", "'CCO'", "\"$F = -kx$\""]
+    },
+    "boolean": {
+      "description": "Boolean literal (`true` or `false`).",
+      "values": ["true", "false"]
+    },
+    "null": {
+      "description": "Null literal (`null`).",
+      "values": ["null"]
+    },
+    "point": {
+      "description": "2D coordinate `[x, y]`, `(x, y)`, or unbracketed `x,y` shorthand.",
+      "examples": ["[40, 120]", "(40, 120)", "40,120"]
+    },
+    "range": {
+      "description": "Numeric `[min, max]` interval pair.",
+      "examples": ["[-5, 5]", "[0, 10]"]
+    },
+    "array": {
+      "description": "Square-bracket `[...]` or parenthesis `(...)` list of DSL values, including nested arrays/matrices.",
+      "examples": ["[\"A\", \"B\", \"C\"]", "[10, 20, 30]", "[[1, 0.5], [0.5, 1]]"]
+    },
+    "color": {
+      "description": "CSS color string (hex, rgb/rgba, named CSS color, or CSS variable).",
+      "examples": ["\"#2563eb\"", "\"#ef4444\"", "\"none\"", "\"currentColor\""]
+    },
+    "latex": {
+      "description": "LaTeX formula string; inside `math(...)` pass raw TeX, inside `label` wrap inline TeX in `$...$`.",
+      "examples": ["\"$F = -kx$\"", "\"\\\\omega_0 = \\\\sqrt{k/m}\""]
+    },
+    "mathExpr": {
+      "description": "Mathematical expression evaluated by `mathjs` in terms of `x` (or `x, y` for `surface3d` and `vectorField`).",
+      "examples": ["\"sin(x) * exp(-0.2*x)\"", "\"0.25*x^2 + 0.5\"", "\"sin(sqrt(x^2 + y^2))\""]
+    },
+    "smiles": {
+      "description": "SMILES chemical structure notation parsed synchronously by OpenChemLib.",
+      "examples": ["\"CCO\"", "\"CC(=O)Oc1ccccc1C(=O)O\"", "\"c1ccccc1\""]
+    }
+  },
+  "enums": {
+    "DiagramDomain": ["core", "physics", "math", "chem", "bio", "arch", "data", "geo"],
+    "ThemeName": ["default", "light", "dark", "blueprint", "paper"],
+    "Direction": ["RIGHT", "DOWN", "LEFT", "UP"],
+    "TextAnchor": ["start", "middle", "end"],
+    "WallOrientation": ["vertical", "horizontal"],
+    "HatchSide": ["left", "right", "top", "bottom"],
+    "PulleyAnchor": ["top", "bottom", "left", "right", "none"],
+    "LensType": ["convex", "concave"],
+    "DiodeType": ["pn", "zener", "led", "photodiode"],
+    "TransistorType": ["npn", "pnp", "nmos", "pmos"],
+    "LogicGateType": ["AND", "OR", "NOT", "NAND", "NOR", "XOR", "XNOR"],
+    "FeynmanPreset": ["qed", "compton", "pair", "beta", "higgs"],
+    "QuantumWellType": ["infinite", "harmonic", "barrier"],
+    "BandDiagramType": ["pn", "mos", "hetero", "bulk"],
+    "JunctionBias": ["equilibrium", "forward", "reverse"],
+    "FreeBodyType": ["incline", "block", "hanging", "pulley"],
+    "RayOpticsElement": ["convex-lens", "concave-lens", "concave-mirror", "convex-mirror", "prism"],
+    "SourceType": ["ac", "dc"],
+    "WaveformType": ["sine", "cosine", "square", "triangle", "sawtooth", "damped", "standing", "superposition"],
+    "FieldLinesType": ["dipole-electric", "dipole-magnetic", "point-charge", "parallel-plates", "wire", "solenoid"],
+    "Polarity": ["+", "-"],
+    "BjtType": ["npn", "pnp"],
+    "BjtMode": ["active", "saturation", "cutoff"],
+    "MosfetType": ["nmos", "pmos"],
+    "MosfetBias": ["cutoff", "linear", "saturation"],
+    "CmosView": ["cross-section", "both"],
+    "LogicCircuitPreset": ["half-adder", "sr-latch", "mux2"],
+    "CoordsMode": ["math", "canvas"],
+    "ConicType": ["ellipse", "parabola", "hyperbola"],
+    "DistributionType": ["normal", "student-t", "chi2"],
+    "RiemannMethod": ["left", "right", "midpoint", "trapezoid"],
+    "CircleGeometryType": ["inscribed-angle", "tangent-radius", "chord-bisector", "secant-tangent"],
+    "OrbitalType": ["s", "p", "px", "py", "d", "sp", "sp2", "sp3"],
+    "EnergyDiagramType": ["exothermic", "endothermic"],
+    "DiatomicSpecies": ["H2", "N2", "O2", "F2", "CO", "NO"],
+    "PhaseSubstance": ["CO2", "H2O"],
+    "CrystalLatticeType": ["sc", "bcc", "fcc"],
+    "HybridizationType": ["sp", "sp2", "sp3"],
+    "GalvanicCellType": ["galvanic", "electrolytic"],
+    "GlasswareType": ["titration", "distillation", "beaker", "erlenmeyer", "round-bottom"],
+    "DnaOrientation": ["horizontal", "vertical"],
+    "PathwayShape": ["enzyme", "receptor", "metabolite"],
+    "PathwayEdgeType": ["activate", "inhibit"],
+    "AnatomogramOrgan": ["brain", "lung", "gut", "nephron", "kidney", "liver", "pancreas"],
+    "AnatomyView": ["sagittal", "lobes", "anterior", "posterior", "external", "cross-section"],
+    "ReproductiveType": ["female", "male"],
+    "PlantDiagramType": ["cell", "animal-cell", "cell-comparison", "plant-vs-animal", "leaf", "flower", "root", "photosynthesis"],
+    "ArchNodeType": ["service", "db", "queue", "client", "cache", "gateway", "lb", "lambda", "storage"],
+    "EdgeStyle": ["solid", "dashed"],
+    "NeuralNetType": ["mlp", "transformer"],
+    "HeatmapPalette": ["diverging", "sequential", "viridis", "plasma"],
+    "FlowDirection": ["horizontal", "vertical"],
+    "LithologyType": ["sandstone", "limestone", "shale", "conglomerate", "granite", "basalt", "coal", "alluvium"],
+    "FaultType": ["normal", "reverse", "strike-slip"]
+  }
+}

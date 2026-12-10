@@ -1,0 +1,26 @@
+{
+  "version": "1.0.3",
+  "commonParameters": {
+    "x": { "type": "number", "description": "Horizontal coordinate in canvas pixels (or X range in axes/vectorField/surface3d)." },
+    "y": { "type": "number", "description": "Vertical coordinate in canvas pixels (or Y range in axes/vectorField/surface3d)." },
+    "cx": { "type": "number", "description": "Center X coordinate in canvas pixels." },
+    "cy": { "type": "number", "description": "Center Y coordinate in canvas pixels." },
+    "width": { "type": "number", "aliases": ["w"], "description": "Width in canvas pixels." },
+    "height": { "type": "number", "aliases": ["h"], "description": "Height in canvas pixels." },
+    "from": { "type": "point", "description": "Starting 2D coordinate `[x, y]` (or source node ID / numeric lower bound)." },
+    "to": { "type": "point", "description": "Ending 2D coordinate `[x, y]` (or target node ID / numeric upper bound)." },
+    "r": { "type": "number", "aliases": ["radius"], "description": "Radius in canvas pixels." },
+    "fill": { "type": "color", "description": "SVG fill color or `'none'`." },
+    "stroke": { "type": "color", "aliases": ["color"], "description": "SVG stroke color." },
+    "strokeWidth": { "type": "number", "aliases": ["sw"], "description": "Stroke width in pixels." },
+    "color": { "type": "color", "description": "Primary foreground/accent color override." },
+    "dash": { "type": "string", "description": "SVG `stroke-dasharray` pattern, e.g. `\"5 4\"`." },
+    "opacity": { "type": "number", "description": "Opacity between `0` and `1`." },
+    "label": { "type": "string", "description": "Text or inline `$...$` LaTeX label." },
+    "title": { "type": "string", "description": "Diagram figure header title." },
+    "subtitle": { "type": "string", "description": "Secondary header subtitle beneath `title`." },
+    "scale": { "type": "number", "description": "Uniform scaling factor." },
+    "rotate": { "type": "number", "description": "Rotation angle in degrees." },
+    "fontSize": { "type": "number", "aliases": ["size"], "description": "Text font size in pixels." }
+  }
+}

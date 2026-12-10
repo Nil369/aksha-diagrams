@@ -10,7 +10,7 @@ import AdLivePreview from '../../../components/AdLivePreview.astro';
 
 The `math` (`mathematics` / `maths`) domain generates publication-ready Cartesian coordinate plots, calculus approximations, trigonometric unit circles, Euclidean constructions, conic sections, 3D vectors, and statistical distributions using `mathjs` expression evaluation and `d3-scale`.
 
-## Plots, Calculus & Geometry
+## Calculus & Function Plots
 
 <Tabs>
   <TabItem label="Plot & Area" icon="star">
@@ -25,15 +25,6 @@ plot(fn="0.4*x^2 + 0.5", label="f(x) = 0.4x^2 + 0.5")
 tangent(fn="0.4*x^2 + 0.5", at=2.0)`}
     />
   </TabItem>
-  <TabItem label="Unit Circle" icon="star">
-    <AdLivePreview
-      title="Trigonometric Unit Circle — Live Preview"
-      meta='center width="88%" caption="Fig: Unit circle with sin/cos/tan projections at 60°"'
-      code={`domain math
-size 480 420
-unitCircle(angle=60, specialAngles=true, sinCos=true, tan=true, title="Unit Circle (θ = 60°)")`}
-    />
-  </TabItem>
   <TabItem label="Riemann Sum" icon="star">
     <AdLivePreview
       title="Riemann Integral Approximation — Live Preview"
@@ -41,6 +32,29 @@ unitCircle(angle=60, specialAngles=true, sinCos=true, tan=true, title="Unit Circ
       code={`domain math
 size 560 360
 riemannSum(fn="0.22*x^2 + 0.5", from=0.4, to=3.6, n=8, method="midpoint", title="Midpoint Riemann Sum")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript & .ad" icon="seti:typescript">
+```ad title="calculus.ad"
+domain math
+size 560 360
+axes(x=[-3,4], y=[-1,6], grid=true)
+area(fn="0.4*x^2 + 0.5", from=0.5, to=2.8)
+plot(fn="0.4*x^2 + 0.5", label="f(x) = 0.4x^2 + 0.5")
+```
+  </TabItem>
+</Tabs>
+
+## Trigonometry, Geometry & 3D
+
+<Tabs>
+  <TabItem label="Unit Circle" icon="star">
+    <AdLivePreview
+      title="Trigonometric Unit Circle — Live Preview"
+      meta='center width="88%" caption="Fig: Unit circle with sin/cos/tan projections at 60°"'
+      code={`domain math
+size 480 420
+unitCircle(angle=60, specialAngles=true, sinCos=true, tan=true, title="Unit Circle (θ = 60°)")`}
     />
   </TabItem>
   <TabItem label="Circle Geometry" icon="star">

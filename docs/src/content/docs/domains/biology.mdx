@@ -142,7 +142,7 @@ digestive(highlight=["stomach", "pancreas"])
   </TabItem>
 </Tabs>
 
-### Brain (Mid-Sagittal & Cortical Lobes) & Reproductive Systems
+### Brain Anatomy (Mid-Sagittal & Cortical Lobes)
 
 <Tabs>
   <TabItem label="Brain (Mid-Sagittal)" icon="laptop">
@@ -163,6 +163,24 @@ size 600 360
 brain(view="lobes", highlight=["frontal-lobe"], title="Human Brain (Lateral Cortical Lobes)")`}
     />
   </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="brain.ts"
+const brain = await AkshaDiagram.create({ domain: 'bio' });
+brain.biology.brain({ view: 'lobes', highlight: ['frontal-lobe', 'cerebellum'] });
+```
+
+````markdown title="brain.md"
+```ad center width="92%"
+domain bio
+brain(view="lobes", highlight=["frontal-lobe"])
+```
+````
+  </TabItem>
+</Tabs>
+
+### Reproductive Systems (Female & Male)
+
+<Tabs>
   <TabItem label="Female Reproductive" icon="laptop">
     <AdLivePreview
       title="Female Reproductive System — Live Preview"
@@ -182,19 +200,21 @@ reproductive(type="male", title="Human Male Reproductive System")`}
     />
   </TabItem>
   <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="brain-reproductive.ts"
-const brain = await AkshaDiagram.create({ domain: 'bio' });
-brain.biology.brain({ view: 'lobes', highlight: ['frontal-lobe', 'cerebellum'] });
-
+```ts title="reproductive.ts"
 const male = await AkshaDiagram.create({ domain: 'bio' });
 male.biology.reproductive({ type: 'male' });
 ```
+
+````markdown title="reproductive.md"
+```ad center width="92%"
+domain bio
+reproductive(type="female")
+```
+````
   </TabItem>
 </Tabs>
 
-### Skeletal, Muscular (Anterior & Posterior) & Lymphatic Systems
-
-The posterior muscular plate integrates MIT-licensed muscle path geometry from `body-muscles`, cleanly mapped to `aksha-diagrams` themes with per-muscle highlighting.
+### Skeletal & Lymphatic Systems
 
 <Tabs>
   <TabItem label="Skeletal System" icon="laptop">
@@ -206,6 +226,29 @@ size 600 380
 skeletal(title="Human Skeletal System")`}
     />
   </TabItem>
+  <TabItem label="Lymphatic System" icon="laptop">
+    <AdLivePreview
+      title="Human Lymphatic System — Live Preview"
+      meta='center width="92%" caption="Fig: Thymus, Spleen & Lymph Nodes"'
+      code={`domain bio
+size 600 380
+lymphatic(title="Human Lymphatic System")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+```ts title="skeletal-lymphatic.ts"
+const d = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
+d.biology.skeletal({ title: 'Human Skeletal System' });
+const { svg } = await d.render();
+```
+  </TabItem>
+</Tabs>
+
+### Muscular System (Anterior & Posterior)
+
+The posterior muscular plate integrates MIT-licensed muscle path geometry from `body-muscles`, cleanly mapped to `aksha-diagrams` themes with per-muscle highlighting.
+
+<Tabs>
   <TabItem label="Muscular (Anterior)" icon="laptop">
     <AdLivePreview
       title="Human Muscular System (Anterior) — Live Preview"
@@ -224,17 +267,8 @@ size 600 380
 muscular(view="posterior", highlight=["lats", "glutes"], title="Human Muscular System (Posterior View)")`}
     />
   </TabItem>
-  <TabItem label="Lymphatic System" icon="laptop">
-    <AdLivePreview
-      title="Human Lymphatic System — Live Preview"
-      meta='center width="92%" caption="Fig: Thymus, Spleen & Lymph Nodes"'
-      code={`domain bio
-size 600 380
-lymphatic(title="Human Lymphatic System")`}
-    />
-  </TabItem>
   <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="muscular-skeletal.ts"
+```ts title="muscular.ts"
 const d = await AkshaDiagram.create({ domain: 'bio', theme: 'blueprint' });
 d.biology.muscular({ view: 'posterior', highlight: ['lats', 'glutes'] });
 const { svg } = await d.render();
@@ -270,6 +304,8 @@ d.biology.anatomogram('kidney', { highlight: ['UBERON'] });
 
 Switch `plant(type=...)` or `diagram.biology.plant(type, opts)` between `'cell'`, `'animal-cell'`, `'cell-comparison'`, `'leaf'`, `'flower'`, `'root'`, and `'photosynthesis'`.
 
+### Cellular Ultrastructure & Photosynthesis
+
 <Tabs>
   <TabItem label="Plant vs. Animal Cell" icon="laptop">
     <AdLivePreview
@@ -280,6 +316,41 @@ size 640 360
 plant(type="cell-comparison", title="Plant Cell vs. Animal Cell Comparison")`}
     />
   </TabItem>
+  <TabItem label="Plant Cell" icon="laptop">
+    <AdLivePreview
+      title="Eukaryotic Plant Cell — Live Preview"
+      meta='center width="92%" caption="Fig: Plant Cell Ultrastructure"'
+      code={`domain bio
+size 600 360
+plant(type="cell", title="Eukaryotic Plant Cell")`}
+    />
+  </TabItem>
+  <TabItem label="Photosynthesis" icon="laptop">
+    <AdLivePreview
+      title="Photosynthesis — Live Preview"
+      meta='center width="92%" caption="Fig: Light Reactions & Calvin Cycle"'
+      code={`domain bio
+size 600 360
+plant(type="photosynthesis", title="Photosynthesis in a Chloroplast")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript & .ad" icon="seti:typescript">
+```ts title="cells.ts"
+const cmp = await AkshaDiagram.create({ domain: 'bio' });
+cmp.biology.plant('cell-comparison');
+```
+
+```ad title="photosynthesis.ad"
+domain bio
+size 600 360
+plant(type="photosynthesis", title="Photosynthesis in a Chloroplast")
+```
+  </TabItem>
+</Tabs>
+
+### Plant Organs (Leaf, Root & Flower)
+
+<Tabs>
   <TabItem label="Leaf Cross-Section" icon="laptop">
     <AdLivePreview
       title="Dicot Leaf Cross-Section — Live Preview"
@@ -307,31 +378,10 @@ size 600 360
 plant(type="flower", title="Parts of an Angiosperm Flower")`}
     />
   </TabItem>
-  <TabItem label="Plant Cell" icon="laptop">
-    <AdLivePreview
-      title="Eukaryotic Plant Cell — Live Preview"
-      meta='center width="92%" caption="Fig: Plant Cell Ultrastructure"'
-      code={`domain bio
-size 600 360
-plant(type="cell", title="Eukaryotic Plant Cell")`}
-    />
-  </TabItem>
-  <TabItem label="Photosynthesis" icon="laptop">
-    <AdLivePreview
-      title="Photosynthesis — Live Preview"
-      meta='center width="92%" caption="Fig: Light Reactions & Calvin Cycle"'
-      code={`domain bio
-size 600 360
-plant(type="photosynthesis", title="Photosynthesis in a Chloroplast")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
+  <TabItem label="TypeScript & .ad" icon="seti:typescript">
 ```ts title="botany.ts"
 const leaf = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
 leaf.biology.plant('leaf', { highlight: ['xylem', 'stomata'] });
-
-const cmp = await AkshaDiagram.create({ domain: 'bio' });
-cmp.biology.plant('cell-comparison');
 ```
   </TabItem>
 </Tabs>
@@ -339,6 +389,8 @@ cmp.biology.plant('cell-comparison');
 ---
 
 ## Molecular Biology, Pathways & Neurophysiology
+
+### Membranes, Signaling & Renal Nephron
 
 <Tabs>
   <TabItem label="Membrane & Signaling" icon="laptop">
@@ -356,6 +408,28 @@ pathwayEdge("ligand", "rtk", type="activate", label="bind")
 pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")`}
     />
   </TabItem>
+  <TabItem label="Renal Nephron" icon="laptop">
+    <AdLivePreview
+      title="Renal Nephron — Live Preview"
+      meta='center width="94%" caption="Fig: Glomerulus, Loop of Henle & Collecting Duct"'
+      code={`domain bio
+size 620 360
+nephron(title="Renal Nephron & Countercurrent Loop")`}
+    />
+  </TabItem>
+  <TabItem label="TypeScript & .ad" icon="seti:typescript">
+```ad title="signaling.ad"
+domain bio
+size 640 240
+bilayer(from=[30, 62], to=[290, 62], spacing=15, wave=5)
+dna(x=340, y=62, length=260, turns=3)
+```
+  </TabItem>
+</Tabs>
+
+### Neurophysiology & Muscle Ultrastructure
+
+<Tabs>
   <TabItem label="Neuron & Synapse" icon="laptop">
     <AdLivePreview
       title="Multipolar Neuron & Chemical Synapse — Live Preview"
@@ -381,15 +455,6 @@ sarcomere(title="Sarcomere Ultrastructure")`}
       code={`domain bio
 size 600 350
 actionPotential(title="Action Potential & Ion Conductance")`}
-    />
-  </TabItem>
-  <TabItem label="Renal Nephron" icon="laptop">
-    <AdLivePreview
-      title="Renal Nephron — Live Preview"
-      meta='center width="94%" caption="Fig: Glomerulus, Loop of Henle & Collecting Duct"'
-      code={`domain bio
-size 620 360
-nephron(title="Renal Nephron & Countercurrent Loop")`}
     />
   </TabItem>
 </Tabs>

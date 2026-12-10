@@ -1,7 +1,12 @@
 node_modules/
 dist/
+build/
 docs/node_modules/
 docs/dist/
 docs/.astro/
 *.tsbuildinfo
 .DS_Store
+
+# custom files
+.env
+*.vsix

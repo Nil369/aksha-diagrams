@@ -51,9 +51,9 @@ Write clean, readable **DSL (Domain-Specific Language)** text inside fenced ````
 Looking for more inspiration? Explore the [Examples Gallery](./examples/all-diagrams/) or launch the full-screen [Mini Playground &amp; PDF Export](./examples/playground/).
 
 <Tabs>
-  <TabItem label="Live Preview" icon="laptop">
+  <TabItem label="Live Textbook Sandbox" icon="laptop">
     <AdLivePreview
-      title="Interactive Sandbox (aksha-diagrams@latest)"
+      title="Interactive Textbook Sandbox (aksha-diagrams@1.0.4)"
       code={heroPresets[0].code}
       meta={heroPresets[0].meta}
       markdown={heroPresets[0].markdown}
@@ -61,8 +61,27 @@ Looking for more inspiration? Explore the [Examples Gallery](./examples/all-diag
       defaultView="article"
     />
   </TabItem>
+  <TabItem label=".ad File Format" icon="document">
+```ad title="oscillator.ad"
+# Standalone .ad file (edit & preview live in VS Code)
+domain physics
+size 520 260
+theme blueprint
+
+wall(40, 50, 160, orientation="vertical")
+spring(
+  from=[40, 130],
+  to=[210, 130],
+  coils=9,
+  label="$k$"
+)
+mass(210, 96, 86, 68, label="$m$")
+vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")
+math(253, 215, "\\omega_0 = \\sqrt{\\frac{k}{m}}", size=18)
+```
+  </TabItem>
   <TabItem label="Markdown Fence (```ad)" icon="seti:markdown">
-````markdown {1} title="article.md"
+````markdown {1} title="chapter.md"
 ```ad right width="45%" caption="Fig 1: Harmonic Oscillator"
 domain physics
 wall(40, 50, 160, orientation="vertical")
@@ -74,7 +93,53 @@ vector([296, 130], [420, 130], label="$F = -kx$", color="#ef4444")
 Surrounding Markdown text wraps naturally around the diagram in both live editors and HTML-to-PDF exports.
 ````
   </TabItem>
-  <TabItem label="TypeScript API" icon="seti:typescript">
+  <TabItem label="HTML Integration" icon="seti:html">
+```html {6, 14-15} title="report.html"
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aksha-diagrams/dist/styles.css" />
+  </head>
+  <body>
+    <pre class="language-ad" data-align="right" data-width="45%" data-caption="Fig 1: Oscillator">
+domain physics
+wall(40, 50, 160, orientation="vertical")
+spring(from=[40, 130], to=[210, 130], coils=9, label="$k$")
+mass(210, 96, 86, 68, label="$m$")
+    </pre>
+    <p>Surrounding HTML content stays intact and wraps beside floated figures.</p>
+    <script src="https://cdn.jsdelivr.net/npm/aksha-diagrams/dist/auto.global.js"></script>
+  </body>
+</html>
+```
+  </TabItem>
+</Tabs>
+
+## Use in React, TypeScript & Markdown Pipelines
+
+<Tabs>
+  <TabItem label="React + TypeScript" icon="seti:react">
+```tsx {2, 11-17} title="AkshaDiagramCard.tsx"
+import { useEffect, useState } from 'react';
+import { renderAd } from 'aksha-diagrams';
+import 'aksha-diagrams/styles.css';
+
+export function AkshaDiagramCard({ script }: { script: string }) {
+  const [svg, setSvg] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    renderAd(script, { theme: 'default' }).then((res) => {
+      if (active) setSvg(res.svg);
+    });
+    return () => { active = false; };
+  }, [script]);
+
+  return <figure className="ad-figure ad-align-center" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+```
+  </TabItem>
+  <TabItem label="Programmatic TypeScript" icon="seti:typescript">
 ```ts {3, 10-16} title="oscillator.ts"
 import { AkshaDiagram } from 'aksha-diagrams';
 
@@ -96,7 +161,7 @@ const { svg, html } = await diagram.render();
   </TabItem>
   <TabItem label="Markdown-it / Remark" icon="puzzle">
 ```ts {2, 6, 9} title="plugins.ts"
-// Markdown-it (live editors & md-to-pdf)
+// Markdown-it (live editors, VS Code Preview & md-to-pdf)
 import MarkdownIt from 'markdown-it';
 import { markdownItAkshaDiagrams } from 'aksha-diagrams/markdown-it';
 import 'aksha-diagrams/styles.css';

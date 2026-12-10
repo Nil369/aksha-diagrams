@@ -1,0 +1,146 @@
+/* aksha-diagrams — Print-safe, theme-aware & text-wrapping diagram layout */
+
+:root {
+  --ad-fg: #0f172a;
+  --ad-bg: transparent;
+  --ad-accent: #2563eb;
+  --ad-accent-2: #7c3aed;
+  --ad-muted: #64748b;
+  --ad-surface: rgba(148, 163, 184, 0.12);
+  --ad-border: rgba(148, 163, 184, 0.45);
+  --ad-grid: rgba(148, 163, 184, 0.25);
+  --ad-danger: #dc2626;
+  --ad-success: #059669;
+  --ad-warning: #d97706;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ad-fg: #f1f5f9;
+    --ad-bg: transparent;
+    --ad-accent: #60a5fa;
+    --ad-accent-2: #a78bfa;
+    --ad-muted: #94a3b8;
+    --ad-surface: rgba(148, 163, 184, 0.14);
+    --ad-border: rgba(148, 163, 184, 0.35);
+    --ad-grid: rgba(148, 163, 184, 0.18);
+    --ad-danger: #f87171;
+    --ad-success: #34d399;
+    --ad-warning: #fbbf24;
+  }
+}
+
+.dark,
+[data-theme='dark'],
+[data-color-mode='dark'] {
+  --ad-fg: #f1f5f9;
+  --ad-bg: transparent;
+  --ad-accent: #60a5fa;
+  --ad-accent-2: #a78bfa;
+  --ad-muted: #94a3b8;
+  --ad-surface: rgba(148, 163, 184, 0.14);
+  --ad-border: rgba(148, 163, 184, 0.35);
+  --ad-grid: rgba(148, 163, 184, 0.18);
+  --ad-danger: #f87171;
+  --ad-success: #34d399;
+  --ad-warning: #fbbf24;
+}
+
+.ad-figure {
+  display: block;
+  max-width: 100%;
+  margin: 1rem 0;
+  padding: 0;
+  box-sizing: border-box;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ad-figure svg,
+.ad-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.ad-align-left {
+  float: left;
+  margin: 0.25rem 1.5rem 1rem 0;
+}
+
+.ad-align-right {
+  float: right;
+  margin: 0.25rem 0 1rem 1.5rem;
+}
+
+.ad-align-center {
+  float: none;
+  clear: both;
+  margin: 1.25rem auto;
+  text-align: center;
+}
+
+.ad-caption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ad-muted, #64748b);
+  text-align: center;
+  font-style: italic;
+}
+
+.ad-error {
+  border: 1px dashed var(--ad-danger, #dc2626);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  color: var(--ad-danger, #dc2626);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  background: rgba(220, 38, 38, 0.06);
+}
+
+/* Prevent headings from awkwardly wrapping beside floated figures */
+:where(h1, h2, h3, h4, h5, h6) {
+  clear: both;
+}
+
+/* Clear floats on mobile screens for comfortable reading */
+@media screen and (max-width: 640px) {
+  .ad-align-left,
+  .ad-align-right {
+    float: none;
+    width: 100% !important;
+    margin: 1rem auto;
+  }
+}
+
+/* Preserve floats and prevent page-break splits during PDF / print export */
+@media print {
+  .ad-figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ad-align-left {
+    float: left;
+    margin: 0.25rem 1.5rem 1rem 0;
+  }
+
+  .ad-align-right {
+    float: right;
+    margin: 0.25rem 0 1rem 1.5rem;
+  }
+
+  .ad-align-center {
+    float: none;
+    clear: both;
+    margin: 1.25rem auto;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    clear: both;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

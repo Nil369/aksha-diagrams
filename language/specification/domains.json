@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.3",
+  "domains": [
+    {
+      "id": "core",
+      "name": "Core Primitives",
+      "description": "Foundational SVG geometry, text, LaTeX math, nested groups, custom SVG injection, and ELK schematic fallback primitives.",
+      "aliases": []
+    },
+    {
+      "id": "physics",
+      "name": "Physics & Semiconductors",
+      "description": "Classical mechanics, waves, ray optics, circuits, quantum mechanics, Feynman diagrams, relativity, and semiconductor device cross-sections.",
+      "aliases": ["semiconductors", "semiconductor", "electronics"]
+    },
+    {
+      "id": "math",
+      "name": "Mathematics",
+      "description": "2D/3D coordinate axes, function plotting, definite integrals, Riemann sums, geometry, Venn diagrams, complex plane, and statistical distributions.",
+      "aliases": ["mathematics", "maths"]
+    },
+    {
+      "id": "chem",
+      "name": "Chemistry",
+      "description": "SMILES 2D molecular structures via OpenChemLib, reaction and electron-pushing arrows, Bohr models, orbitals, MO/energy diagrams, titration curves, and glassware.",
+      "aliases": ["chemistry"]
+    },
+    {
+      "id": "bio",
+      "name": "Biology & Anatomy",
+      "description": "Phospholipid bilayers, DNA helices, signaling pathways, anatomical organ systems, EMBL-EBI anatomograms, neurons, sarcomeres, nephrons, and plant biology.",
+      "aliases": ["biology"]
+    },
+    {
+      "id": "arch",
+      "name": "Software Architecture",
+      "description": "ELK-routed node-edge system architectures, sequence diagrams, finite state machines (FSM), and neural network topologies.",
+      "aliases": ["architecture"]
+    },
+    {
+      "id": "data",
+      "name": "Data Visualization",
+      "description": "Bar, line, stacked area, pie, donut, radar, violin, ridge, ROC, forest, bubble, scatter, histogram, heatmap, and explanatory diagrams.",
+      "aliases": ["dataviz"]
+    },
+    {
+      "id": "geo",
+      "name": "Geology & Earth Sciences",
+      "description": "Stratigraphic cross-sections with lithology patterns, tectonic faults, Earth interior layers, 3D geological blocks, and contour maps.",
+      "aliases": ["geology"]
+    }
+  ]
+}

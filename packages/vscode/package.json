@@ -1,0 +1,248 @@
+{
+  "name": "aksha-diagrams",
+  "displayName": "Aksha Diagrams",
+  "description": "Create, edit, validate, and preview publication-quality scientific and technical diagrams (.ad) directly in VS Code, Markdown, and HTML.",
+  "version": "1.0.4",
+  "publisher": "your-publisher-id",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "homepage": "https://aksha-diagrams.akashhalder.in/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nil369/aksha-diagram.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nil369/aksha-diagram/issues"
+  },
+  "keywords": [
+    "aksha",
+    "aksha-diagrams",
+    "diagram",
+    "svg",
+    "markdown",
+    "physics",
+    "chemistry",
+    "mathematics",
+    "biology",
+    "architecture",
+    "scientific",
+    "dsl"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Visualization",
+    "Snippets",
+    "Linters",
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:aksha",
+    "onCommand:aksha-diagrams.openPreview",
+    "onCommand:aksha-diagrams.openPreviewToSide",
+    "onCommand:aksha-diagrams.refreshPreview",
+    "onCommand:aksha-diagrams.exportSvg",
+    "onCommand:aksha-diagrams.exportPng",
+    "onCommand:aksha-diagrams.validate",
+    "onCommand:aksha-diagrams.insertTemplate",
+    "onCommand:aksha-diagrams.previewHtml"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "aksha",
+        "aliases": ["Aksha Diagrams", "aksha", "ad"],
+        "extensions": [".ad"],
+        "mimetypes": ["text/x-aksha-diagram"],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/aksha-ad.svg",
+          "dark": "./icons/aksha-ad.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "aksha",
+        "scopeName": "source.ad",
+        "path": "./syntaxes/aksha-diagrams.tmLanguage.json"
+      },
+      {
+        "injectTo": ["text.html.markdown"],
+        "scopeName": "markdown.ad.codeblock",
+        "path": "./syntaxes/markdown-ad.injection.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "aksha",
+        "path": "./snippets/aksha-diagrams.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "aksha-icons",
+        "label": "Aksha Diagrams Icons",
+        "path": "./icons/aksha-icon-theme.json"
+      }
+    ],
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": [
+      "./media/aksha-styles.css"
+    ],
+    "commands": [
+      {
+        "command": "aksha-diagrams.openPreview",
+        "title": "Open Preview",
+        "category": "Aksha Diagrams",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "aksha-diagrams.openPreviewToSide",
+        "title": "Open Preview to the Side",
+        "category": "Aksha Diagrams",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "aksha-diagrams.refreshPreview",
+        "title": "Refresh Preview",
+        "category": "Aksha Diagrams",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aksha-diagrams.exportSvg",
+        "title": "Export as SVG",
+        "category": "Aksha Diagrams",
+        "icon": "$(export)"
+      },
+      {
+        "command": "aksha-diagrams.exportPng",
+        "title": "Export as PNG",
+        "category": "Aksha Diagrams",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "aksha-diagrams.validate",
+        "title": "Validate Document",
+        "category": "Aksha Diagrams",
+        "icon": "$(check)"
+      },
+      {
+        "command": "aksha-diagrams.insertTemplate",
+        "title": "Insert Diagram Template",
+        "category": "Aksha Diagrams",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "aksha-diagrams.previewHtml",
+        "title": "Preview HTML Document",
+        "category": "Aksha Diagrams",
+        "icon": "$(preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "aksha-diagrams.openPreviewToSide",
+          "when": "resourceLangId == aksha",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aksha-diagrams.exportSvg",
+          "when": "resourceLangId == aksha",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aksha-diagrams.exportPng",
+          "when": "resourceLangId == aksha",
+          "group": "navigation@3"
+        },
+        {
+          "command": "aksha-diagrams.previewHtml",
+          "when": "resourceLangId == html",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "aksha-diagrams.openPreview",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.openPreviewToSide",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.refreshPreview",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.exportSvg",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.exportPng",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.validate",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.insertTemplate",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.previewHtml",
+          "when": "true"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Aksha Diagrams",
+      "properties": {
+        "aksha.preview.defaultTheme": {
+          "type": "string",
+          "enum": ["default", "light", "dark", "blueprint", "paper"],
+          "default": "default",
+          "description": "Default diagram theme used when an .ad file does not specify a theme directive."
+        },
+        "aksha.preview.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically refresh live preview as the .ad document is edited."
+        },
+        "aksha.preview.debounceMs": {
+          "type": "number",
+          "default": 180,
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Debounce interval in milliseconds for live diagram preview updates."
+        },
+        "aksha.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable live syntax and semantic diagnostics for .ad files."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "aksha-diagrams": "file:../.."
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  }
+}

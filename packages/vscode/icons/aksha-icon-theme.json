@@ -1,0 +1,13 @@
+{
+  "iconDefinitions": {
+    "aksha-ad": {
+      "iconPath": "./aksha-ad.svg"
+    }
+  },
+  "fileExtensions": {
+    "ad": "aksha-ad"
+  },
+  "languageIds": {
+    "aksha": "aksha-ad"
+  }
+}

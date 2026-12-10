@@ -1,0 +1,31 @@
+{
+  "name": "@aksha-diagrams/language-server",
+  "version": "1.0.4",
+  "description": "Reusable Language Server Protocol (LSP) implementation for the Aksha Diagrams (.ad) DSL.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "aksha-language-server": "./dist/server.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "require": "./dist/server.cjs"
+    }
+  },
+  "main": "./dist/server.cjs",
+  "module": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup"
+  },
+  "dependencies": {
+    "aksha-diagrams": "file:../.."
+  }
+}

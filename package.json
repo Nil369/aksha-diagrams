@@ -1,6 +1,6 @@
 {
   "name": "aksha-diagrams",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "A JavaScript/TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, and Software Engineering.",
   "type": "module",
   "keywords": [
@@ -36,6 +36,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./language": {
+      "types": "./dist/language.d.ts",
+      "import": "./dist/language.js",
+      "require": "./dist/language.cjs"
+    },
     "./remark": {
       "types": "./dist/remark.d.ts",
       "import": "./dist/remark.js",
@@ -68,7 +73,12 @@
     "docs:build": "npm --prefix docs run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sync:language": "node scripts/sync-language.mjs",
+    "build:web-editor": "cd packages/web-editor && npx --no-install tsc --noEmit && npx --no-install tsup",
+    "build:lsp": "cd packages/language-server && npx --no-install tsc --noEmit && npx --no-install tsup",
+    "build:vscode": "npm --prefix packages/vscode run typecheck && npm --prefix packages/vscode run build",
+    "package:vscode": "npm --prefix packages/vscode run package"
   },
   "dependencies": {
     "body-muscles": "^1.0.0",

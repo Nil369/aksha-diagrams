@@ -1,0 +1,87 @@
+{
+  "version": "1.0.3",
+  "directives": [
+    {
+      "name": "domain",
+      "aliases": [],
+      "description": "Sets the active diagram domain (auto-inferred from primitives if omitted).",
+      "syntax": "domain <domainName>",
+      "valueType": "DiagramDomain",
+      "examples": ["domain physics", "domain=\"chem\""]
+    },
+    {
+      "name": "size",
+      "aliases": ["canvas"],
+      "description": "Sets the SVG canvas width and height in pixels (default 600 x 380).",
+      "syntax": "size <width> <height>",
+      "valueType": "number",
+      "examples": ["size 600 380", "canvas(width=520, height=300)"]
+    },
+    {
+      "name": "viewBox",
+      "aliases": [],
+      "description": "Sets the SVG viewBox dimensions from either (minX, minY, width, height) or (width, height).",
+      "syntax": "viewBox <minX> <minY> <width> <height>",
+      "valueType": "number",
+      "examples": ["viewBox 0 0 640 360"]
+    },
+    {
+      "name": "theme",
+      "aliases": [],
+      "description": "Sets the color and typography theme for the diagram.",
+      "syntax": "theme <themeName>",
+      "valueType": "ThemeName",
+      "examples": ["theme blueprint", "theme=\"dark\""]
+    },
+    {
+      "name": "padding",
+      "aliases": [],
+      "description": "Sets the canvas inner padding in pixels (default 24).",
+      "syntax": "padding <pixels>",
+      "valueType": "number",
+      "examples": ["padding 24", "padding=32"]
+    },
+    {
+      "name": "title",
+      "aliases": [],
+      "description": "Sets the accessible SVG <title> element and diagram title metadata.",
+      "syntax": "title \"<text>\"",
+      "valueType": "string",
+      "examples": ["title \"Harmonic Oscillator\""]
+    },
+    {
+      "name": "direction",
+      "aliases": [],
+      "description": "Sets the ELK automatic graph layout direction for architecture diagrams.",
+      "syntax": "direction RIGHT|DOWN|LEFT|UP",
+      "valueType": "Direction",
+      "examples": ["direction RIGHT", "direction DOWN"]
+    }
+  ],
+  "blockKeywords": [
+    {
+      "name": "group",
+      "description": "Opens a transformed SVG <g> container block closed by '}' or 'end'.",
+      "syntax": "group(x=0, y=0, rotate=0, scale=1, opacity=1) { ... }"
+    },
+    {
+      "name": "end",
+      "description": "Closes an open block (alternative to '}').",
+      "syntax": "end"
+    }
+  ],
+  "literals": {
+    "booleans": ["true", "false"],
+    "null": ["null"],
+    "themes": ["default", "light", "dark", "blueprint", "paper"],
+    "directions": ["RIGHT", "DOWN", "LEFT", "UP"]
+  },
+  "fenceMeta": {
+    "alignments": ["left", "right", "center"],
+    "keys": ["align", "width", "caption", "theme", "domain", "class", "className", "title"]
+  },
+  "comments": {
+    "linePrefixes": ["#", "//"],
+    "rule": "Must appear at the start of a line or immediately preceded by whitespace so '#rrggbb' inside strings is never treated as a comment."
+  }
+}
