@@ -262,7 +262,7 @@ export default defineConfig({
       title: 'aksha-diagrams',
       description:
         'Zero-config TypeScript library generating publication-quality vector SVG diagrams across Physics, Chemistry, Mathematics, Biology, Data Visualization, Geology, and Software Engineering.',
-      favicon: '/favicon.svg',
+      favicon: '/favicon.ico',
       components: {
         SocialIcons: './src/components/SocialIcons.astro',
       },
