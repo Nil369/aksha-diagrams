@@ -127,7 +127,7 @@ const siteUrl = customDomain
   : process.env.SITE_URL || 'https://aksha-diagrams.akashhalder.in';
 const basePath = customDomain ? '/' : process.env.BASE_PATH || '/';
 
-const ogImageUrl = 'https://aksha-diagrams.akashhalder.in/og-image.png';
+const ogImageUrl = 'https://ogcdn.net/199bb535-8ac4-4973-ad74-4dd0242f389c/v1/og.png';
 
 const structuredData = JSON.stringify({
   '@context': 'https://schema.org',
@@ -442,10 +442,15 @@ export default defineConfig({
           collapsed: true,
           badge: { text: 'New', variant: 'note' },
           items: [
+            { label: 'Matplotlib & Seaborn Guide', slug: 'charts/matplotlib-seaborn-guide', badge: { text: 'New', variant: 'tip' } },
             { label: 'Bar & Grouped Charts', slug: 'charts/bar-charts' },
-            { label: 'Line & Area Charts', slug: 'charts/line-and-area' },
-            { label: 'Bubble Plots', slug: 'charts/bubble-plots' },
+            { label: 'Line, Spline & Area Charts', slug: 'charts/line-and-area' },
+            { label: 'Histograms, KDE & Ridgeline', slug: 'charts/histograms-and-kde', badge: { text: 'New', variant: 'tip' } },
+            { label: 'Violin, Box & Swarm Plots', slug: 'charts/violin-and-box', badge: { text: 'New', variant: 'tip' } },
+            { label: 'Scatter, Regression & Bubble', slug: 'charts/bubble-plots' },
+            { label: 'Heatmaps & Matrices', slug: 'charts/heatmaps-and-matrices', badge: { text: 'New', variant: 'tip' } },
             { label: 'Pie & Donut Charts', slug: 'charts/pie-charts' },
+            { label: 'Polar Radar, ROC & Forest', slug: 'charts/statistical-and-polar', badge: { text: 'New', variant: 'tip' } },
           ],
         },
         {

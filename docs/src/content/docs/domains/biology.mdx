@@ -1,477 +1,441 @@
 ---
-title: Biology & Anatomy Domain
-description: Theme-mapped human organ systems, anatomical highlighting & callouts, botany/plant diagrams, cellular membranes, DNA, and neurophysiology.
+title: Human Anatomy & Biology Atlas
+description: Textbook-grade human anatomy across all 12 body systems, interactive structure exploration, terminology & exam modes, botany, and molecular physiology.
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-Use `domain bio` in Markdown fences or `diagram.biology` (`diagram.bio`) in TypeScript to render theme-aware human anatomy, botanical cross-sections, cellular membranes, DNA double helices, and signaling pathways.
+The **`bio` / `biology`** domain renders publication-grade pure-vector SVG illustrations across **all 12 human anatomical body systems**, alongside cytology, botany, neurophysiology, and signaling pathways.
 
-Every anatomical plate adapts automatically across **`light`**, **`dark`**, **`blueprint`**, and **`paper`** themes (use the **Theme** dropdown on any live preview below to test live theme switching!).
+Every preview includes **hover highlighting**, **click-to-inspect Latin/common terminology**, **self-test label toggling**, **zoom / fullscreen controls**, and **standalone SVG / PNG / PDF export** with zero JavaScript required inside exported `.svg` files.
 
-## Anatomical Highlighting, Views & Callouts Guide
+## Interactive Anatomy Highlights (12 Body Systems)
 
-All anatomical builders accept:
-- `highlight`: array of region IDs or anatomical names (e.g., `['left-ventricle', 'aorta']`). Matching regions receive high-contrast accent emphasis while surrounding regions softly dim.
-- `view` / `chambers`: switch between `heart({ chambers: true })` (4-chamber cross-section) and `heart({ chambers: false })` (external anterior view), `brain({ view: 'sagittal' | 'lobes' })`, and `muscular({ view: 'anterior' | 'posterior' })`.
-- `labels`: attach custom textbook callouts (`[{ target: 'aorta', text: 'Systemic Outflow', sublabel: '120/80 mmHg' }]`) or set `labels: false` to hide default callouts.
-- **Resilient Fallback**: `diagram.biology.anatomy('unknown-organ')` automatically falls back to an `elkjs`-routed schematic flow diagram.
+Explore multi-system human anatomy directly below—switch presets, inspect individual structures by hovering or clicking, toggle labels for self-study, or click **SVG ↓** to download a clean publication vector graphic.
 
-<Tabs>
-  <TabItem label="Live Preview (Theme & Highlight)" icon="laptop">
-    <AdLivePreview
-      title="Heart Highlighting & Theme Switcher — Live Preview"
-      theme="dark"
-      meta='center width="92%" caption="Fig: Highlighted Left Ventricle & Aortic Arch (Switch themes via toolbar)"'
-      code={`domain bio
-size 620 380
-heart(chambers=true, highlight=["left-ventricle", "aorta"], title="Highlighted Systemic Outflow")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript API" icon="seti:typescript">
-```ts title="heart-highlight.ts"
-import { AkshaDiagram } from 'aksha-diagrams';
+<AdLivePreview
+  title="Human Anatomy Atlas — Multi-System Live Explorer"
+  presets={[
+    {
+      id: "urinary",
+      label: "Urinary System (High Detail)",
+      preferredAlign: "center",
+      articleTitle: "Human Urinary & Excretory System",
+      articleText: "Coronal kidney internal architecture paired with external renal morphology, abdominal aorta, IVC, adrenal glands, ureters, detrusor bladder wall, and urethra.",
+      code: `domain biology
+size 900 680
 
-const diagram = await AkshaDiagram.create({
-  width: 620,
-  height: 380,
-  domain: 'bio',
-  theme: 'dark', // 'light' | 'dark' | 'blueprint' | 'paper'
-});
+anatomy(
+  "human-urinary-system",
+  view="anterior",
+  labels=true,
+  detail="high",
+  legend=true,
+  title="Human Urinary & Excretory System"
+)`
+    },
+    {
+      id: "skeletal",
+      label: "Skeletal System (Both Terminologies)",
+      preferredAlign: "center",
+      articleTitle: "Human Skeletal System",
+      articleText: "Anterior osteology featuring axial (cranium, vertebral column, thoracic cage) and appendicular (pectoral/pelvic girdles, limbs) structures with Latin Terminologia Anatomica annotations.",
+      code: `domain biology
+size 900 680
 
-diagram.biology.anatomy('heart', {
-  chambers: true,
-  highlight: ['left-ventricle', 'aorta'],
-  labels: [
-    { target: 'aorta', text: 'Systemic Outflow', sublabel: 'High pressure' },
-  ],
-});
+anatomy(
+  "human-skeletal-system",
+  view="anterior",
+  labels=true,
+  terminology="both",
+  title="Human Skeletal System"
+)`
+    },
+    {
+      id: "muscular",
+      label: "Muscular System (Anterior + Highlights)",
+      preferredAlign: "center",
+      articleTitle: "Superficial Human Myology",
+      articleText: "Anterior skeletal muscles highlighting the pectoralis major, rectus abdominis, and quadriceps femoris with collagenous tendinous insertions.",
+      code: `domain biology
+size 900 680
 
-const { svg, html } = await diagram.render();
-```
-  </TabItem>
-  <TabItem label="Markdown Fence" icon="seti:markdown">
-````markdown title="heart-highlight.md"
-```ad center width="92%" theme="blueprint" caption="Fig: Highlighted Left Ventricle & Aorta"
-domain bio
-size 620 380
-heart(chambers=true, highlight=["left-ventricle", "aorta"], title="Systemic Circulation")
-```
-````
-  </TabItem>
-</Tabs>
+anatomy(
+  "human-muscular-system",
+  view="anterior",
+  labels=true,
+  highlight=["pectoralis", "rectus-abdominis", "quadriceps"],
+  title="Human Muscular System (Anterior View)"
+)`
+    },
+    {
+      id: "neuron",
+      label: "Multipolar Neuron (Highlighted)",
+      preferredAlign: "center",
+      articleTitle: "Multipolar Motor Neuron Ultrastructure",
+      articleText: "Somato-dendritic arborization, Schwann cell myelin segments, Nodes of Ranvier, and axon terminal boutons with selective region highlighting.",
+      code: `domain biology
+size 900 620
 
----
+anatomy(
+  "human-neuron",
+  labels=true,
+  highlight=["axon", "dendrites", "soma"],
+  title="Human Multipolar Neuron"
+)`
+    },
+    {
+      id: "eye",
+      label: "Human Eye Cross-Section",
+      preferredAlign: "center",
+      articleTitle: "Sagittal Section of the Human Eye",
+      articleText: "Refractive media (cornea, crystalline lens, vitreous body) paired with vascular choroid, neural retina, and the optic nerve (CN II).",
+      code: `domain biology
+size 900 600
 
-## Human Organ Systems
+anatomy(
+  "human-eye",
+  view="cross-section",
+  labels=true,
+  highlight=["retina", "optic-nerve", "lens"],
+  title="Human Eye Cross-Section"
+)`
+    },
+    {
+      id: "skin",
+      label: "Integumentary Skin Cross-Section",
+      preferredAlign: "center",
+      articleTitle: "Integumentary Histology (Skin & Adnexa)",
+      articleText: "Stratified epidermis, collagenous dermis, subcutaneous adipose hypodermis, hair follicle, sebaceous gland, eccrine sweat gland, and cutaneous vascular plexus.",
+      code: `domain biology
+size 900 620
 
-### Heart (4-Chamber Cross-Section & External Surface View)
+anatomy(
+  "human-skin",
+  view="cross-section",
+  labels=true,
+  terminology="both",
+  title="Human Skin Cross-Section"
+)`
+    }
+  ]}
+  code={`domain biology
+size 900 680
 
-<Tabs>
-  <TabItem label="4-Chamber Cross-Section" icon="laptop">
-    <AdLivePreview
-      title="Human Heart (4-Chamber Cutaway) — Live Preview"
-      meta='center width="92%" caption="Fig: Coronal Section of Human Heart"'
-      code={`domain bio
-size 600 380
-heart(chambers=true, title="Human Heart (4 Chambers & Great Vessels)")`}
-    />
-  </TabItem>
-  <TabItem label="External Anterior View" icon="laptop">
-    <AdLivePreview
-      title="Human Heart (External View) — Live Preview"
-      meta='center width="92%" caption="Fig: External Anterior Heart & Coronary Arteries"'
-      code={`domain bio
-size 600 380
-heart(chambers=false, title="Human Heart (External Surface & Coronary Supply)")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="heart-views.ts"
-const d = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
-d.biology.anatomy('heart', { chambers: false, highlight: ['coronary-arteries'] });
-const { svg } = await d.render();
-```
+anatomy(
+  "human-urinary-system",
+  view="anterior",
+  labels=true,
+  detail="high",
+  legend=true,
+  title="Human Urinary & Excretory System"
+)`}
+/>
 
-````markdown title="heart.md"
-```ad center width="92%"
-domain bio
-heart(chambers=false, highlight=["coronary-arteries"])
-```
-````
-  </TabItem>
-</Tabs>
+## All 12 Supported Body Systems & Views
 
-### Respiratory & Digestive Systems
+Pass any canonical ID or alias to `anatomy("<id>", ...)` in DSL or `diagram.biology.anatomy('<id>', opts)` in TypeScript. Dedicated shorthand commands (`urinary`, `endocrine`, `integumentary`, `sensory`, `heart`, `skeletal`, `muscular`, `digestive`, `respiratory`, `reproductive`, `lymphatic`, `brain`) are also first-class keywords.
 
-<Tabs>
-  <TabItem label="Respiratory System" icon="laptop">
-    <AdLivePreview
-      title="Human Respiratory System — Live Preview"
-      meta='center width="92%" caption="Fig: Human Respiratory System"'
-      code={`domain bio
-size 600 380
-respiratory(title="Human Respiratory System")`}
-    />
-  </TabItem>
-  <TabItem label="Digestive System" icon="laptop">
-    <AdLivePreview
-      title="Human Digestive System — Live Preview"
-      meta='center width="92%" caption="Fig: Human Alimentary Canal"'
-      code={`domain bio
-size 600 380
-digestive(title="Human Digestive System")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="respiratory-digestive.ts"
-const resp = await AkshaDiagram.create({ domain: 'bio', theme: 'paper' });
-resp.biology.respiratory({ highlight: ['trachea', 'alveoli'] });
-
-const dig = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
-dig.biology.digestive({ highlight: ['stomach', 'liver', 'pancreas'] });
-```
-
-````markdown title="digestive.md"
-```ad center width="90%"
-domain bio
-digestive(highlight=["stomach", "pancreas"])
-```
-````
-  </TabItem>
-</Tabs>
-
-### Brain Anatomy (Mid-Sagittal & Cortical Lobes)
-
-<Tabs>
-  <TabItem label="Brain (Mid-Sagittal)" icon="laptop">
-    <AdLivePreview
-      title="Human Brain (Sagittal) — Live Preview"
-      meta='center width="92%" caption="Fig: Sagittal Section of Human Brain"'
-      code={`domain bio
-size 600 360
-brain(view="sagittal", title="Human Brain (Mid-Sagittal Cross-Section)")`}
-    />
-  </TabItem>
-  <TabItem label="Brain (Cortical Lobes)" icon="laptop">
-    <AdLivePreview
-      title="Human Brain (Lobes) — Live Preview"
-      meta='center width="92%" caption="Fig: Lateral Cortical Lobes & Sulci"'
-      code={`domain bio
-size 600 360
-brain(view="lobes", highlight=["frontal-lobe"], title="Human Brain (Lateral Cortical Lobes)")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="brain.ts"
-const brain = await AkshaDiagram.create({ domain: 'bio' });
-brain.biology.brain({ view: 'lobes', highlight: ['frontal-lobe', 'cerebellum'] });
-```
-
-````markdown title="brain.md"
-```ad center width="92%"
-domain bio
-brain(view="lobes", highlight=["frontal-lobe"])
-```
-````
-  </TabItem>
-</Tabs>
-
-### Reproductive Systems (Female & Male)
-
-<Tabs>
-  <TabItem label="Female Reproductive" icon="laptop">
-    <AdLivePreview
-      title="Female Reproductive System — Live Preview"
-      meta='center width="92%" caption="Fig: Female Reproductive System"'
-      code={`domain bio
-size 600 360
-reproductive(type="female", title="Human Female Reproductive System")`}
-    />
-  </TabItem>
-  <TabItem label="Male Reproductive" icon="laptop">
-    <AdLivePreview
-      title="Male Reproductive System — Live Preview"
-      meta='center width="92%" caption="Fig: Male Reproductive System"'
-      code={`domain bio
-size 600 360
-reproductive(type="male", title="Human Male Reproductive System")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="reproductive.ts"
-const male = await AkshaDiagram.create({ domain: 'bio' });
-male.biology.reproductive({ type: 'male' });
-```
-
-````markdown title="reproductive.md"
-```ad center width="92%"
-domain bio
-reproductive(type="female")
-```
-````
-  </TabItem>
-</Tabs>
-
-### Skeletal & Lymphatic Systems
-
-<Tabs>
-  <TabItem label="Skeletal System" icon="laptop">
-    <AdLivePreview
-      title="Human Skeletal System — Live Preview"
-      meta='center width="92%" caption="Fig: Axial & Appendicular Skeleton"'
-      code={`domain bio
-size 600 380
-skeletal(title="Human Skeletal System")`}
-    />
-  </TabItem>
-  <TabItem label="Lymphatic System" icon="laptop">
-    <AdLivePreview
-      title="Human Lymphatic System — Live Preview"
-      meta='center width="92%" caption="Fig: Thymus, Spleen & Lymph Nodes"'
-      code={`domain bio
-size 600 380
-lymphatic(title="Human Lymphatic System")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="skeletal-lymphatic.ts"
-const d = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
-d.biology.skeletal({ title: 'Human Skeletal System' });
-const { svg } = await d.render();
-```
-  </TabItem>
-</Tabs>
-
-### Muscular System (Anterior & Posterior)
-
-The posterior muscular plate integrates MIT-licensed muscle path geometry from `body-muscles`, cleanly mapped to `aksha-diagrams` themes with per-muscle highlighting.
-
-<Tabs>
-  <TabItem label="Muscular (Anterior)" icon="laptop">
-    <AdLivePreview
-      title="Human Muscular System (Anterior) — Live Preview"
-      meta='center width="92%" caption="Fig: Anterior Skeletal Muscles"'
-      code={`domain bio
-size 600 380
-muscular(view="anterior", title="Human Muscular System (Anterior View)")`}
-    />
-  </TabItem>
-  <TabItem label="Muscular (Posterior)" icon="laptop">
-    <AdLivePreview
-      title="Human Muscular System (Posterior) — Live Preview"
-      meta='center width="92%" caption="Fig: Posterior Dorsal Myology"'
-      code={`domain bio
-size 600 380
-muscular(view="posterior", highlight=["lats", "glutes"], title="Human Muscular System (Posterior View)")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="muscular.ts"
-const d = await AkshaDiagram.create({ domain: 'bio', theme: 'blueprint' });
-d.biology.muscular({ view: 'posterior', highlight: ['lats', 'glutes'] });
-const { svg } = await d.render();
-```
-  </TabItem>
-</Tabs>
-
-### EMBL-EBI Organ Anatomograms (`anatomogram`)
-
-Render Apache-2.0 EMBL-EBI organ anatomograms (`kidney`, `liver`, `pancreas`, `gut`, `lung`, `brain`, `nephron`) automatically adapted to your active theme.
-
-<Tabs>
-  <TabItem label="Kidney Anatomogram" icon="laptop">
-    <AdLivePreview
-      title="Kidney Anatomogram — Live Preview"
-      meta='center width="88%" caption="Fig: EMBL-EBI Kidney Anatomogram"'
-      code={`domain bio
-size 580 340
-anatomogram(organ="kidney", title="Renal Anatomogram (EMBL-EBI)")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & Markdown" icon="seti:typescript">
-```ts title="anatomogram.ts"
-const d = await AkshaDiagram.create({ domain: 'bio', theme: 'dark' });
-d.biology.anatomogram('kidney', { highlight: ['UBERON'] });
-```
-  </TabItem>
-</Tabs>
+| Body System | Primary IDs (`anatomy(...)`) | Supported `view` Modes | Key Highlight IDs |
+| :--- | :--- | :--- | :--- |
+| **A. Skeletal** | `human-skeletal-system`, `human-skull`, `vertebral-column`, `rib-cage`, `pelvic-girdle`, `hand-bones`, `foot-bones`, `major-joints`, `long-bone` | `anterior`, `posterior`, `lateral`, `cross-section`, `dorsal`, `knee`, `shoulder`, `hip`, `cervical`, `thoracic`, `lumbar` | `skull`, `vertebrae`, `sternum`, `ribs`, `humerus`, `femur`, `patella`, `osteon` |
+| **B. Muscular** | `human-muscular-system`, `skeletal-muscle-structure`, `sarcomere` | `anterior`, `posterior`, `fascicle`, `sarcomere` | `pectoralis`, `deltoid`, `biceps`, `rectus-abdominis`, `lats`, `glutes`, `quadriceps` |
+| **C. Digestive** | `human-digestive-system`, `oral-cavity`, `stomach`, `liver`, `pancreas`, `small-intestine`, `large-intestine` | `anterior`, `wall`, `lobule`, `villi`, `colon` | `stomach`, `liver`, `gallbladder`, `pancreas`, `small-intestine`, `large-intestine` |
+| **D. Urinary** | `human-urinary-system`, `human-kidney`, `human-nephron`, `urinary-bladder` | `anterior`, `longitudinal`, `external`, `physiological`, `vector`, `coronal` | `adrenal-gland`, `right-kidney`, `left-kidney`, `renal-cortex`, `renal-medulla`, `ureter`, `urinary-bladder` |
+| **E. Reproductive** | `female-reproductive-system`, `male-reproductive-system`, `ovarian-follicle` | `coronal`, `sagittal`, `cross-section` | `uterus`, `ovary`, `fallopian-tube`, `cervix`, `vagina`, `testis`, `prostate`, `seminal-vesicle` |
+| **F. Nervous** | `human-nervous-system`, `human-brain`, `spinal-cord`, `human-neuron`, `synapse` | `anterior`, `sagittal`, `lobes`, `lateral`, `superior`, `reflex`, `synapse`, `neuromuscular` | `frontal-lobe`, `cerebellum`, `corpus-callosum`, `soma`, `dendrites`, `axon`, `myelin-sheath` |
+| **G. Cardiovascular** | `human-heart`, `pulmonary-circulation`, `capillary-exchange` | `cross-section`, `external`, `anterior`, `posterior`, `valves`, `conduction`, `pulmonary`, `venous`, `capillary-bed`, `vessels` | `left-ventricle`, `right-atrium`, `aorta`, `tricuspid-valve`, `mitral-valve`, `sa-node`, `coronary-arteries` |
+| **H. Respiratory** | `human-respiratory-system`, `larynx`, `nasal-cavity` | `full`, `upper-airway`, `bronchi`, `gas-exchange`, `anterior`, `sagittal` | `larynx`, `trachea`, `carina`, `bronchi`, `left-lung`, `alveolus`, `capillary` |
+| **I. Endocrine** | `human-endocrine-system`, `pituitary-gland`, `thyroid-gland`, `adrenal-gland`, `pancreatic-islets` | `anterior`, `sagittal`, `thyroid`, `islets` | `pituitary`, `hypothalamus`, `pineal`, `thyroid`, `thymus`, `adrenal`, `pancreas`, `gonads` |
+| **J. Lymphatic** | `human-lymphatic-system`, `spleen`, `lymph-node` | `anterior`, `spleen`, `lymph-node` | `tonsils`, `thymus`, `spleen`, `thoracic-duct`, `cervical-nodes`, `inguinal-nodes` |
+| **K. Integumentary** | `human-skin` | `cross-section`, `hair-follicle` | `epidermis`, `dermis`, `hypodermis`, `hair-follicle`, `sebaceous-gland`, `sweat-gland`, `blood-vessels` |
+| **L. Sensory** | `human-eye`, `human-ear`, `tongue-papillae`, `olfactory-epithelium` | `cross-section`, `retina`, `cochlea`, `dorsal`, `epithelium` | `cornea`, `lens`, `retina`, `optic-nerve`, `cochlea`, `semicircular-canals`, `tympanic-membrane` |
 
 ---
 
-## Botany & Plant Diagrams
+## Labeling Modes, Terminology & Region Zoom
 
-Switch `plant(type=...)` or `diagram.biology.plant(type, opts)` between `'cell'`, `'animal-cell'`, `'cell-comparison'`, `'leaf'`, `'flower'`, `'root'`, and `'photosynthesis'`.
+Control every visual facet cleanly via DSL parameters:
 
-### Cellular Ultrastructure & Photosynthesis
+- **`labels=false`** — Unlabelled self-test / examination practice diagram (retains interactive hover hotspots).
+- **`labelMode="numbered"` & `legend=true`** — Numbered anatomical circular markers paired with a crisp right-hand keyed legend panel.
+- **`terminology="scientific" | "both" | "common"`** — Switch between Latin *Terminologia Anatomica*, dual clinical naming, or common English terms.
+- **`zoomRegion="<id>"`** — Automatically crops and enlarges a sub-region inside the `viewBox` (e.g. `zoomRegion="aorta"`, `zoomRegion="cochlea"`).
+- **`layers=[...]` / `hideLayers=[...]`** — Filter structure callouts by anatomical layer (`axial`, `appendicular`, `vessels`, `chambers`, `valves`, `glands`).
+- **`style="blueprint"` & `detail="schematic"`** — Technical cyan blueprint linework overlay.
 
-<Tabs>
-  <TabItem label="Plant vs. Animal Cell" icon="laptop">
-    <AdLivePreview
-      title="Plant Cell vs. Animal Cell — Live Preview"
-      meta='center width="94%" caption="Fig: Comparative Eukaryotic Cell Architecture"'
-      code={`domain bio
-size 640 360
-plant(type="cell-comparison", title="Plant Cell vs. Animal Cell Comparison")`}
-    />
-  </TabItem>
-  <TabItem label="Plant Cell" icon="laptop">
-    <AdLivePreview
-      title="Eukaryotic Plant Cell — Live Preview"
-      meta='center width="92%" caption="Fig: Plant Cell Ultrastructure"'
-      code={`domain bio
-size 600 360
-plant(type="cell", title="Eukaryotic Plant Cell")`}
-    />
-  </TabItem>
-  <TabItem label="Photosynthesis" icon="laptop">
-    <AdLivePreview
-      title="Photosynthesis — Live Preview"
-      meta='center width="92%" caption="Fig: Light Reactions & Calvin Cycle"'
-      code={`domain bio
-size 600 360
-plant(type="photosynthesis", title="Photosynthesis in a Chloroplast")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & .ad" icon="seti:typescript">
-```ts title="cells.ts"
-const cmp = await AkshaDiagram.create({ domain: 'bio' });
-cmp.biology.plant('cell-comparison');
-```
+<AdLivePreview
+  title="Labeling, Kidney Views, Cardiovascular & Digestive Explorer"
+  presets={[
+    {
+      id: "kidney-numbered",
+      label: "Kidney Section (Numbered + Scientific Legend)",
+      code: `domain biology
+size 920 620
 
-```ad title="photosynthesis.ad"
-domain bio
-size 600 360
-plant(type="photosynthesis", title="Photosynthesis in a Chloroplast")
-```
-  </TabItem>
-</Tabs>
+anatomy(
+  "human-kidney",
+  view="longitudinal",
+  labelMode="numbered",
+  terminology="scientific",
+  legend=true,
+  highlight=["renal-medulla", "renal-pelvis"],
+  title="Renal Longitudinal Section (Terminologia Anatomica)"
+)`
+    },
+    {
+      id: "heart-coronal",
+      label: "Heart (4-Chamber Coronal)",
+      code: `domain biology
+size 900 640
 
-### Plant Organs (Leaf, Root & Flower)
+anatomy(
+  "human-heart",
+  view="cross-section",
+  highlight=["left-ventricle", "aorta", "mitral-valve"],
+  title="Human Heart (Coronal 4-Chamber Cutaway)"
+)`
+    },
+    {
+      id: "heart-valves",
+      label: "Heart Valves (Superior Aspect)",
+      code: `domain biology
+size 880 600
 
-<Tabs>
-  <TabItem label="Leaf Cross-Section" icon="laptop">
-    <AdLivePreview
-      title="Dicot Leaf Cross-Section — Live Preview"
-      meta='center width="94%" caption="Fig: Palisade/Spongy Mesophyll, Xylem/Phloem & Stomata"'
-      code={`domain bio
-size 640 360
-plant(type="leaf", highlight=["xylem", "stomata"], title="Dicot Leaf Cross-Section")`}
-    />
-  </TabItem>
-  <TabItem label="Root & Vascular Stele" icon="laptop">
-    <AdLivePreview
-      title="Dicot Root Cross-Section — Live Preview"
-      meta='center width="92%" caption="Fig: Root Hairs, Endodermis, Casparian Strip & Vascular Cylinder"'
-      code={`domain bio
-size 600 360
-plant(type="root", title="Dicot Root & Vascular Cylinder")`}
-    />
-  </TabItem>
-  <TabItem label="Flower Anatomy" icon="laptop">
-    <AdLivePreview
-      title="Angiosperm Flower — Live Preview"
-      meta='center width="92%" caption="Fig: Longitudinal Section of a Flower"'
-      code={`domain bio
-size 600 360
-plant(type="flower", title="Parts of an Angiosperm Flower")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & .ad" icon="seti:typescript">
-```ts title="botany.ts"
-const leaf = await AkshaDiagram.create({ domain: 'bio', theme: 'light' });
-leaf.biology.plant('leaf', { highlight: ['xylem', 'stomata'] });
-```
-  </TabItem>
-</Tabs>
+anatomy(
+  "human-heart",
+  view="valves",
+  terminology="both",
+  title="Heart Valves (Mitral, Tricuspid, Aortic & Pulmonary)"
+)`
+    },
+    {
+      id: "respiratory",
+      label: "Respiratory Tree & Alveolar Exchange",
+      code: `domain biology
+size 900 640
+
+anatomy(
+  "human-respiratory-system",
+  view="full",
+  highlight=["trachea", "bronchi"],
+  title="Human Respiratory System"
+)`
+    },
+    {
+      id: "digestive",
+      label: "Digestive System (High Detail)",
+      code: `domain biology
+size 900 680
+
+anatomy(
+  "human-digestive-system",
+  view="anterior",
+  labels=true,
+  highlight=["liver", "stomach", "pancreas"],
+  title="Human Digestive System & Hepatobiliary Tree"
+)`
+    },
+    {
+      id: "ear-cochlea",
+      label: "Human Ear & Vestibulocochlear Apparatus",
+      code: `domain biology
+size 900 600
+
+anatomy(
+  "human-ear",
+  view="cochlea",
+  highlight=["cochlea", "semicircular-canals"],
+  title="Inner Ear Labyrinth & Cochlea"
+)`
+    },
+    {
+      id: "exam-unlabelled",
+      label: "Exam Practice Mode (labels=false)",
+      code: `domain biology
+size 880 620
+
+anatomy(
+  "human-skull",
+  view="anterior",
+  labels=false,
+  title="Skull Anatomy Practice (Hover to Check Structures)"
+)`
+    }
+  ]}
+  code={`domain biology
+size 920 620
+
+anatomy(
+  "human-kidney",
+  view="longitudinal",
+  labelMode="numbered",
+  terminology="scientific",
+  legend=true,
+  highlight=["renal-medulla", "renal-pelvis"],
+  title="Renal Longitudinal Section (Terminologia Anatomica)"
+)`}
+/>
 
 ---
 
-## Molecular Biology, Pathways & Neurophysiology
+## Reproductive, Endocrine & Nervous Sub-Structures
 
-### Membranes, Signaling & Renal Nephron
+<AdLivePreview
+  title="Reproductive, Endocrine & Central Nervous System Plates"
+  presets={[
+    {
+      id: "repro-female-sag",
+      label: "Female Reproductive (Sagittal Section)",
+      code: `domain biology
+size 900 620
 
-<Tabs>
-  <TabItem label="Membrane & Signaling" icon="laptop">
-    <AdLivePreview
-      title="Membrane & Signaling — Live Preview"
-      meta='center width="94%" caption="Fig: Lipid Bilayer, DNA & Signaling Pathway"'
-      code={`domain bio
-size 640 240
-bilayer(from=[30, 62], to=[290, 62], spacing=15, wave=5)
-dna(x=340, y=62, length=260, turns=3)
-pathwayNode("ligand", "Growth Factor", shape="metabolite", x=105, y=180)
-pathwayNode("rtk", "RTK Receptor", shape="receptor", x=290, y=180)
-pathwayNode("mapk", "MAPK Kinase", shape="enzyme", x=485, y=180)
-pathwayEdge("ligand", "rtk", type="activate", label="bind")
-pathwayEdge("rtk", "mapk", type="activate", label="phosphorylate")`}
-    />
-  </TabItem>
-  <TabItem label="Renal Nephron" icon="laptop">
-    <AdLivePreview
-      title="Renal Nephron — Live Preview"
-      meta='center width="94%" caption="Fig: Glomerulus, Loop of Henle & Collecting Duct"'
-      code={`domain bio
-size 620 360
-nephron(title="Renal Nephron & Countercurrent Loop")`}
-    />
-  </TabItem>
-  <TabItem label="TypeScript & .ad" icon="seti:typescript">
-```ad title="signaling.ad"
-domain bio
-size 640 240
-bilayer(from=[30, 62], to=[290, 62], spacing=15, wave=5)
-dna(x=340, y=62, length=260, turns=3)
-```
-  </TabItem>
-</Tabs>
+anatomy(
+  "female-reproductive-system",
+  view="sagittal",
+  labels=true,
+  terminology="both",
+  title="Female Pelvic Reproductive Anatomy (Sagittal)"
+)`
+    },
+    {
+      id: "repro-male",
+      label: "Male Reproductive (Sagittal Section)",
+      code: `domain biology
+size 880 620
 
-### Neurophysiology & Muscle Ultrastructure
+reproductive(type="male", labels=true, highlight=["prostate", "testis"])`
+    },
+    {
+      id: "endocrine",
+      label: "Endocrine System",
+      code: `domain biology
+size 900 660
 
-<Tabs>
-  <TabItem label="Neuron & Synapse" icon="laptop">
-    <AdLivePreview
-      title="Multipolar Neuron & Chemical Synapse — Live Preview"
-      meta='center width="94%" caption="Fig: Multipolar Motor Neuron & Saltatory Conduction"'
-      code={`domain bio
-size 620 380
-neuron(title="Multipolar Neuron & Chemical Synapse")`}
-    />
-  </TabItem>
-  <TabItem label="Sarcomere" icon="laptop">
-    <AdLivePreview
-      title="Sarcomere Ultrastructure — Live Preview"
-      meta='center width="94%" caption="Fig: Sliding Filament Model"'
-      code={`domain bio
-size 620 350
-sarcomere(title="Sarcomere Ultrastructure")`}
-    />
-  </TabItem>
-  <TabItem label="Action Potential" icon="laptop">
-    <AdLivePreview
-      title="Neuronal Action Potential — Live Preview"
-      meta='center width="92%" caption="Fig: Hodgkin–Huxley Membrane Potential & Ion Conductance"'
-      code={`domain bio
-size 600 350
-actionPotential(title="Action Potential & Ion Conductance")`}
-    />
-  </TabItem>
-</Tabs>
+endocrine(labels=true, highlight=["pituitary", "thyroid", "adrenal"])`
+    },
+    {
+      id: "brain-sagittal",
+      label: "Human Brain (Mid-Sagittal & Cerebellum)",
+      code: `domain biology
+size 880 600
+
+brain(view="sagittal", highlight=["corpus-callosum", "cerebellum"])`
+    },
+    {
+      id: "spinal-reflex",
+      label: "Spinal Cord & Somatic Reflex Arc",
+      code: `domain biology
+size 900 600
+
+anatomy("spinal-cord", labels=true, title="Spinal Cord Transverse Section & Reflex Arc")`
+    },
+    {
+      id: "long-bone",
+      label: "Long Bone Internal Anatomy & Osteon",
+      code: `domain biology
+size 900 620
+
+anatomy("long-bone", labels=true, title="Long Bone Anatomy (Compact & Spongy Bone)")`
+    }
+  ]}
+  code={`domain biology
+size 900 620
+
+anatomy(
+  "female-reproductive-system",
+  view="sagittal",
+  labels=true,
+  terminology="both",
+  title="Female Pelvic Reproductive Anatomy (Sagittal)"
+)`}
+/>
+
+---
+
+## Botany, Cellular Ultrastructure & Molecular Physiology
+
+Existing cellular, botanical, EMBL-EBI anatomogram, membrane bilayer, DNA helix, sarcomere, action potential, and pathway primitives continue to work identically alongside the human anatomy atlas.
+
+<AdLivePreview
+  title="Botany, Cellular & Molecular Biology"
+  presets={[
+    {
+      id: "plant-vs-animal",
+      label: "Plant vs. Animal Cell",
+      code: `domain biology
+size 860 560
+
+plant(type="plant-vs-animal", title="Eukaryotic Cell Comparison")`
+    },
+    {
+      id: "leaf",
+      label: "Dicot Leaf Cross-Section",
+      code: `domain biology
+size 820 560
+
+plant(type="leaf", title="Leaf Mesophyll & Stomata")`
+    },
+    {
+      id: "molecular",
+      label: "Phospholipid Bilayer + DNA",
+      code: `domain bio
+size 760 440
+
+bilayer([60, 210], [420, 210], count=14, channels=[5, 11], label="Phospholipid Bilayer")
+dna(580, 75, length=270, turns=3, orientation="vertical", label="B-DNA")`
+    },
+    {
+      id: "action-potential",
+      label: "Action Potential & Ion Channels",
+      code: `domain biology
+size 820 520
+
+actionPotential(title="Neuronal Action Potential (Hodgkin–Huxley)")`
+    },
+    {
+      id: "ebi",
+      label: "EMBL-EBI Anatomogram (Kidney)",
+      code: `domain biology
+size 760 500
+
+anatomogram("kidney", title="EMBL-EBI Kidney Anatomogram")`
+    }
+  ]}
+  code={`domain biology
+size 860 560
+
+plant(type="plant-vs-animal", title="Eukaryotic Cell Comparison")`}
+/>
+
+---
+
+## Provenance, Licensing & Asset Attribution
+
+All imported anatomical vector illustrations preserve source attribution metadata and can be inspected programmatically via `ANATOMY_MANIFEST` or `getAnatomySvgAsset(key)`:
+
+| Illustration Collection | Creator / Origin | License | Modification Status | Required Attribution |
+| :--- | :--- | :--- | :--- | :--- |
+| **Servier Medical Art Vectors** (Skeleton, Skull, Vertebrae, Organs, Eye, Ear, Skin, Muscle Fascicle, Glands, Vessels) | Servier Medical Art ([smart.servier.com](https://smart.servier.com/)) | **CC BY 3.0** | Clean pure-vector geometry with ID scoping & theme remapping (`trimmed` whitespace) | *Servier Medical Art (smart.servier.com), CC BY 3.0* |
+| **NIAID BioArt Icons** | NIAID ([bioart.niaid.nih.gov](https://bioart.niaid.nih.gov/)) | **CC0 1.0** | Integrated vector primitives | None required (attribution provided in manifest) |
+| **EMBL-EBI Organ Anatomograms** | EMBL-EBI Expression Atlas | **MIT / Apache-2.0** | Theme-mapped SVG regions | *EMBL-EBI Anatomogram Project* |
+| **Composed & Original Medical Plates** (Urinary Tract, Male Pelvic Sagittal, Endocrine System, Long Bone & Osteon, Cranial/Spinal Reflex, Synapse) | Aksha Scientific Illustration Studio | **MIT / CC BY 3.0** (when composing Servier organs) | Original vector plates & curated Servier organ compositions | Rendered automatically in diagram footer unless `attribution=false` |
+
+### Exporting & Using SVGs Offline
+
+1. **Standalone SVGs require zero JavaScript**: exported `.svg` files contain pure `<path>`, `<g>`, `<defs>`, and `<text>` elements plus scoped CSS hover rules, making them drop-in ready for LaTeX/Typst, Keynote, Figma, Word, and static HTML.
+2. **High-Resolution PNG & PDF**: use **PNG ↓** / **PDF ↓** in the docs/web editor, or VS Code's **Export SVG** / **Export PNG** commands (`aksha-diagrams.exportSvg`, `aksha-diagrams.exportPng`).
+3. **Interactive Inspector**: Markdown pages processed with `@aksha/auto` (`src/integrations/auto.ts`) and VS Code previews automatically enable hover inspection, click-to-pin structure descriptions, layer filtering, and **Labels On/Off** quiz mode.
 
 ---
 
 ## Parameters Reference
 
-| Method / DSL | Key Options | Description |
-| --- | --- | --- |
-| `anatomy(system, opts?)` | `system`, `chambers`, `view`, `highlight`, `labels` | Unified dispatcher with `elkjs` schematic fallback for unknown organs |
-| `heart(opts?)` | `chambers=true`, `view="cross-section"\|"external"`, `highlight`, `labels` | 4-chamber coronal cutaway or external anterior coronary view |
-| `respiratory`, `digestive`, `skeletal`, `lymphatic` | `cx`, `cy`, `scale`, `highlight`, `labels`, `title` | Theme-mapped organ system plates |
-| `brain(opts?)` | `view="sagittal"\|"lobes"`, `highlight`, `labels`, `title` | Mid-sagittal cutaway or lateral cortical lobes |
-| `muscular(opts?)` | `view="anterior"\|"posterior"`, `highlight`, `labels`, `title` | Anterior myology or posterior muscle atlas (`body-muscles`) |
-| `reproductive(opts?)` | `type="female"\|"male"`, `highlight`, `labels`, `title` | Coronal female or sagittal male pelvic anatomy |
-| `plant(opts?)` | `type="cell"\|"animal-cell"\|"cell-comparison"\|"leaf"\|"flower"\|"root"\|"photosynthesis"`, `highlight` | Botanical & cellular plates |
-| `anatomogram(organ, opts?)` | `organ="brain"\|"lung"\|"gut"\|"nephron"\|"kidney"\|"liver"\|"pancreas"`, `highlight` | Theme-mapped EMBL-EBI organ atlas |
-| `bilayer`, `dna`, `pathwayNode`, `pathwayEdge` | `spacing`, `wave`, `turns`, `shape`, `type="activate"\|"inhibit"` | Molecular & signaling primitives |
-| `neuron`, `sarcomere`, `actionPotential`, `nephron` | `synapse=true`, `highlight`, `labels`, `title` | University/medical physiology plates |
+| Primitive / Command | Key Parameters | Example |
+| :--- | :--- | :--- |
+| `anatomy(system, ...)` | `view`, `labels`, `labelMode` (`callout \| numbered \| both \| internal \| legend`), `terminology` (`common \| scientific \| both`), `highlight`, `layers`, `hideLayers`, `legend`, `detail` (`high \| medium \| schematic`), `style` (`atlas \| themed \| blueprint`), `zoomRegion`, `trimWhitespace`, `attribution`, `title` | `anatomy("human-urinary-system", view="anterior", labels=true, detail="high")` |
+| `urinary(organ?, ...)` | Same anatomy options | `urinary(legend=true, terminology="both")` |
+| `endocrine(gland?, ...)` | Same anatomy options | `endocrine(highlight=["thyroid", "pituitary"])` |
+| `integumentary(...)` | Same anatomy options | `integumentary(terminology="both")` |
+| `sensory(organ?, ...)` | Same anatomy options (`"human-eye"`, `"human-ear"`, `"tongue-papillae"`, `"olfactory-epithelium"`) | `sensory("human-ear", view="cochlea")` |
+| `heart`, `respiratory`, `digestive`, `brain`, `reproductive`, `skeletal`, `muscular`, `lymphatic` | Same anatomy options (plus `chambers` on `heart`, `type="female"\|"male"` on `reproductive`) | `heart(chambers=true, highlight=["aorta", "left-ventricle"])` |

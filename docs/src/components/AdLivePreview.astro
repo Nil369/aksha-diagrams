@@ -150,6 +150,13 @@ const startArticle = defaultView === 'article';
       <button type="button" class="ad-live-btn ad-reset-btn" title="Reset">
         Reset
       </button>
+      <button type="button" class="ad-live-btn ad-zoom-out" title="Zoom Out">−</button>
+      <button type="button" class="ad-live-btn ad-zoom-fit" title="Reset Zoom (100%)">100%</button>
+      <button type="button" class="ad-live-btn ad-zoom-in" title="Zoom In">+</button>
+      <button type="button" class="ad-live-btn ad-fullscreen-btn" title="Toggle Fullscreen">⛶</button>
+      <button type="button" class="ad-live-btn ad-svg-btn" title="Download clean SVG">
+        SVG ↓
+      </button>
       <button type="button" class="ad-live-btn ad-download-btn" title="Download high-res PNG">
         PNG ↓
       </button>
@@ -213,9 +220,11 @@ const startArticle = defaultView === 'article';
   import { renderPreview } from '../lib/renderPreview';
   import { renderMarkdownArticle } from '../lib/renderMarkdownArticle';
   import {
+    bindInteractiveAnatomy,
     buildDefaultMarkdownDoc,
     exportMarkdownHtmlAsPdf,
     exportSvgAsPng,
+    exportSvgFile,
     resolveEffectiveTheme,
     THEME_PALETTES,
   } from '../lib/exportMedia';
@@ -291,10 +300,25 @@ const startArticle = defaultView === 'article';
     const presetSelect = el.querySelector('.ad-preset-select') as HTMLSelectElement | null;
     const toggleBtn = el.querySelector('.ad-toggle-editor') as HTMLButtonElement | null;
     const resetBtn = el.querySelector('.ad-reset-btn') as HTMLButtonElement | null;
+    const zoomInBtn = el.querySelector('.ad-zoom-in') as HTMLButtonElement | null;
+    const zoomOutBtn = el.querySelector('.ad-zoom-out') as HTMLButtonElement | null;
+    const zoomFitBtn = el.querySelector('.ad-zoom-fit') as HTMLButtonElement | null;
+    const fullscreenBtn = el.querySelector('.ad-fullscreen-btn') as HTMLButtonElement | null;
+    const svgBtn = el.querySelector('.ad-svg-btn') as HTMLButtonElement | null;
     const downloadBtn = el.querySelector('.ad-download-btn') as HTMLButtonElement | null;
     const pdfBtn = el.querySelector('.ad-pdf-btn') as HTMLButtonElement | null;
 
     if (!dslTextarea || !mdTextarea || !metaInput || !stage || !articleSheet) return;
+
+    let zoomScale = 1;
+    const applyStageZoom = () => {
+      const targetSvg = (isArticleMode ? articleSheet : stage).querySelector('svg') as SVGSVGElement | null;
+      if (targetSvg) {
+        targetSvg.style.transformOrigin = 'top center';
+        targetSvg.style.transform = zoomScale === 1 ? '' : `scale(${zoomScale.toFixed(2)})`;
+      }
+      if (zoomFitBtn) zoomFitBtn.textContent = `${Math.round(zoomScale * 100)}%`;
+    };
 
     let lastDomain = el.dataset.domain ?? 'data';
     let isArticleMode = el.dataset.view === 'article';
@@ -341,6 +365,8 @@ const startArticle = defaultView === 'article';
           const mdRes = await renderMarkdownArticle(mdTextarea.value, selectedTheme);
           if (token !== renderToken) return;
           articleSheet.innerHTML = mdRes.html;
+          bindInteractiveAnatomy(articleSheet);
+          applyStageZoom();
           if (statusEl) {
             statusEl.textContent = `Rendered Markdown + SVG in ${mdRes.elapsedMs} ms`;
           }
@@ -353,6 +379,8 @@ const startArticle = defaultView === 'article';
           if (token !== renderToken) return;
           lastDomain = res.domain;
           stage.innerHTML = res.html;
+          bindInteractiveAnatomy(stage);
+          applyStageZoom();
           if (statusEl) {
             const ms = Math.max(1, Math.round(performance.now() - start));
             statusEl.textContent = `Rendered ${res.domain} SVG in ${ms} ms`;
@@ -421,7 +449,35 @@ const startArticle = defaultView === 'article';
         mdTextarea.value = initialMd;
       }
       if (themeSelect) themeSelect.value = initialTheme;
+      zoomScale = 1;
       void runRender();
+    });
+
+    zoomInBtn?.addEventListener('click', () => {
+      zoomScale = Math.min(2.6, zoomScale + 0.2);
+      applyStageZoom();
+    });
+    zoomOutBtn?.addEventListener('click', () => {
+      zoomScale = Math.max(0.6, zoomScale - 0.2);
+      applyStageZoom();
+    });
+    zoomFitBtn?.addEventListener('click', () => {
+      zoomScale = 1;
+      applyStageZoom();
+    });
+    fullscreenBtn?.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        el.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+    svgBtn?.addEventListener('click', () => {
+      const container = isArticleMode ? articleSheet : stage;
+      const svgEl = (container.querySelector('svg') ?? stage.querySelector('svg')) as SVGSVGElement | null;
+      if (!svgEl) return;
+      exportSvgFile(svgEl, 'aksha-diagram.svg');
+      if (statusEl) statusEl.textContent = 'Exported standalone vector SVG';
     });
 
     downloadBtn?.addEventListener('click', async () => {
@@ -468,6 +524,8 @@ const startArticle = defaultView === 'article';
     });
 
     syncModeDom();
+    bindInteractiveAnatomy(stage);
+    bindInteractiveAnatomy(articleSheet);
   }
 
   class AkshaLivePreview extends HTMLElement {

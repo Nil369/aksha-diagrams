@@ -1,17 +1,21 @@
+<img src="https://ik.imagekit.io/AkashPortfolioAssets/aksha-diagrams-banner.png" alt="aksha-diagrams banner" width="100%" />
+
 # Aksha Diagrams for VS Code
 
 Create, edit, validate, and live-preview publication-quality scientific and technical vector diagrams (`.ad`) directly inside Visual Studio Code, Markdown, and HTML.
 
-## Features
+## ✨ Features
 
-- **`.ad` Language Support:** Syntax highlighting, bracket matching, auto-closing quotes/brackets, folding, and 130+ domain snippets across Physics, Chemistry, Mathematics, Biology, Software Architecture, Data Visualization, and Geology.
-- **Intelligent Authoring:** Context-aware autocomplete, signature help, hover documentation, live syntax/semantic diagnostics, and quick-fix code actions.
-- **Live Interactive Diagram Preview:** Open side-by-side previews (`Aksha Diagrams: Open Preview to the Side`) with live auto-refresh, zoom, pan, fit-to-screen, theme switching (`default`, `light`, `dark`, `blueprint`, `paper`), clickable diagnostic jumps, **Export SVG**, and **Export PNG** (2x high-DPI).
-- **Markdown Preview Integration:** Renders fenced ```` ```ad ```` blocks directly inside VS Code's built-in Markdown Preview using `aksha-diagrams/markdown-it` and print-safe CSS.
-- **HTML Preview Integration:** Preview `.html` files containing `<pre class="language-ad">` or `<code class="language-ad">` blocks (`Aksha Diagrams: Preview HTML Document`).
-- **Custom `.ad` File Icons:** Includes the **Aksha Diagrams Icons** file icon theme and `.ad` language icon.
+- 📝 **`.ad` Language Support:** Syntax highlighting, bracket matching, auto-closing quotes/brackets, and code folding.
+- 🧩 **7+ Domain Snippets:** Ready-made templates across Physics, Chemistry, Mathematics, Biology, Software Architecture, Data Visualization, and Geology.
+- 🧠 **Intelligent Authoring:** Context-aware autocomplete, signature help, hover docs, live syntax/semantic diagnostics, and quick-fix code actions.
+- 🖼️ **Live Interactive Preview:** Side-by-side preview (`Aksha Diagrams: Open Preview to the Side`) with auto-refresh, zoom, pan, fit-to-screen, and clickable diagnostic jumps.
+- 🎛️ **Themes & Export:** Switch between `default`, `light`, `dark`, `blueprint`, and `paper` themes, then export as **SVG** or **PNG** (2x high-DPI).
+- 📄 **Markdown & HTML Integration:** Render fenced ```` ```ad ```` blocks in VS Code's Markdown Preview via `aksha-diagrams/markdown-it` with print-safe CSS, or preview `.html` files using `Aksha Diagrams: Preview HTML Document`.
+- 🎨 **Custom File Icons:** Includes the **Aksha Diagrams Icons** file icon theme and a dedicated `.ad` language icon.
 
 ---
+<br/>
 
 ## Quick `.ad` File Syntax Examples
 
@@ -82,8 +86,9 @@ edge("gw", "db", weight=2, label="Persist")
 ```
 
 ---
+<br/>
 
-## Developer `test.md` Example (VS Code Markdown Preview)
+## Example file for VS Code Markdown Preview
 
 Save the following as `test.md` and press `Ctrl+Shift+V` (`Cmd+Shift+V` on macOS) to verify Markdown integration inside VS Code:
 
@@ -143,12 +148,4 @@ Both Markdown tables and multiple diagrams in the same `.md` file render indepen
 - `Aksha Diagrams: Insert Diagram Template`
 - `Aksha Diagrams: Preview HTML Document`
 
-## Installing Local VSIX
-
-```bash
-code --install-extension packages/vscode/aksha-diagrams-1.0.4.vsix
-```
-
-## Publishing Note
-
-Set your VS Code Marketplace publisher ID in `package.json` (`"publisher": "<your-publisher-id>"`) or pass `--publisher <your-publisher-id>` when running `vsce package` / `vsce publish`.
+---

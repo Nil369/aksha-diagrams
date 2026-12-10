@@ -1,0 +1,94 @@
+---
+title: Matplotlib & Seaborn in Aksha
+description: Complete mapping of Matplotlib and Seaborn chart categories to pure-vector .ad DSL diagrams with LaTeX, CSS dark/light theming, and zero Python runtime.
+---
+
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Every core **Matplotlib** and **Seaborn** chart category renders directly in `aksha-diagrams` from declarative `.ad` text—with **crisp infinite-zoom SVG paths**, **native CSS dark/light/paper/blueprint themes**, **MathJax LaTeX labels**, and **zero Python kernel required** in the browser, Markdown, or VS Code.
+
+## Complete Category Comparison
+
+| Plot Category | Matplotlib / Seaborn Equivalent | Aksha DSL Command | Why Aksha Is Cleaner |
+| :--- | :--- | :--- | :--- |
+| **Grouped / Stacked Bars** | `plt.bar`, `sns.barplot` | `barChart(categories=[...], stacked?, values=true)` | Automatic Tufte despine, gradients, value labels & error bars |
+| **Line, Spline & Area** | `plt.plot`, `plt.stackplot`, `sns.lineplot` | `lineChart(smooth=true, area=true)` / `stackedArea` | Built-in cubic splines, translucent fills & CSS themes |
+| **Histogram + KDE** | `plt.hist`, `sns.histplot(kde=True)` | `histogram(counts=[...], kde=true)` | Automatic Silverman Gaussian KDE overlay |
+| **Ridgeline Density** | `sns.kdeplot` + `FacetGrid` | `ridgePlot(title=...)` | Multi-layer overlapping Gaussian densities in 4 lines |
+| **Violin, Box & Swarm** | `sns.violinplot` + `boxplot` + `swarmplot` | `violinPlot(box=true, points=true, half?)` | All 3 statistical layers composed automatically |
+| **Scatter & Regression** | `plt.scatter`, `sns.regplot`, `sns.scatterplot` | `scatterPlot(regression=true)` / `bubblePlot` | Instant OLS regression line, R² label & scaled radii |
+| **Heatmap / Matrix** | `plt.imshow`, `sns.heatmap(annot=True)` | `heatmap(palette="diverging \| viridis \| plasma")` | Continuous colorbar + auto-contrasted cell annotations |
+| **Pie & Donut** | `plt.pie(wedgeprops=...)` | `pieChart` / `donutChart(centerLabel=...)` | Balanced percentage labels & crisp legends |
+| **Polar Radar** | `plt.subplot(polar=True)` | `radarChart(axes=[...])` | Multi-series filled polar polygons with grid rings |
+| **ROC / AUC & Forest** | `sklearn.metrics.roc_curve` / custom `errorbar` | `rocCurve` / `forestPlot(summary=[...])` | Built-in trapezoidal AUC & 95% CI diamond meta-analysis |
+
+## Interactive Multi-Category Sampler
+
+Switch between Matplotlib & Seaborn chart equivalents live below:
+
+<AdLivePreview
+  title="Matplotlib & Seaborn Categories — Live Explorer"
+  presets={[
+    {
+      id: "sns-violin",
+      label: "Seaborn: Violin + Box + Swarm",
+      code: `domain data
+size 640 360
+series("Control", [12, 14, 15, 16, 17, 13, 15, 14, 18])
+series("Treatment A", [19, 21, 23, 20, 22, 24, 21, 25])
+series("Treatment B", [25, 28, 27, 30, 26, 29, 31, 28])
+violinPlot(box=true, points=true, title="Violin + IQR Box + Swarm", yLabel="Response")`
+    },
+    {
+      id: "sns-reg",
+      label: "Seaborn: Regplot (OLS + R²)",
+      code: `domain data
+size 640 360
+bubble(1, 2.2, 8, "1")
+bubble(2, 4.4, 8, "2")
+bubble(3, 5.8, 8, "3")
+bubble(4, 8.3, 8, "4")
+bubble(5, 10.1, 8, "5")
+scatterPlot(regression=true, title="Linear Regression Fit", xLabel="Input x", yLabel="Measured y")`
+    },
+    {
+      id: "sns-heatmap",
+      label: "Seaborn: Annotated Heatmap",
+      code: `domain data
+size 620 390
+heatmap(matrix=[[1.0,0.7,0.3,-0.4],[0.7,1.0,0.6,-0.5],[0.3,0.6,1.0,-0.2],[-0.4,-0.5,-0.2,1.0]], rows=["A","B","C","D"], cols=["A","B","C","D"], palette="viridis", values=true, title="Correlation Heatmap", scaleLabel="r")`
+    },
+    {
+      id: "sns-hist-kde",
+      label: "Seaborn: Histogram + KDE",
+      code: `domain data
+size 640 350
+histogram(counts=[5, 14, 27, 38, 29, 16, 7], labels=["20","30","40","50","60","70","80"], kde=true, title="Histogram + Gaussian KDE", xLabel="Value", yLabel="Frequency")`
+    },
+    {
+      id: "plt-stack",
+      label: "Matplotlib: Stackplot",
+      code: `domain data
+size 640 340
+series("CPU", [18, 22, 24, 28, 30, 34])
+series("GPU", [12, 16, 22, 29, 36, 44])
+series("Memory", [10, 12, 14, 15, 18, 20])
+stackedArea(x=[1,2,3,4,5,6], title="Resource Utilization Stackplot", xLabel="Time (h)", yLabel="Load %")`
+    },
+    {
+      id: "plt-polar",
+      label: "Matplotlib: Polar Radar",
+      code: `domain data
+size 620 370
+series("v2.0", [92, 88, 95, 86, 94])
+series("v1.0", [68, 72, 61, 74, 65])
+radarChart(axes=["Speed", "Memory", "Clarity", "Themes", "Docs"], title="Polar Capability Radar")`
+    }
+  ]}
+  code={`domain data
+size 640 360
+series("Control", [12, 14, 15, 16, 17, 13, 15, 14, 18])
+series("Treatment A", [19, 21, 23, 20, 22, 24, 21, 25])
+series("Treatment B", [25, 28, 27, 30, 26, 29, 31, 28])
+violinPlot(box=true, points=true, title="Violin + IQR Box + Swarm", yLabel="Response")`}
+/>

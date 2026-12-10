@@ -207,3 +207,52 @@ Both `renderAd()` and `renderAdSync()` resolve to a `RenderResult` object:
 | `theme` | `string` | Resolved theme name (`default`, `light`, `dark`, `blueprint`, `paper`) |
 | `idPrefix` | `string` | Deterministic FNV-1a ID prefix (e.g. `ad-1a2b3c4`) |
 | `meta` | `FenceMeta` | Parsed fence alignment, width, caption, theme, and class metadata |
+
+## Understanding the `.ad` File Format
+
+An `.ad` file (or ```` ```ad ```` Markdown code block) uses a clean, line-based language organized into three parts:
+
+```ad title="anatomy.ad"
+# 1. File-level Header Directives (configure canvas, domain & theme)
+domain physics
+size 640 360
+theme dark
+title "Damped Harmonic Oscillator"
+
+# 2. Comments start with # or // (hex colors inside quotes stay safe!)
+#    Commands support keyword, positional, or space-separated syntax:
+wall(40, 60, 180)
+spring(from=[40, 150], to=[240, 150], coils=10, label="$k$")
+mass(240, 115, 76, 70, label="$m$", fill="#3b82f6")
+
+# 3. Scoped transform groups apply transforms to all nested children
+group(x=400, y=60, rotate=0) {
+  vector([0, 90], [120, 90], label="$F = -kx - c\\dot{x}$", color="#ef4444")
+}
+```
+
+Key syntax rules at a glance:
+- **Directives first**: `domain` (`core`, `physics`, `math`, `chem`, `bio`, `arch`, `data`, `geo`), `size W H`, `theme`, `padding`, `title`, and `direction`.
+- **Points & coordinates**: write `[x, y]`, `(x, y)`, or bare `x,y` interchangeably.
+- **Inline LaTeX math**: wrap formulas in `$...$` inside any string label (`"$E = mc^2$"`) to compile crisp SVG `<path>` typography via MathJax.
+- **Comments vs Colors**: `# ...` or `// ...` begins a comment when at line start or after whitespace; `"#ef4444"` inside quotes is parsed as a hex color.
+
+Read the complete specification in [DSL Syntax & Parser](/api/dsl-syntax/).
+
+## Web Editor Highlighters (`@aksha-diagrams/web-editor`)
+
+Need syntax highlighting, autocomplete, hover docs, or live linting in a browser editor? The companion **`@aksha-diagrams/web-editor`** package ships first-class `.ad` adapters built from the same canonical language specification:
+
+- **Highlight.js** (`@aksha-diagrams/web-editor/highlightjs`): register `ad` / `aksha` languages with `registerAkshaHighlightJs(hljs)`—highlighting directives, built-in primitives, domains, enum values, hex colors, `$...$` formulas, and comments.
+- **Monaco Editor** (`@aksha-diagrams/web-editor/monaco`): Monarch tokenizer, light/dark themes (`AKSHA_MONACO_DARK_THEME` / `AKSHA_MONACO_LIGHT_THEME`), autocomplete, hover info, signature help, and red/yellow squiggles via `registerAkshaMonaco(monaco)` + `attachAkshaDiagnostics(monaco, model)`.
+- **CodeMirror 6** (`@aksha-diagrams/web-editor/codemirror`): drop-in extension bundle via `akshaCodeMirrorExtension({ StreamLanguage, autocompletion, linter, hoverTooltip, bracketMatching, closeBrackets })`.
+- **Prism.js** (`@aksha-diagrams/web-editor/prism`): tokenizes Markdown/docs snippets via `registerAkshaPrism(Prism)`.
+
+```ts title="highlightjs-setup.ts"
+import hljs from 'highlight.js/lib/core';
+import { registerAkshaHighlightJs } from '@aksha-diagrams/web-editor/highlightjs';
+
+registerAkshaHighlightJs(hljs);
+```
+
+See full copy-paste recipes for **Monaco**, **CodeMirror 6**, **Highlight.js**, and **Prism.js** in the [DSL Syntax & Web Editors guide](/api/dsl-syntax/#web-editor-syntax-highlighters) and [Developer Ecosystem](/integrations/developer-ecosystem/).

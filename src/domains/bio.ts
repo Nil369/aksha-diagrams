@@ -359,24 +359,21 @@ export * from './bioTheme.js';
 export * from './bioAnatomy.js';
 export * from './bioSystems.js';
 export * from './bioPhd.js';
+export * from './anatomy/index.js';
 
 import { drawFigureHeader } from '../core/svgDefs.js';
 import { scopeSvgIds } from '../core/svgFragment.js';
 import { drawSchematicFallback } from '../core/fallback.js';
 import { EBI_ORGAN_ASSETS } from './bioEbiAssets.js';
+import { resolveAnatomyEntry } from './anatomy/manifest.js';
+import { renderAnatomyEntry } from './anatomy/renderer.js';
 import { getBioPalette, isRegionHighlighted, type AnatomyOptions } from './bioTheme.js';
 import {
-  drawDigestiveSystem,
-  drawHumanBrain,
   drawHumanHeart,
   drawReproductiveSystem,
-  drawRespiratorySystem,
 } from './bioAnatomy.js';
 import {
-  drawLymphaticSystem,
-  drawMuscularSystem,
   drawPlantDiagram,
-  drawSkeletalSystem,
 } from './bioSystems.js';
 import {
   drawActionPotential,
@@ -472,62 +469,20 @@ export function drawAnatomy(
   opts: AnatomyOptions = {}
 ): void {
   const key = system.trim().toLowerCase().replace(/[\s_]+/g, '-');
+
   switch (key) {
     case 'heart':
+    case 'human-heart':
     case 'cardiovascular':
     case 'circulatory':
       drawHumanHeart(d, opts);
       return;
-    case 'respiratory':
-    case 'lungs':
-    case 'lung':
-      drawRespiratorySystem(d, opts);
-      return;
-    case 'digestive':
-    case 'gi':
-    case 'gi-tract':
-      drawDigestiveSystem(d, opts);
-      return;
-    case 'brain':
-    case 'nervous':
-      drawHumanBrain(d, opts);
-      return;
     case 'reproductive':
-    case 'female-reproductive':
       drawReproductiveSystem(d, { ...opts, type: 'female' });
       return;
     case 'male-reproductive':
+    case 'human-male-reproductive':
       drawReproductiveSystem(d, { ...opts, type: 'male' });
-      return;
-    case 'skeletal':
-    case 'skeleton':
-      drawSkeletalSystem(d, opts);
-      return;
-    case 'muscular':
-    case 'muscles':
-      drawMuscularSystem(d, opts);
-      return;
-    case 'lymphatic':
-    case 'immune':
-      drawLymphaticSystem(d, opts);
-      return;
-    case 'neuron':
-      drawNeuron(d, opts);
-      return;
-    case 'sarcomere':
-      drawSarcomere(d, opts);
-      return;
-    case 'action-potential':
-      drawActionPotential(d, opts);
-      return;
-    case 'nephron':
-      drawNephron(d, opts);
-      return;
-    case 'kidney':
-    case 'liver':
-    case 'pancreas':
-    case 'gut':
-      drawAnatomogram(d, key, opts);
       return;
     case 'plant-cell':
     case 'animal-cell':
@@ -536,14 +491,21 @@ export function drawAnatomy(
     case 'leaf':
     case 'flower':
     case 'root':
+    case 'photosynthesis':
       drawPlantDiagram(d, { ...opts, type: key === 'plant-cell' ? 'cell' : key });
       return;
-    default:
+    default: {
+      const entry = resolveAnatomyEntry(system);
+      if (entry) {
+        renderAnatomyEntry(d, entry, opts);
+        return;
+      }
       // Graceful schematic node-edge fallback for unknown anatomical sub-structures
       drawSchematicFallback(d, {
         topic: system,
         title: opts.title ?? `${system} — Anatomical Pathway Schematic`,
         subtitle: 'Detailed anatomical plate unavailable; auto-routed schematic fallback',
       });
+    }
   }
 }

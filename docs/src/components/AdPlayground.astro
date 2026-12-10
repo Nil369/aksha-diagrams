@@ -130,6 +130,7 @@ const serializedPresets = presets.map((p) => ({
 <script>
   import { renderMarkdownArticle } from '../lib/renderMarkdownArticle';
   import {
+    bindInteractiveAnatomy,
     exportMarkdownHtmlAsPdf,
     exportSvgAsPng,
     resolveEffectiveTheme,
@@ -196,6 +197,7 @@ const serializedPresets = presets.map((p) => ({
     const alignChips = root.querySelectorAll('.ad-pg-chip');
 
     if (!textarea || !previewEl) return;
+    bindInteractiveAnatomy(previewEl);
 
     let token = 0;
     let timer: number | undefined;
@@ -210,6 +212,7 @@ const serializedPresets = presets.map((p) => ({
         const res = await renderMarkdownArticle(textarea.value, selectedTheme);
         if (id !== token) return;
         previewEl.innerHTML = res.html;
+        bindInteractiveAnatomy(previewEl);
         if (statusEl) {
           statusEl.textContent = `Rendered Markdown + SVG in ${res.elapsedMs} ms`;
         }

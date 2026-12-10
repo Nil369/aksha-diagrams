@@ -1,49 +1,70 @@
 ---
-title: Bubble Plots
-description: 2D quantitative bubble and scatter plots with scaled radii, gridlines, and point labels.
+title: Scatter, Regression & Bubble Plots
+description: 2D scatter plots, linear regression trendlines with R², and multivariate bubble plots (Matplotlib scatter & Seaborn regplot/lmplot parity).
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-Use `bubble(x, y, size, label?, color?)` and `bubblePlot(...)` to plot 3-dimensional data across `x`, `y`, and bubble radius `size`.
+Use `bubble(x, y, size?, label?, color?)` with `scatterPlot(...)` or `bubblePlot(...)` to plot 2D relationships, **OLS regression trendlines with automatic $R^2$**, and size-encoded bubble metrics—replacing **Matplotlib `plt.scatter`** and **Seaborn `sns.scatterplot` / `sns.regplot`**.
+
+## Linear Regression Scatter Plot (`sns.regplot` parity)
+
+Set `regression=true` to fit and overlay an Ordinary Least Squares trendline along with its coefficient of determination ($R^2$):
 
 <Tabs>
   <TabItem label="Live Preview" icon="laptop">
     <AdLivePreview
-      title="Bubble Plot — Live Preview"
-      meta='center width="92%" caption="Fig 1: Product Impact vs Effort"'
-      code={`domain data
-size 600 340
+      title="Scatter + OLS Regression & Bubble Plots"
+      presets={[
+        {
+          id: "regression-scatter",
+          label: "OLS Regression Scatter (Seaborn regplot)",
+          code: `domain data
+size 640 360
+bubble(1.0, 2.3, 8, "S1", "#2563eb")
+bubble(2.1, 4.1, 8, "S2", "#2563eb")
+bubble(3.2, 5.9, 8, "S3", "#2563eb")
+bubble(4.0, 8.4, 8, "S4", "#2563eb")
+bubble(5.1, 9.8, 8, "S5", "#2563eb")
+bubble(6.2, 12.1, 8, "S6", "#2563eb")
+scatterPlot(regression=true, title="Dose vs Response Linear Regression", subtitle="Automatic OLS fit & R² computation", xLabel="Concentration (mM)", yLabel="Fluorescence (AU)")`
+        },
+        {
+          id: "bubble-matrix",
+          label: "3D Bubble Impact Matrix (Matplotlib scatter)",
+          code: `domain data
+size 640 360
 bubble(1.2, 24, 14, "Search")
 bubble(2.6, 58, 28, "Editor")
 bubble(3.8, 42, 19, "PDF")
 bubble(4.5, 76, 34, "Diagrams")
 bubble(2.1, 36, 11, "CLI")
-bubblePlot(title="Feature Impact vs Engineering Effort", xLabel="Effort (weeks)", yLabel="Adoption Score")`}
+bubblePlot(title="Feature Impact vs Engineering Effort", xLabel="Effort (weeks)", yLabel="Adoption Score")`
+        }
+      ]}
+      code={`domain data
+size 640 360
+bubble(1.0, 2.3, 8, "S1", "#2563eb")
+bubble(2.1, 4.1, 8, "S2", "#2563eb")
+bubble(3.2, 5.9, 8, "S3", "#2563eb")
+bubble(4.0, 8.4, 8, "S4", "#2563eb")
+bubble(5.1, 9.8, 8, "S5", "#2563eb")
+bubble(6.2, 12.1, 8, "S6", "#2563eb")
+scatterPlot(regression=true, title="Dose vs Response Linear Regression", subtitle="Automatic OLS fit & R² computation", xLabel="Concentration (mM)", yLabel="Fluorescence (AU)")`}
     />
   </TabItem>
-  <TabItem label="Markdown Fence" icon="seti:markdown">
-````markdown {1, 8} title="bubble-plot.md"
-```ad center width="85%" caption="Fig 1: Product Impact vs Effort"
+  <TabItem label="Inline Matrix Shorthand" icon="seti:markdown">
+```ad {2} title="inline-regression.ad"
 domain data
-size 600 340
-bubble(1.2, 24, 14, "Search")
-bubble(2.6, 58, 28, "Editor")
-bubble(3.8, 42, 19, "PDF")
-bubble(4.5, 76, 34, "Diagrams")
-bubble(2.1, 36, 11, "CLI")
-bubblePlot(title="Feature Impact vs Engineering Effort", xLabel="Effort (weeks)", yLabel="Adoption Score")
+size 640 360
+scatterPlot(
+  points=[[1, 20, 8, "A"], [2.5, 45, 8, "B"], [4, 68, 8, "C"], [5.5, 89, 8, "D"]],
+  regression=true,
+  title="Inline Scatter + Regression",
+  xLabel="X",
+  yLabel="Y"
+)
 ```
-````
   </TabItem>
 </Tabs>
-
-## Inline Matrix Shorthand
-
-You can also pass points inline:
-
-```ad {2} title="inline-bubbles.ad"
-domain data
-bubblePlot(points=[[1, 20, 10, "A"], [2.5, 45, 22, "B"], [4, 30, 16, "C"]], title="Inline Bubbles", xLabel="X", yLabel="Y")
-```

@@ -311,6 +311,80 @@ h1#_top {
   max-width: 100%;
 }
 
+aksha-live-preview:fullscreen {
+  background: var(--sl-color-bg);
+  overflow: auto;
+  padding: 0.75rem;
+}
+
+aksha-live-preview:fullscreen .ad-live-stage {
+  min-height: 76vh;
+}
+
+.ad-anatomy-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--sl-color-hairline);
+  background: rgba(148, 163, 184, 0.08);
+  font-size: 0.78rem;
+  text-align: left;
+}
+
+.ad-anatomy-hud {
+  flex: 1 1 220px;
+  line-height: 1.35;
+}
+
+.ad-anatomy-scientific {
+  font-style: italic;
+  color: var(--sl-color-gray-3);
+}
+
+.ad-anatomy-layer-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+}
+
+.ad-anatomy-desc {
+  color: var(--sl-color-gray-3);
+}
+
+.ad-anatomy-pill {
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--sl-color-hairline);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ad-anatomy-pill.is-active {
+  background: rgba(124, 58, 237, 0.16);
+  border-color: rgba(124, 58, 237, 0.45);
+}
+
+.ad-anatomy-target.is-active-hover .ad-anatomy-hit {
+  fill: rgba(245, 158, 11, 0.28);
+  stroke: #f59e0b;
+  stroke-width: 2;
+}
+
 @media (max-width: 56em) {
   .ad-live-body.has-editor {
     grid-template-columns: 1fr;

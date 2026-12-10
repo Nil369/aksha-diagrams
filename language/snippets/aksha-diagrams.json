@@ -679,9 +679,9 @@
   },
   "Bio: anatomy": {
     "prefix": "anatomy",
-    "description": "[Bio] Renders an anatomical organ or system (falling back to ELK schematic if unknown).",
+    "description": "[Bio] Renders a high-detail anatomical illustration across all 12 human body systems (or ELK schematic fallback if unknown).",
     "body": [
-      "anatomy(\"${1:heart}\")"
+      "anatomy(\"${1:human-heart}\")"
     ]
   },
   "Bio: anatomogram": {
@@ -693,14 +693,14 @@
   },
   "Bio: heart": {
     "prefix": "heart",
-    "description": "[Bio] Renders a detailed Human Heart cross-section or anterior external view.",
+    "description": "[Bio] Renders a detailed Human Heart cross-section, anterior external, posterior, valves, or conduction view.",
     "body": [
       "heart(${1:0}, ${2:0})"
     ]
   },
   "Bio: respiratory": {
     "prefix": "respiratory",
-    "description": "[Bio] Renders the Human Respiratory System (trachea, bronchial tree, lungs, diaphragm).",
+    "description": "[Bio] Renders the Human Respiratory System (upper airway, trachea, bronchial tree, lungs, alveolar gas exchange).",
     "body": [
       "respiratory(${1:0}, ${2:0})"
     ]
@@ -714,7 +714,7 @@
   },
   "Bio: brain": {
     "prefix": "brain",
-    "description": "[Bio] Renders the Human Brain (mid-sagittal cross-section or lateral lobes).",
+    "description": "[Bio] Renders the Human Brain (mid-sagittal cross-section, lateral cortical lobes, lateral atlas, or superior view).",
     "body": [
       "brain(${1:0}, ${2:0})"
     ]
@@ -728,7 +728,7 @@
   },
   "Bio: skeletal": {
     "prefix": "skeletal",
-    "description": "[Bio] Renders the Anterior Human Skeletal System.",
+    "description": "[Bio] Renders the Anterior or Posterior Human Skeletal System.",
     "body": [
       "skeletal(${1:0}, ${2:0})"
     ]
@@ -745,6 +745,34 @@
     "description": "[Bio] Renders the Human Lymphatic & Immune System.",
     "body": [
       "lymphatic(${1:0}, ${2:0})"
+    ]
+  },
+  "Bio: urinary": {
+    "prefix": "urinary",
+    "description": "[Bio] Renders the Human Urinary & Excretory System (kidneys, ureters, bladder, urethra).",
+    "body": [
+      "urinary(\"${1:organ}\")"
+    ]
+  },
+  "Bio: endocrine": {
+    "prefix": "endocrine",
+    "description": "[Bio] Renders the Human Endocrine System (pituitary, thyroid, adrenals, pancreas, gonads).",
+    "body": [
+      "endocrine(\"${1:gland}\")"
+    ]
+  },
+  "Bio: integumentary": {
+    "prefix": "integumentary",
+    "description": "[Bio] Renders the Human Integumentary System (skin cross-section, epidermis, dermis, follicles, glands).",
+    "body": [
+      "integumentary(\"${1:type}\")"
+    ]
+  },
+  "Bio: sensory": {
+    "prefix": "sensory",
+    "description": "[Bio] Renders Human Sensory Organs (eye cross-section, retina, ear anatomy, cochlea, tongue, olfactory epithelium).",
+    "body": [
+      "sensory(\"${1:organ}\")"
     ]
   },
   "Bio: plant": {

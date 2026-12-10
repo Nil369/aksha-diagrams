@@ -1,0 +1,45 @@
+---
+title: Polar Radar, ROC & Forest Plots
+description: Polar multivariate radar charts, multi-classifier ROC/AUC curves, and meta-analysis forest plots with 95% CI intervals.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Beyond everyday Matplotlib and Seaborn plots, `aksha-diagrams` includes built-in primitives for **polar multivariate evaluation (`radarChart`)**, **classifier ROC/AUC curves (`rocCurve`)**, and **clinical meta-analysis (`forestPlot`)**—zero Python runtime required.
+
+<Tabs>
+  <TabItem label="Polar Radar Chart" icon="laptop">
+    <AdLivePreview
+      title="Multivariate Polar Radar Chart"
+      code={`domain data
+size 620 380
+series("Aksha SVG", [96, 94, 98, 92, 95])
+series("Raster PNG", [62, 58, 44, 70, 52])
+radarChart(axes=["Clarity", "Print PDF", "Zoom Scaling", "Theme Sync", "Bundle Size"], title="Vector Diagram Benchmark", subtitle="Polar radar (Matplotlib polar=True equivalent)")`}
+    />
+  </TabItem>
+  <TabItem label="ROC / AUC Curves" icon="laptop">
+    <AdLivePreview
+      title="Multi-Model ROC Curve (Auto AUC)"
+      code={`domain data
+size 600 380
+rocSeries("ViT-Large", [[0,0],[0.03,0.74],[0.10,0.89],[0.25,0.95],[0.6,0.99],[1,1]])
+rocSeries("ResNet-50", [[0,0],[0.08,0.60],[0.22,0.81],[0.45,0.91],[1,1]])
+rocSeries("Logistic", [[0,0],[0.2,0.52],[0.5,0.76],[0.8,0.90],[1,1]])
+rocCurve(title="Diagnostic Classifier ROC", subtitle="Trapezoidal AUC computed automatically per model")`}
+    />
+  </TabItem>
+  <TabItem label="Meta-Analysis Forest" icon="laptop">
+    <AdLivePreview
+      title="Meta-Analysis Forest Plot"
+      code={`domain data
+size 660 350
+study("NEJM 2021", 1.42, 1.08, 1.86, 1.8)
+study("Lancet 2022", 1.68, 1.32, 2.14, 2.6)
+study("JAMA 2023", 1.54, 1.19, 1.99, 2.1)
+study("BMJ 2024", 1.79, 1.36, 2.35, 2.0)
+forestPlot(title="Clinical Trial Meta-Analysis", subtitle="Random-Effects Hazard Ratio (95% CI)", xLabel="Hazard Ratio (HR)", summary=[1.60, 1.38, 1.85])`}
+    />
+  </TabItem>
+</Tabs>

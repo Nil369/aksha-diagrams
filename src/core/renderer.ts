@@ -218,10 +218,23 @@ function parseBioOpts(k: Record<string, DslValue>): AnatomyOptions {
     cy: optNum(k.cy ?? k.y),
     scale: optNum(k.scale),
     showLabels: bool(k.labels ?? k.showLabels, true),
+    labels: Array.isArray(k.labels) ? undefined : k.labels !== undefined ? bool(k.labels, true) : undefined,
     highlight: optStrArray(k.highlight),
     view: str(k.view) as AnatomyOptions['view'],
     chambers: k.chambers !== undefined ? bool(k.chambers, true) : undefined,
     title: str(k.title),
+    detail: str(k.detail) as AnatomyOptions['detail'],
+    labelMode: str(k.labelMode) as AnatomyOptions['labelMode'],
+    terminology: str(k.terminology) as AnatomyOptions['terminology'],
+    layers: optStrArray(k.layers),
+    hideLayers: optStrArray(k.hideLayers),
+    legend: k.legend !== undefined ? bool(k.legend, false) : undefined,
+    attribution: k.attribution !== undefined ? bool(k.attribution, true) : undefined,
+    interactive: k.interactive !== undefined ? bool(k.interactive, true) : undefined,
+    zoomRegion: str(k.zoomRegion ?? k.zoom),
+    trimWhitespace: k.trimWhitespace !== undefined ? bool(k.trimWhitespace, true) : undefined,
+    style: str(k.style) as AnatomyOptions['style'],
+    numberMarkers: k.numberMarkers !== undefined ? bool(k.numberMarkers, false) : undefined,
   };
 }
 
@@ -1351,6 +1364,30 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
       break;
     }
 
+    case 'urinary': {
+      const base = parseBioOpts(k);
+      drawAnatomy(d, str(k.organ ?? k.type ?? a[0]) ?? 'human-urinary-system', base);
+      break;
+    }
+
+    case 'endocrine': {
+      const base = parseBioOpts(k);
+      drawAnatomy(d, str(k.gland ?? k.type ?? a[0]) ?? 'human-endocrine-system', base);
+      break;
+    }
+
+    case 'integumentary': {
+      const base = parseBioOpts(k);
+      drawAnatomy(d, str(k.type ?? a[0]) ?? 'human-skin', base);
+      break;
+    }
+
+    case 'sensory': {
+      const base = parseBioOpts(k);
+      drawAnatomy(d, str(k.organ ?? k.type ?? a[0]) ?? 'human-eye', base);
+      break;
+    }
+
     case 'plant': {
       const base = parseBioOpts(k);
       drawPlantDiagram(d, {
@@ -1940,10 +1977,33 @@ function prepareDiagramOptions(
     raw: meta?.raw ?? options.meta?.raw ?? '',
   };
 
+  const hasAnatomyPlate =
+    mergedMeta.domain === 'bio' &&
+    parsed.commands.some((c) =>
+      [
+        'anatomy',
+        'heart',
+        'respiratory',
+        'digestive',
+        'brain',
+        'reproductive',
+        'skeletal',
+        'muscular',
+        'lymphatic',
+        'urinary',
+        'endocrine',
+        'integumentary',
+        'sensory',
+        'nephron',
+        'neuron',
+        'sarcomere',
+      ].includes(c.name.toLowerCase())
+    );
+
   const renderOpts: RenderOptions = {
-    width: options.width ?? parsed.width ?? 600,
-    height: options.height ?? parsed.height ?? 380,
-    padding: options.padding ?? parsed.padding ?? 24,
+    width: options.width ?? parsed.width ?? (hasAnatomyPlate ? 820 : 600),
+    height: options.height ?? parsed.height ?? (hasAnatomyPlate ? 560 : 380),
+    padding: options.padding ?? parsed.padding ?? (hasAnatomyPlate ? 18 : 24),
     theme: mergedMeta.theme,
     domain: mergedMeta.domain,
     title: mergedMeta.title,

@@ -1,41 +1,62 @@
 ---
-title: Line & Area Charts
-description: Multi-series KPI line charts, shaded area plots, and stacked area charts with Live Preview.
+title: Line, Spline & Area Charts
+description: Multi-series line plots, smooth cubic splines, shaded area charts, and stacked cumulative areas (Matplotlib plot/stackplot & Seaborn lineplot parity).
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-Visualize continuous time-series trends and cumulative compositions using `lineChart(...)` and `stackedArea(...)`.
+Visualize continuous time-series trends and cumulative compositions using `lineChart(...)` and `stackedArea(...)`—replacing **Matplotlib `plt.plot` / `plt.stackplot`** and **Seaborn `sns.lineplot`** with responsive, theme-aware vector SVGs.
 
-## Multi-Series Line Chart
+## Smooth Splines & Shaded Area (`smooth=true`, `area=true`)
+
+Enable `smooth=true` for natural cubic-bezier trend curves, or `area=true` to softly shade under each trajectory:
 
 <Tabs>
   <TabItem label="Live Preview" icon="laptop">
     <AdLivePreview
-      title="KPI Line Chart — Live Preview"
-      meta='center width="92%" caption="Fig 1: Monthly Active Users & Revenue"'
+      title="Line & Smooth Spline Chart — Live Preview"
+      presets={[
+        {
+          id: "smooth-area",
+          label: "Smooth Spline + Area Fill (Seaborn lineplot)",
+          code: `domain data
+size 640 350
+series("Organic", [18, 24, 29, 35, 44, 58])
+series("Referral", [10, 14, 19, 22, 29, 39])
+lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], smooth=true, area=true, title="Smooth Growth Trajectory", subtitle="Natural cubic spline interpolation + translucent area fill", xLabel="Month", yLabel="Users (k)")`
+        },
+        {
+          id: "crisp-line",
+          label: "Multi-Series Polyline (Matplotlib plt.plot)",
+          code: `domain data
+size 640 350
+series("Train Loss", [1.42, 0.91, 0.56, 0.34, 0.22, 0.16])
+series("Val Loss", [1.48, 0.99, 0.64, 0.43, 0.36, 0.33])
+lineChart(x=[1, 5, 10, 15, 20, 25], points=true, title="Training vs Validation Loss", xLabel="Epoch", yLabel="Cross-Entropy")`
+        }
+      ]}
       code={`domain data
-size 600 320
-series("Organic", [18, 24, 29, 35, 42, 54])
-series("Referral", [10, 14, 17, 21, 26, 33])
-lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], title="Growth Trend", xLabel="Month", yLabel="Users (k)")`}
+size 640 350
+series("Organic", [18, 24, 29, 35, 44, 58])
+series("Referral", [10, 14, 19, 22, 29, 39])
+lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], smooth=true, area=true, title="Smooth Growth Trajectory", subtitle="Natural cubic spline interpolation + translucent area fill", xLabel="Month", yLabel="Users (k)")`}
     />
   </TabItem>
   <TabItem label="Markdown Fence" icon="seti:markdown">
 ````markdown {1, 6} title="line-chart.md"
-```ad center width="85%" caption="Fig 1: Monthly Active Users & Revenue"
+```ad center width="85%" caption="Fig 1: Smooth Growth Trajectory"
 domain data
-size 600 320
-series("Organic", [18, 24, 29, 35, 42, 54])
-series("Referral", [10, 14, 17, 21, 26, 33])
-lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], title="Growth Trend", xLabel="Month", yLabel="Users (k)")
+size 640 350
+series("Organic", [18, 24, 29, 35, 44, 58])
+series("Referral", [10, 14, 19, 22, 29, 39])
+lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], smooth=true, area=true, title="Smooth Growth Trajectory", xLabel="Month", yLabel="Users (k)")
 ```
 ````
   </TabItem>
 </Tabs>
 
-## Stacked Area Chart
+## Stacked Area Chart (`plt.stackplot` parity)
 
 <Tabs>
   <TabItem label="Live Preview" icon="laptop">
@@ -43,21 +64,21 @@ lineChart(x=["Jan","Feb","Mar","Apr","May","Jun"], title="Growth Trend", xLabel=
       title="Stacked Area Chart — Live Preview"
       meta='center width="92%" caption="Fig 2: Stacked Revenue Composition"'
       code={`domain data
-size 600 320
-series("Product A", [18, 24, 16, 22, 11, 20, 16, 23])
-series("Product B", [17, 11, 21, 20, 11, 12, 15, 20])
-series("Product C", [20, 10, 14, 24, 21, 10, 20, 22])
-stackedArea(x=[1,2,3,4,5,6,7,8], title="Stacked area: top edge = total", xLabel="Quarter", yLabel="Revenue")`}
+size 640 340
+series("Compute", [18, 24, 22, 26, 29, 31, 35, 38])
+series("Storage", [14, 15, 19, 20, 22, 24, 25, 28])
+series("Inference", [8, 10, 14, 18, 23, 27, 32, 39])
+stackedArea(x=[1,2,3,4,5,6,7,8], title="Stacked Cumulative Revenue", xLabel="Quarter", yLabel="ARR ($M)")`}
     />
   </TabItem>
   <TabItem label="DSL Code" icon="seti:markdown">
 ```ad {7} title="stacked-area.ad"
 domain data
-size 600 320
-series("Product A", [18, 24, 16, 22, 11, 20, 16, 23])
-series("Product B", [17, 11, 21, 20, 11, 12, 15, 20])
-series("Product C", [20, 10, 14, 24, 21, 10, 20, 22])
-stackedArea(x=[1,2,3,4,5,6,7,8], title="Stacked area: top edge = total", xLabel="Quarter", yLabel="Revenue")
+size 640 340
+series("Compute", [18, 24, 22, 26, 29, 31, 35, 38])
+series("Storage", [14, 15, 19, 20, 22, 24, 25, 28])
+series("Inference", [8, 10, 14, 18, 23, 27, 32, 39])
+stackedArea(x=[1,2,3,4,5,6,7,8], title="Stacked Cumulative Revenue", xLabel="Quarter", yLabel="ARR ($M)")
 ```
   </TabItem>
 </Tabs>

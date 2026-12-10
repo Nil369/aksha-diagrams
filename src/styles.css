@@ -90,6 +90,77 @@
   font-style: italic;
 }
 
+.ad-anatomy-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--ad-border, rgba(148, 163, 184, 0.28));
+  background: var(--ad-surface, rgba(148, 163, 184, 0.08));
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.ad-anatomy-hud {
+  flex: 1 1 240px;
+  color: var(--ad-fg, inherit);
+  line-height: 1.35;
+}
+
+.ad-anatomy-scientific {
+  font-style: italic;
+  color: var(--ad-muted, #64748b);
+}
+
+.ad-anatomy-layer-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: rgba(59, 130, 246, 0.14);
+  color: #3b82f6;
+}
+
+.ad-anatomy-desc {
+  color: var(--ad-muted, #64748b);
+}
+
+.ad-anatomy-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ad-anatomy-pill {
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--ad-border, rgba(148, 163, 184, 0.35));
+  background: transparent;
+  color: var(--ad-fg, inherit);
+  cursor: pointer;
+}
+
+.ad-anatomy-pill.is-active {
+  background: rgba(124, 58, 237, 0.14);
+  border-color: rgba(124, 58, 237, 0.45);
+}
+
+.ad-anatomy-target.is-active-hover .ad-anatomy-hit {
+  fill: rgba(245, 158, 11, 0.28);
+  stroke: #f59e0b;
+  stroke-width: 2;
+}
+
 .ad-error {
   border: 1px dashed var(--ad-danger, #dc2626);
   border-radius: 6px;

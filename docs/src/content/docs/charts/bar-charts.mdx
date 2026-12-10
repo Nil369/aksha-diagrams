@@ -1,14 +1,14 @@
 ---
-title: Bar & Grouped Bar Charts
-description: Single-series, grouped multi-series, and stacked vertical bar charts in aksha-diagrams with Live Preview.
+title: Bar, Grouped & Stacked Charts
+description: Single-series, grouped multi-series, value-annotated, and stacked bar charts in aksha-diagrams (Matplotlib bar / Seaborn barplot parity).
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import AdLivePreview from '../../../components/AdLivePreview.astro';
 
-Create single-series, grouped, or stacked bar charts inside ```` ```ad ```` fences using `series(...)` and `barChart(...)`.
+Create single-series, grouped, value-labeled, or stacked categorical bar charts inside ```` ```ad ```` fences using `series(...)` and `barChart(...)`—matching **Matplotlib `plt.bar`** and **Seaborn `sns.barplot`** with Tufte-style despined axes, soft vector gradients, automatic legends, and native LaTeX labels.
 
-## Grouped Bar Chart
+## Grouped Bar Chart with Value Labels
 
 <Tabs>
   <TabItem label="Live Preview" icon="laptop">
@@ -16,30 +16,30 @@ Create single-series, grouped, or stacked bar charts inside ```` ```ad ```` fenc
       title="Grouped Bar Chart — Live Preview"
       meta='center width="92%" caption="Fig 1: Quarterly Product Sales"'
       code={`domain data
-size 600 340
-series("Product A", [50, 45, 62, 45])
-series("Product B", [65, 37, 53, 53])
-series("Product C", [74, 31, 51, 70])
-barChart(categories=["Q1", "Q2", "Q3", "Q4"], title="Grouped Bar Chart", yLabel="Sales (units)")`}
+size 640 360
+series("Model A", [50, 45, 62, 48])
+series("Model B", [65, 52, 58, 71])
+series("Model C", [74, 41, 67, 82])
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], values=true, title="Grouped Benchmark Comparison", subtitle="Matplotlib plt.bar / Seaborn barplot equivalent", yLabel="Throughput (req/s)")`}
     />
   </TabItem>
   <TabItem label="Markdown Fence" icon="seti:markdown">
-````markdown {1, 4-7} title="grouped-bars.md"
+````markdown {1, 7} title="grouped-bars.md"
 ```ad center width="85%" caption="Fig 1: Quarterly Product Sales"
 domain data
-size 600 340
-series("Product A", [50, 45, 62, 45])
-series("Product B", [65, 37, 53, 53])
-series("Product C", [74, 31, 51, 70])
-barChart(categories=["Q1", "Q2", "Q3", "Q4"], title="Grouped Bar Chart", yLabel="Sales (units)")
+size 640 360
+series("Model A", [50, 45, 62, 48])
+series("Model B", [65, 52, 58, 71])
+series("Model C", [74, 41, 67, 82])
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], values=true, title="Grouped Benchmark Comparison", yLabel="Throughput (req/s)")
 ```
 ````
   </TabItem>
 </Tabs>
 
-## Stacked Bar Chart
+## Stacked & Custom-Palette Bar Chart
 
-Set `stacked=true` on `barChart(...)` to stack series vertically per category:
+Set `stacked=true` on `barChart(...)` to stack series cumulatively per category, and optionally customize colors via `colors=[...]`:
 
 <Tabs>
   <TabItem label="Live Preview" icon="laptop">
@@ -47,21 +47,21 @@ Set `stacked=true` on `barChart(...)` to stack series vertically per category:
       title="Stacked Bar Chart — Live Preview"
       meta='center width="92%" caption="Fig 2: Stacked Regional Revenue"'
       code={`domain data
-size 600 340
-series("North", [32, 38, 41, 46])
+size 640 360
+series("North America", [32, 38, 41, 46])
 series("Europe", [24, 29, 34, 38])
 series("APAC", [18, 22, 28, 35])
-barChart(categories=["Q1", "Q2", "Q3", "Q4"], stacked=true, title="Stacked Bar Chart", yLabel="Revenue ($M)")`}
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], stacked=true, colors=["#7c3aed", "#0ea5e9", "#10b981"], title="Stacked Regional Revenue", yLabel="Revenue ($M)")`}
     />
   </TabItem>
   <TabItem label="DSL Code" icon="seti:markdown">
 ```ad {6} title="stacked-bars.ad"
 domain data
-size 600 340
-series("North", [32, 38, 41, 46])
+size 640 360
+series("North America", [32, 38, 41, 46])
 series("Europe", [24, 29, 34, 38])
 series("APAC", [18, 22, 28, 35])
-barChart(categories=["Q1", "Q2", "Q3", "Q4"], stacked=true, title="Stacked Bar Chart", yLabel="Revenue ($M)")
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], stacked=true, colors=["#7c3aed", "#0ea5e9", "#10b981"], title="Stacked Regional Revenue", yLabel="Revenue ($M)")
 ```
   </TabItem>
 </Tabs>

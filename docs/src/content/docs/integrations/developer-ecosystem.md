@@ -20,7 +20,7 @@ Every `.ad` script supports:
 
 ## 3. Available Keywords & Primitives
 
-All 128 primitives (plus aliases) in `src/core/renderer.ts` are cataloged in `language/specification/primitives.json`. See the [Domain API & AI Reference](/api/domains-reference/) and [DSL Syntax & Parser](/api/dsl-syntax/) pages for per-domain command tables.
+All 132 primitives (plus aliases) in `src/core/renderer.ts` are cataloged in `language/specification/primitives.json`. See the [Domain API & AI Reference](/api/domains-reference/) and [DSL Syntax & Parser](/api/dsl-syntax/) pages for per-domain command tables.
 
 ## 4. Syntax Highlighting
 

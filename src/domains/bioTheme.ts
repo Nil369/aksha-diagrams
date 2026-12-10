@@ -49,9 +49,49 @@ export interface AnatomyOptions {
    * - Brain: `'sagittal'` (mid-sagittal cutaway, default) or `'lobes'` (lateral cortical lobes)
    * - Muscular: `'anterior'` (default) or `'posterior'` / `'back'` (posterior muscle atlas via `body-muscles`)
    */
-  view?: 'cross-section' | 'external' | 'sagittal' | 'lobes' | 'anterior' | 'posterior' | 'front' | 'back';
+  view?:
+    | 'cross-section'
+    | 'external'
+    | 'sagittal'
+    | 'lobes'
+    | 'anterior'
+    | 'posterior'
+    | 'front'
+    | 'back'
+    | 'coronal'
+    | 'lateral'
+    | 'superior'
+    | 'full'
+    | 'alveoli'
+    | 'valves'
+    | 'conduction'
+    | (string & {});
   /** Shorthand for Heart view: `true` renders 4-chamber cross-section (default), `false` renders external view. */
   chambers?: boolean;
+  /** Anatomical detail level (`'high'`, `'medium'`, `'schematic'`). */
+  detail?: 'high' | 'medium' | 'schematic';
+  /** Labeling mode (`'callout'`, `'numbered'`, `'both'`, `'internal'`, `'legend'`). */
+  labelMode?: 'callout' | 'numbered' | 'both' | 'internal' | 'legend';
+  /** Terminology preference (`'common'`, `'scientific'`, `'both'`). */
+  terminology?: 'common' | 'scientific' | 'both';
+  /** Filter displayed structure labels/layers to matching IDs. */
+  layers?: string[];
+  /** Hide specific layers or structure labels by layer/ID. */
+  hideLayers?: string[];
+  /** Render numbered legend panel at side/bottom. */
+  legend?: boolean;
+  /** Display source & license attribution footer (default `true`). */
+  attribution?: boolean;
+  /** Add interactive metadata & hover targets (default `true`). */
+  interactive?: boolean;
+  /** Zoom into a specific structure or region ID (e.g. `'nephron'`, `'aorta'`, `'cochlea'`). */
+  zoomRegion?: string;
+  /** Automatically trim excess whitespace around anatomical artwork (default `true`). */
+  trimWhitespace?: boolean;
+  /** Rendering style (`'atlas'` = realistic full color, `'themed'` = theme tint, `'blueprint'` = cyan linework). */
+  style?: 'atlas' | 'themed' | 'blueprint';
+  /** Use numbered circle badges on structures (`labelMode='numbered'` shorthand). */
+  numberMarkers?: boolean;
 }
 
 /**

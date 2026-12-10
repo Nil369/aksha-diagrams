@@ -1336,10 +1336,10 @@
       "domain": "bio",
       "aliases": [],
       "isFullCanvas": true,
-      "description": "Renders an anatomical organ or system (falling back to ELK schematic if unknown).",
+      "description": "Renders a high-detail anatomical illustration across all 12 human body systems (or ELK schematic fallback if unknown).",
       "args": ["system"],
       "params": {
-        "system": { "type": "string", "aliases": ["type"], "default": "heart" },
+        "system": { "type": "string", "aliases": ["type"], "default": "human-heart" },
         "cx": { "type": "number", "aliases": ["x"] },
         "cy": { "type": "number", "aliases": ["y"] },
         "scale": { "type": "number" },
@@ -1347,9 +1347,21 @@
         "highlight": { "type": "array" },
         "view": { "type": "enum", "enum": "AnatomyView" },
         "chambers": { "type": "boolean" },
-        "title": { "type": "string" }
+        "title": { "type": "string" },
+        "detail": { "type": "enum", "enum": "AnatomyDetail", "default": "high" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode", "default": "callout" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology", "default": "common" },
+        "layers": { "type": "array" },
+        "hideLayers": { "type": "array" },
+        "legend": { "type": "boolean", "default": false },
+        "attribution": { "type": "boolean", "default": true },
+        "interactive": { "type": "boolean", "default": true },
+        "zoomRegion": { "type": "string", "aliases": ["zoom"] },
+        "trimWhitespace": { "type": "boolean", "default": true },
+        "style": { "type": "enum", "enum": "AnatomyStyle", "default": "atlas" },
+        "numberMarkers": { "type": "boolean", "default": false }
       },
-      "example": "anatomy(\"heart\", chambers=true, highlight=[\"aorta\"])"
+      "example": "anatomy(\"human-urinary-system\", view=\"anterior\", labels=true, detail=\"high\")"
     },
     {
       "name": "anatomogram",
@@ -1374,7 +1386,7 @@
       "domain": "bio",
       "aliases": [],
       "isFullCanvas": true,
-      "description": "Renders a detailed Human Heart cross-section or anterior external view.",
+      "description": "Renders a detailed Human Heart cross-section, anterior external, posterior, valves, or conduction view.",
       "args": ["cx", "cy"],
       "params": {
         "cx": { "type": "number", "aliases": ["x"] },
@@ -1382,7 +1394,12 @@
         "scale": { "type": "number" },
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
         "chambers": { "type": "boolean" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "legend": { "type": "boolean" },
+        "style": { "type": "enum", "enum": "AnatomyStyle" },
         "title": { "type": "string" }
       },
       "example": "heart(chambers=true, title=\"Human Heart\")"
@@ -1392,7 +1409,7 @@
       "domain": "bio",
       "aliases": [],
       "isFullCanvas": true,
-      "description": "Renders the Human Respiratory System (trachea, bronchial tree, lungs, diaphragm).",
+      "description": "Renders the Human Respiratory System (upper airway, trachea, bronchial tree, lungs, alveolar gas exchange).",
       "args": ["cx", "cy"],
       "params": {
         "cx": { "type": "number", "aliases": ["x"] },
@@ -1400,6 +1417,10 @@
         "scale": { "type": "number" },
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "legend": { "type": "boolean" },
         "title": { "type": "string" }
       },
       "example": "respiratory(title=\"Human Respiratory System\")"
@@ -1417,6 +1438,10 @@
         "scale": { "type": "number" },
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "legend": { "type": "boolean" },
         "title": { "type": "string" }
       },
       "example": "digestive(title=\"Human Digestive System\")"
@@ -1426,7 +1451,7 @@
       "domain": "bio",
       "aliases": [],
       "isFullCanvas": true,
-      "description": "Renders the Human Brain (mid-sagittal cross-section or lateral lobes).",
+      "description": "Renders the Human Brain (mid-sagittal cross-section, lateral cortical lobes, lateral atlas, or superior view).",
       "args": ["cx", "cy"],
       "params": {
         "cx": { "type": "number", "aliases": ["x"] },
@@ -1435,6 +1460,8 @@
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
         "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
         "title": { "type": "string" }
       },
       "example": "brain(view=\"lobes\", title=\"Cortical Lobes\")"
@@ -1453,6 +1480,9 @@
         "scale": { "type": "number" },
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
         "title": { "type": "string" }
       },
       "example": "reproductive(type=\"female\", title=\"Female Reproductive System\")"
@@ -1462,7 +1492,7 @@
       "domain": "bio",
       "aliases": [],
       "isFullCanvas": true,
-      "description": "Renders the Anterior Human Skeletal System.",
+      "description": "Renders the Anterior or Posterior Human Skeletal System.",
       "args": ["cx", "cy"],
       "params": {
         "cx": { "type": "number", "aliases": ["x"] },
@@ -1470,6 +1500,11 @@
         "scale": { "type": "number" },
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "layers": { "type": "array" },
+        "legend": { "type": "boolean" },
         "title": { "type": "string" }
       },
       "example": "skeletal(title=\"Human Skeletal System\")"
@@ -1488,6 +1523,10 @@
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
         "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "layers": { "type": "array" },
+        "legend": { "type": "boolean" },
         "title": { "type": "string" }
       },
       "example": "muscular(view=\"anterior\", title=\"Human Muscular System\")"
@@ -1505,9 +1544,85 @@
         "scale": { "type": "number" },
         "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
         "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
         "title": { "type": "string" }
       },
       "example": "lymphatic(title=\"Human Lymphatic System\")"
+    },
+    {
+      "name": "urinary",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Human Urinary & Excretory System (kidneys, ureters, bladder, urethra).",
+      "args": ["organ"],
+      "params": {
+        "organ": { "type": "string", "aliases": ["type"] },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "legend": { "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "example": "urinary(title=\"Human Urinary System\")"
+    },
+    {
+      "name": "endocrine",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Human Endocrine System (pituitary, thyroid, adrenals, pancreas, gonads).",
+      "args": ["gland"],
+      "params": {
+        "gland": { "type": "string", "aliases": ["type"] },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "title": { "type": "string" }
+      },
+      "example": "endocrine(title=\"Human Endocrine System\")"
+    },
+    {
+      "name": "integumentary",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders the Human Integumentary System (skin cross-section, epidermis, dermis, follicles, glands).",
+      "args": ["type"],
+      "params": {
+        "type": { "type": "string" },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "title": { "type": "string" }
+      },
+      "example": "integumentary(title=\"Human Skin Cross-Section\")"
+    },
+    {
+      "name": "sensory",
+      "domain": "bio",
+      "aliases": [],
+      "isFullCanvas": true,
+      "description": "Renders Human Sensory Organs (eye cross-section, retina, ear anatomy, cochlea, tongue, olfactory epithelium).",
+      "args": ["organ"],
+      "params": {
+        "organ": { "type": "string", "aliases": ["type"] },
+        "labels": { "type": "boolean", "aliases": ["showLabels"], "default": true },
+        "highlight": { "type": "array" },
+        "view": { "type": "enum", "enum": "AnatomyView" },
+        "labelMode": { "type": "enum", "enum": "AnatomyLabelMode" },
+        "terminology": { "type": "enum", "enum": "AnatomyTerminology" },
+        "title": { "type": "string" }
+      },
+      "example": "sensory(\"human-eye\", title=\"Human Eye Cross-Section\")"
     },
     {
       "name": "plant",

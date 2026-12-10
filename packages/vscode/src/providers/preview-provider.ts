@@ -428,6 +428,40 @@ export class AkshaPreviewManager implements vscode.Disposable {
       font-size: 12px;
       color: var(--muted);
     }
+    .anatomy-hud {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 25;
+      max-width: min(560px, calc(100vw - 28px));
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--fg);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      display: none;
+    }
+    .anatomy-hud.is-visible { display: block; }
+    .anatomy-hud em { color: var(--muted); margin-left: 4px; }
+    .anatomy-hud .hud-layer {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      text-transform: uppercase;
+      background: rgba(59,130,246,0.18);
+      color: #60a5fa;
+    }
+    .ad-anatomy-target.is-active-hover .ad-anatomy-hit {
+      fill: rgba(245, 158, 11, 0.28);
+      stroke: #f59e0b;
+      stroke-width: 2;
+    }
   </style>
 </head>
 <body>
@@ -438,11 +472,13 @@ export class AkshaPreviewManager implements vscode.Disposable {
       <select id="themeSelect" aria-label="Preview Theme">${themeOptions}</select>
     </div>
     <div class="toolbar-group">
+      <button type="button" id="toggleLabelsBtn" title="Toggle Anatomical Labels" style="display:none;">Labels: On</button>
       <button type="button" id="zoomOutBtn" title="Zoom Out">-</button>
       <span class="zoom-readout" id="zoomLabel">100%</span>
       <button type="button" id="zoomInBtn" title="Zoom In">+</button>
       <button type="button" id="fitBtn" title="Fit to Screen">Fit</button>
       <button type="button" id="resetBtn" title="Reset Zoom & Pan">100%</button>
+      <button type="button" id="fullscreenBtn" title="Toggle Fullscreen">Fullscreen</button>
       <button type="button" id="refreshBtn" title="Refresh Preview">Refresh</button>
       <button type="button" id="exportPngBtn" title="Export PNG">Export PNG</button>
       <button type="button" class="primary" id="exportBtn" title="Export SVG">Export SVG</button>
@@ -451,6 +487,7 @@ export class AkshaPreviewManager implements vscode.Disposable {
   ${diagHtml}
   <main class="viewport" id="viewport">
     <div class="stage" id="stage">${svg}</div>
+    <div class="anatomy-hud" id="anatomyHud"></div>
   </main>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
@@ -496,9 +533,91 @@ export class AkshaPreviewManager implements vscode.Disposable {
       panY = 0;
       applyTransform();
     });
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
     document.getElementById('refreshBtn').addEventListener('click', () => {
       vscode.postMessage({ type: 'refresh' });
     });
+
+    // Interactive Anatomy HUD & Label Toggle
+    const toggleLabelsBtn = document.getElementById('toggleLabelsBtn');
+    const anatomyHud = document.getElementById('anatomyHud');
+    const svgRoot = stage.querySelector('svg');
+    const hasAnatomy = Boolean(svgRoot && svgRoot.querySelector('.ad-anatomy-root'));
+    if (hasAnatomy && svgRoot && toggleLabelsBtn && anatomyHud) {
+      let labelsOn = true;
+      let pinnedId = null;
+      toggleLabelsBtn.style.display = '';
+      anatomyHud.textContent = 'Hover or click an anatomical structure to inspect';
+      anatomyHud.classList.add('is-visible');
+
+      toggleLabelsBtn.addEventListener('click', () => {
+        labelsOn = !labelsOn;
+        toggleLabelsBtn.textContent = labelsOn ? 'Labels: On' : 'Labels: Off';
+        svgRoot.querySelectorAll('.ad-anatomy-callouts, .ad-anatomy-legend, .ad-bio-callout').forEach((el) => {
+          el.style.display = labelsOn ? '' : 'none';
+        });
+      });
+
+      const showStructure = (id) => {
+        svgRoot.querySelectorAll('[data-structure-id]').forEach((el) => {
+          const sid = el.getAttribute('data-structure-id');
+          const match = Boolean(id && sid === id);
+          el.classList.toggle('is-active-hover', match);
+          el.style.opacity = id ? (match ? '1' : '0.4') : '';
+        });
+        if (!id) {
+          anatomyHud.textContent = 'Hover or click an anatomical structure to inspect';
+          return;
+        }
+        const m = svgRoot.querySelector('[data-structure-id="' + CSS.escape(id) + '"]');
+        if (!m) return;
+        const lbl = m.getAttribute('data-label') || id;
+        const sci = m.getAttribute('data-scientific');
+        const layer = m.getAttribute('data-layer');
+        const desc = m.getAttribute('data-description');
+        anatomyHud.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = lbl;
+        anatomyHud.appendChild(strong);
+        if (sci && sci !== lbl) {
+          const em = document.createElement('em');
+          em.textContent = '(' + sci + ')';
+          anatomyHud.appendChild(em);
+        }
+        if (layer) {
+          const tag = document.createElement('span');
+          tag.className = 'hud-layer';
+          tag.textContent = layer;
+          anatomyHud.appendChild(tag);
+        }
+        if (desc) {
+          anatomyHud.appendChild(document.createTextNode(' — ' + desc));
+        }
+      };
+
+      svgRoot.addEventListener('mouseover', (e) => {
+        if (pinnedId) return;
+        const target = e.target && e.target.closest ? e.target.closest('[data-structure-id]') : null;
+        if (target) showStructure(target.getAttribute('data-structure-id'));
+      });
+      svgRoot.addEventListener('mouseleave', () => {
+        if (!pinnedId) showStructure(null);
+      });
+      svgRoot.addEventListener('click', (e) => {
+        const target = e.target && e.target.closest ? e.target.closest('[data-structure-id]') : null;
+        if (!target) { pinnedId = null; showStructure(null); return; }
+        const id = target.getAttribute('data-structure-id');
+        pinnedId = pinnedId === id ? null : id;
+        showStructure(pinnedId);
+      });
+    }
+    window.addEventListener('resize', fitToScreen);
     document.getElementById('exportBtn').addEventListener('click', () => {
       vscode.postMessage({ type: 'exportSvg' });
     });

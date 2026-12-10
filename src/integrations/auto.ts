@@ -3,6 +3,7 @@ import { escapeHtml, parseFenceMeta } from '../core/layout.js';
 import { parseAdScript } from '../core/parser.js';
 import { renderAd, renderAdSync } from '../core/renderer.js';
 import type { RenderOptions, RenderResult } from '../types.js';
+import { attachAnatomyInteractivity } from './anatomyInteractive.js';
 
 export interface AutoRenderOptions extends RenderOptions {
   /**
@@ -63,6 +64,7 @@ export async function renderAll(options: AutoRenderOptions = {}): Promise<Render
         const preParent = el.parentElement?.tagName.toLowerCase() === 'pre' ? el.parentElement : null;
         const target = preParent ?? el;
         target.replaceWith(figure);
+        attachAnatomyInteractivity(figure);
       }
       results.push(res);
     } catch (err) {
@@ -105,4 +107,4 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   }
 }
 
-export { AkshaDiagram, parseAdScript, parseFenceMeta, renderAd, renderAdSync };
+export { AkshaDiagram, attachAnatomyInteractivity, parseAdScript, parseFenceMeta, renderAd, renderAdSync };

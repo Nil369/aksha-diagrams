@@ -1,0 +1,57 @@
+---
+title: Violin, Box & Swarm Plots
+description: Gaussian KDE violin distributions, interquartile range (IQR) boxplots, whiskers, and jittered swarm observations (Seaborn violinplot + boxplot + swarmplot parity).
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import AdLivePreview from '../../../components/AdLivePreview.astro';
+
+Combine **Seaborn `violinplot`**, **`boxplot`**, and **`swarmplot`** into a single clean vector figure using `violinPlot(...)` or its alias `boxPlot(...)`. Toggle inner IQR boxes (`box=true`), raw jittered points (`points=true`), or asymmetric split half-violins (`half=true`).
+
+## Violin + Box + Swarm Comparison
+
+<Tabs>
+  <TabItem label="Live Preview" icon="laptop">
+    <AdLivePreview
+      title="Violin, Box & Swarm Plots — Live Preview"
+      presets={[
+        {
+          id: "full-violin",
+          label: "Violin + IQR Box + Swarm Points",
+          code: `domain data
+size 640 360
+series("Placebo", [12, 14, 15, 16, 17, 13, 15, 14, 18])
+series("Dose 50mg", [19, 21, 23, 20, 22, 24, 21, 25, 22])
+series("Dose 150mg", [25, 28, 27, 30, 26, 29, 31, 28, 32])
+violinPlot(box=true, points=true, title="Biomarker Efficacy Across Cohorts", subtitle="Silverman KDE + 25–75% IQR box + raw cohort observations", yLabel="Biomarker Concentration (ng/mL)")`
+        },
+        {
+          id: "half-violin",
+          label: "Raincloud Half-Violin + Swarm",
+          code: `domain data
+size 640 360
+series("Baseline", [42, 45, 48, 44, 51, 46, 43, 47])
+series("Post-Op", [58, 62, 65, 60, 68, 63, 59, 64])
+series("Follow-up", [71, 74, 78, 72, 76, 75, 79, 73])
+violinPlot(half=true, box=true, points=true, title="Raincloud Longitudinal Recovery", subtitle="Asymmetric split half-violin density + individual subjects", yLabel="Mobility Index")`
+        }
+      ]}
+      code={`domain data
+size 640 360
+series("Placebo", [12, 14, 15, 16, 17, 13, 15, 14, 18])
+series("Dose 50mg", [19, 21, 23, 20, 22, 24, 21, 25, 22])
+series("Dose 150mg", [25, 28, 27, 30, 26, 29, 31, 28, 32])
+violinPlot(box=true, points=true, title="Biomarker Efficacy Across Cohorts", subtitle="Silverman KDE + 25–75% IQR box + raw cohort observations", yLabel="Biomarker Concentration (ng/mL)")`}
+    />
+  </TabItem>
+  <TabItem label="DSL Code" icon="seti:markdown">
+```ad {6} title="violin-swarm.ad"
+domain data
+size 640 360
+series("Placebo", [12, 14, 15, 16, 17, 13, 15, 14, 18])
+series("Dose 50mg", [19, 21, 23, 20, 22, 24, 21, 25, 22])
+series("Dose 150mg", [25, 28, 27, 30, 26, 29, 31, 28, 32])
+violinPlot(box=true, points=true, title="Biomarker Efficacy Across Cohorts", yLabel="Concentration")
+```
+  </TabItem>
+</Tabs>

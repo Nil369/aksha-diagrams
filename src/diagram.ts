@@ -258,6 +258,14 @@ export interface BiologyNamespace {
   muscular: (opts?: AnatomyOptions) => AkshaDiagram;
   /** Renders the Human Lymphatic & Immune System. */
   lymphatic: (opts?: AnatomyOptions) => AkshaDiagram;
+  /** Renders the Human Urinary & Excretory System (kidneys, ureters, bladder, urethra). */
+  urinary: (opts?: AnatomyOptions) => AkshaDiagram;
+  /** Renders the Human Endocrine System (pituitary, thyroid, adrenals, pancreas, gonads). */
+  endocrine: (opts?: AnatomyOptions) => AkshaDiagram;
+  /** Renders Human Skin cross-section (Integumentary system). */
+  integumentary: (opts?: AnatomyOptions) => AkshaDiagram;
+  /** Renders Human Sensory Organs (Eye, Ear, Olfactory, Tongue). */
+  sensory: (opts?: AnatomyOptions) => AkshaDiagram;
   /** Renders Botanical & Cellular diagrams (`'cell' | 'animal-cell' | 'cell-comparison' | 'leaf' | 'flower' | 'root' | 'photosynthesis'`). */
   plant: (typeOrOpts?: PlantDiagramOptions['type'] | PlantDiagramOptions, opts?: PlantDiagramOptions) => AkshaDiagram;
   /** Renders a Multipolar Neuron & Chemical Synapse inset. */
@@ -419,6 +427,10 @@ export class AkshaDiagram extends BaseDiagram {
         skeletal: (opts) => this.skeletal(opts),
         muscular: (opts) => this.muscular(opts),
         lymphatic: (opts) => this.lymphatic(opts),
+        urinary: (opts) => this.urinary(opts),
+        endocrine: (opts) => this.endocrine(opts),
+        integumentary: (opts) => this.integumentary(opts),
+        sensory: (opts) => this.sensory(opts),
         plant: (typeOrOpts, opts) =>
           typeof typeOrOpts === 'string'
             ? this.plant({ ...(opts ?? {}), type: typeOrOpts })
@@ -1100,6 +1112,30 @@ export class AkshaDiagram extends BaseDiagram {
   /** Draws the Human Lymphatic & Immune System. */
   public lymphatic(opts?: AnatomyOptions): this {
     drawLymphaticSystem(this, opts);
+    return this;
+  }
+
+  /** Draws the Human Urinary & Excretory System. */
+  public urinary(opts?: AnatomyOptions): this {
+    drawAnatomy(this, 'human-urinary-system', opts);
+    return this;
+  }
+
+  /** Draws the Human Endocrine System. */
+  public endocrine(opts?: AnatomyOptions): this {
+    drawAnatomy(this, 'human-endocrine-system', opts);
+    return this;
+  }
+
+  /** Draws the Human Skin & Integumentary System. */
+  public integumentary(opts?: AnatomyOptions): this {
+    drawAnatomy(this, 'human-skin', opts);
+    return this;
+  }
+
+  /** Draws Human Sensory Organs (Eye default, or pass `{ view: 'ear' }` / use `anatomy('human-ear')`). */
+  public sensory(opts?: AnatomyOptions): this {
+    drawAnatomy(this, 'human-eye', opts);
     return this;
   }
 

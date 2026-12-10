@@ -705,3 +705,135 @@ export function exportFigureAsPdf(options: PdfExportOptions): void {
     documentTitle: options.articleTitle ?? options.documentTitle,
   });
 }
+
+/**
+ * Exports a clean standalone `<svg>` document file (no JS needed).
+ */
+export function exportSvgFile(svgEl: SVGSVGElement, filename = 'aksha-diagram.svg'): void {
+  const clone = svgEl.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const content = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([content], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Attaches hover/click anatomy inspection HUD + label toggle inside Astro preview containers.
+ */
+export function bindInteractiveAnatomy(container: HTMLElement): void {
+  const svgs = Array.from(container.querySelectorAll('svg')).filter(
+    (s) => Boolean(s.querySelector('.ad-anatomy-root')) && s.dataset.anatomyInteractive !== 'true'
+  );
+
+  for (const svg of svgs) {
+    svg.dataset.anatomyInteractive = 'true';
+    const fig = svg.closest('.ad-figure') ?? svg.parentElement;
+    if (!fig) continue;
+
+    let hud = fig.querySelector('.ad-anatomy-inspector') as HTMLElement | null;
+    if (!hud) {
+      hud = document.createElement('div');
+      hud.className = 'ad-anatomy-inspector';
+      const readout = document.createElement('div');
+      readout.className = 'ad-anatomy-hud';
+      readout.textContent = 'Hover or click any anatomical structure to inspect scientific terminology';
+      hud.appendChild(readout);
+
+      const ctrl = document.createElement('div');
+      ctrl.className = 'ad-anatomy-controls';
+
+      let labelsOn = true;
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'ad-anatomy-pill is-active';
+      toggleBtn.textContent = 'Labels: On';
+      toggleBtn.addEventListener('click', () => {
+        labelsOn = !labelsOn;
+        toggleBtn.textContent = labelsOn ? 'Labels: On' : 'Labels: Off';
+        toggleBtn.classList.toggle('is-active', labelsOn);
+        svg
+          .querySelectorAll('.ad-anatomy-callouts, .ad-anatomy-legend, .ad-bio-callout')
+          .forEach((node) => {
+            (node as SVGElement).style.display = labelsOn ? '' : 'none';
+          });
+      });
+      ctrl.appendChild(toggleBtn);
+      hud.appendChild(ctrl);
+
+      const caption = fig.querySelector('.ad-caption');
+      if (caption) fig.insertBefore(hud, caption);
+      else fig.appendChild(hud);
+    }
+
+    const readout = hud.querySelector('.ad-anatomy-hud') as HTMLElement | null;
+    let pinnedId: string | null = null;
+
+    const highlight = (id: string | null) => {
+      svg.querySelectorAll('[data-structure-id]').forEach((el) => {
+        const sid = el.getAttribute('data-structure-id');
+        const active = Boolean(id && sid === id);
+        el.classList.toggle('is-active-hover', active);
+        (el as SVGElement).style.opacity = id ? (active ? '1' : '0.42') : '';
+      });
+      if (!readout) return;
+      if (!id) {
+        readout.textContent = 'Hover or click any anatomical structure to inspect scientific terminology';
+        return;
+      }
+      const match = svg.querySelector(`[data-structure-id="${CSS.escape(id)}"]`);
+      const label = match?.getAttribute('data-label') ?? id;
+      const sci = match?.getAttribute('data-scientific');
+      const layer = match?.getAttribute('data-layer');
+      const desc = match?.getAttribute('data-description');
+      readout.innerHTML = '';
+      const strong = document.createElement('strong');
+      strong.textContent = label;
+      readout.appendChild(strong);
+      if (sci && sci !== label) {
+        const em = document.createElement('span');
+        em.className = 'ad-anatomy-scientific';
+        em.textContent = ` (${sci})`;
+        readout.appendChild(em);
+      }
+      if (layer) {
+        const tag = document.createElement('span');
+        tag.className = 'ad-anatomy-layer-tag';
+        tag.textContent = layer;
+        readout.appendChild(tag);
+      }
+      if (desc) {
+        const dspan = document.createElement('span');
+        dspan.className = 'ad-anatomy-desc';
+        dspan.textContent = ` — ${desc}`;
+        readout.appendChild(dspan);
+      }
+    };
+
+    svg.addEventListener('mouseover', (e) => {
+      if (pinnedId) return;
+      const hit = (e.target as Element | null)?.closest('[data-structure-id]');
+      if (hit) highlight(hit.getAttribute('data-structure-id'));
+    });
+    svg.addEventListener('mouseleave', () => {
+      if (!pinnedId) highlight(null);
+    });
+    svg.addEventListener('click', (e) => {
+      const hit = (e.target as Element | null)?.closest('[data-structure-id]');
+      if (!hit) {
+        pinnedId = null;
+        highlight(null);
+        return;
+      }
+      const id = hit.getAttribute('data-structure-id');
+      pinnedId = pinnedId === id ? null : id;
+      highlight(pinnedId);
+    });
+  }
+}
