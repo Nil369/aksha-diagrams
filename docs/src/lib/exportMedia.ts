@@ -591,11 +591,13 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
         font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
         color: ${palette.fg};
         background: ${palette.bg};
-        font-size: ${isMultiDiagram ? '8.8pt' : '9.6pt'};
+        font-size: ${isMultiDiagram ? '9pt' : '9.8pt'};
         line-height: ${isMultiDiagram ? '1.42' : '1.52'};
       }
-      .ad-print-sheet h1 {
-        font-size: ${isMultiDiagram ? '13.5pt' : '15.5pt'};
+      .ad-print-sheet h1,
+      .ad-print-sheet .ad-doc-h1 {
+        clear: both;
+        font-size: ${isMultiDiagram ? '14pt' : '15.5pt'};
         font-weight: 800;
         line-height: 1.2;
         margin: 0 0 ${isMultiDiagram ? '5px' : '8px'};
@@ -603,22 +605,53 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
         border-bottom: 1.5px solid ${palette.border};
         break-after: avoid;
       }
-      .ad-print-sheet h2 {
+      .ad-print-sheet h2,
+      .ad-print-sheet .ad-doc-h2 {
         clear: both;
-        font-size: ${isMultiDiagram ? '10.6pt' : '12pt'};
+        font-size: ${isMultiDiagram ? '10.8pt' : '12pt'};
         font-weight: 750;
-        margin: ${isMultiDiagram ? '6px 0 3px' : '10px 0 5px'};
+        margin: ${isMultiDiagram ? '7px 0 3px' : '10px 0 5px'};
+        padding-bottom: 2px;
+        border-bottom: 1px solid ${palette.border};
         break-after: avoid;
       }
-      .ad-print-sheet hr {
+      .ad-print-sheet h3,
+      .ad-print-sheet .ad-doc-h3 {
+        clear: both;
+        font-size: ${isMultiDiagram ? '9.8pt' : '10.8pt'};
+        font-weight: 700;
+        margin: ${isMultiDiagram ? '6px 0 3px' : '8px 0 4px'};
+        break-after: avoid;
+      }
+      .ad-print-sheet h4,
+      .ad-print-sheet .ad-doc-h4 {
+        clear: both;
+        font-size: ${isMultiDiagram ? '9.1pt' : '9.8pt'};
+        font-weight: 650;
+        color: ${palette.muted};
+        margin: 5px 0 2px;
+        break-after: avoid;
+      }
+      .ad-print-sheet hr,
+      .ad-print-sheet .ad-doc-divider {
         clear: both;
         border: 0;
         border-top: 1px solid ${palette.border};
         margin: ${isMultiDiagram ? '6px 0' : '10px 0'};
       }
-      .ad-print-sheet p {
+      .ad-print-sheet p,
+      .ad-print-sheet .ad-doc-p {
         margin: 0 0 ${isMultiDiagram ? '5px' : '8px'};
-        text-align: justify;
+        text-align: left;
+      }
+      .ad-print-sheet .ad-doc-note {
+        clear: both;
+        margin: ${isMultiDiagram ? '5px 0 6px' : '8px 0'};
+        padding: 5px 9px;
+        border-left: 3px solid ${accent2};
+        background: ${palette.surface};
+        border-radius: 0 4px 4px 0;
+        break-inside: avoid;
       }
       .ad-print-sheet ul {
         margin: 2px 0 ${isMultiDiagram ? '5px' : '8px'};
@@ -627,7 +660,8 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
       .ad-print-sheet li {
         margin-bottom: 2px;
       }
-      .ad-print-sheet code {
+      .ad-print-sheet code,
+      .ad-print-sheet .ad-inline-code {
         background: ${palette.surface};
         padding: 1px 4px;
         border-radius: 3px;
@@ -650,23 +684,35 @@ export function exportMarkdownHtmlAsPdf(options: MarkdownPdfExportOptions): void
       .ad-print-sheet .ad-align-center {
         float: none;
         clear: both;
-        margin: ${isMultiDiagram ? '4px auto' : '8px auto'};
+        margin: ${isMultiDiagram ? '4px auto' : '7px auto'};
         text-align: center;
       }
-      .ad-print-sheet svg {
+      .ad-print-sheet svg:not(.ad-inline-math) {
         display: block;
         width: 100%;
         height: auto;
       }
-      .ad-print-sheet.is-multi-diagram .ad-figure svg {
-        max-height: 46mm;
+      .ad-print-sheet.is-multi-diagram .ad-figure svg:not(.ad-inline-math) {
+        max-height: 48mm;
         width: auto;
         max-width: 100%;
         margin: 0 auto;
       }
+      .ad-print-sheet svg.ad-inline-math {
+        display: inline-block !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 0 !important;
+      }
+      .ad-print-sheet .ad-display-math {
+        display: block;
+        margin: 4px auto;
+        text-align: center;
+      }
       .ad-print-sheet .ad-caption {
         margin-top: 3px;
-        font-size: 7.6pt;
+        font-size: 7.8pt;
         color: ${palette.muted};
         text-align: center;
         font-style: italic;

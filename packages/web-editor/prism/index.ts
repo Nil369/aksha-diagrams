@@ -37,6 +37,10 @@ export const akshaPrismGrammar = {
       greedy: true,
     },
   ],
+  'divider-hr': {
+    pattern: /^\s*---+\s*$/m,
+    alias: 'punctuation',
+  },
   string: {
     pattern: /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/,
     greedy: true,

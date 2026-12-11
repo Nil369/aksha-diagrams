@@ -250,6 +250,8 @@ export default defineConfig({
         'aksha-diagrams/styles.css': path.resolve('../src/styles.css'),
         'aksha-diagrams/markdown-it': path.resolve('../src/integrations/markdown-it.ts'),
         'aksha-diagrams/remark': path.resolve('../src/integrations/remark.ts'),
+        'aksha-diagrams/language': path.resolve('../src/language/index.ts'),
+        '@aksha-diagrams/web-editor/prism': path.resolve('../packages/web-editor/prism/index.ts'),
         'aksha-diagrams': path.resolve('../src/index.ts'),
       },
     },
@@ -265,6 +267,7 @@ export default defineConfig({
       favicon: '/favicon.ico',
       components: {
         SocialIcons: './src/components/SocialIcons.astro',
+        Footer: './src/components/ScrollToTopFooter.astro',
       },
       logo: {
         src: './src/assets/logo.svg',

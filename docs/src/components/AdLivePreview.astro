@@ -219,6 +219,7 @@ const startArticle = defaultView === 'article';
 <script>
   import { renderPreview } from '../lib/renderPreview';
   import { renderMarkdownArticle } from '../lib/renderMarkdownArticle';
+  import { attachAdSyntaxHighlighter } from '../lib/codeHighlighter';
   import {
     bindInteractiveAnatomy,
     buildDefaultMarkdownDoc,
@@ -324,6 +325,8 @@ const startArticle = defaultView === 'article';
     let isArticleMode = el.dataset.view === 'article';
     let renderToken = 0;
     let timer: number | undefined;
+    const syncDslHighlight = attachAdSyntaxHighlighter(dslTextarea, true);
+    const syncMdHighlight = attachAdSyntaxHighlighter(mdTextarea, false);
 
     const syncModeDom = () => {
       el.setAttribute('data-view', isArticleMode ? 'article' : 'diagram');
@@ -331,6 +334,8 @@ const startArticle = defaultView === 'article';
       articleSheet.hidden = !isArticleMode;
       dslTextarea.hidden = isArticleMode;
       mdTextarea.hidden = !isArticleMode;
+      syncDslHighlight();
+      syncMdHighlight();
       if (dslMetaRow) dslMetaRow.hidden = isArticleMode;
       if (mdMetaRow) mdMetaRow.hidden = !isArticleMode;
       if (toggleArticleBtn) {
@@ -350,6 +355,7 @@ const startArticle = defaultView === 'article';
         articleTitle: p?.articleTitle || el.dataset.articleTitle || p?.label,
         articleText: p?.articleText || el.dataset.articleText || undefined,
       });
+      syncMdHighlight();
     };
 
     const runRender = async () => {
@@ -420,6 +426,8 @@ const startArticle = defaultView === 'article';
       metaInput.value = chosen.meta ?? 'center width="100%"';
       mdTextarea.value = chosen.markdown ?? '';
       if (!mdTextarea.value) syncMdFromDsl();
+      syncDslHighlight();
+      syncMdHighlight();
       void runRender();
     });
 
@@ -450,6 +458,8 @@ const startArticle = defaultView === 'article';
       }
       if (themeSelect) themeSelect.value = initialTheme;
       zoomScale = 1;
+      syncDslHighlight();
+      syncMdHighlight();
       void runRender();
     });
 

@@ -1,0 +1,86 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default {...Astro.props}><slot /></Default>
+
+<button
+  type="button"
+  id="akshaScrollTopBtn"
+  class="aksha-scroll-top"
+  aria-label="Scroll back to top"
+  title="Back to top"
+>
+  <svg
+    aria-hidden="true"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 19V5" />
+    <path d="m5 12 7-7 7 7" />
+  </svg>
+</button>
+
+<script>
+  const initScrollTop = () => {
+    const btn = document.getElementById('akshaScrollTopBtn');
+    if (!btn) return;
+
+    // Move out of isolated footer stacking contexts onto <body> so fixed bottom-right always stays on top
+    if (btn.parentElement !== document.body) {
+      document.body.appendChild(btn);
+    }
+
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+
+    const getScrollContainers = () => {
+      const els = [];
+      const pageEl = document.querySelector('.page');
+      const mainFrameEl = document.querySelector('.main-frame');
+      if (pageEl) els.push(pageEl);
+      if (mainFrameEl) els.push(mainFrameEl);
+      if (document.scrollingElement) els.push(document.scrollingElement);
+      return Array.from(new Set(els));
+    };
+
+    const getCurrentScrollTop = () => {
+      let maxTop = window.scrollY || document.documentElement.scrollTop || 0;
+      for (const el of getScrollContainers()) {
+        if (el.scrollTop > maxTop) maxTop = el.scrollTop;
+      }
+      return maxTop;
+    };
+
+    const updateVisibility = () => {
+      const y = getCurrentScrollTop();
+      btn.classList.toggle('is-scrolled', y > 120);
+    };
+
+    btn.addEventListener('click', () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const behavior = reduced ? 'auto' : 'smooth';
+      window.scrollTo({ top: 0, behavior });
+      for (const el of getScrollContainers()) {
+        if (typeof el.scrollTo === 'function') {
+          el.scrollTo({ top: 0, behavior });
+        } else {
+          el.scrollTop = 0;
+        }
+      }
+    });
+
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    document.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
+    updateVisibility();
+  };
+
+  initScrollTop();
+  document.addEventListener('astro:after-swap', initScrollTop);
+</script>

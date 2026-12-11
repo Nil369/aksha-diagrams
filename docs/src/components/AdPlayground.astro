@@ -133,6 +133,7 @@ const serializedPresets = presets.map((p) => ({
 
 <script>
   import { renderMarkdownArticle } from '../lib/renderMarkdownArticle';
+  import { attachAdSyntaxHighlighter } from '../lib/codeHighlighter';
   import {
     bindInteractiveAnatomy,
     exportMarkdownHtmlAsPdf,
@@ -205,6 +206,7 @@ const serializedPresets = presets.map((p) => ({
 
     if (!textarea || !previewEl) return;
     bindInteractiveAnatomy(previewEl);
+    const syncHighlight = attachAdSyntaxHighlighter(textarea, false);
 
     let token = 0;
     let timer: number | undefined;
@@ -243,6 +245,7 @@ const serializedPresets = presets.map((p) => ({
       const p = currentPreset();
       if (!p) return;
       textarea.value = p.markdown;
+      syncHighlight();
       void runRender();
     });
 
@@ -258,6 +261,7 @@ const serializedPresets = presets.map((p) => ({
             .trim();
           return `\`\`\`ad ${align} width="${width}" ${cleaned}`.trim();
         });
+        syncHighlight();
         void runRender();
       });
     });
@@ -267,6 +271,7 @@ const serializedPresets = presets.map((p) => ({
       if (!p) return;
       textarea.value = p.markdown;
       if (themeSelect) themeSelect.value = 'default';
+      syncHighlight();
       void runRender();
     });
 

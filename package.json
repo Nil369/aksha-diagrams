@@ -81,7 +81,6 @@
     "package:vscode": "npm --prefix packages/vscode run package"
   },
   "dependencies": {
-    "aksha-diagrams": "^1.0.6",
     "body-muscles": "^1.0.0",
     "d3-scale": "^4.0.2",
     "elkjs": "^0.9.3",
