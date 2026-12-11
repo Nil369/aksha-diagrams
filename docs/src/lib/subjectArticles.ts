@@ -128,16 +128,44 @@ Resolving gravity \`mg\` parallel and perpendicular to an incline of angle \`the
   {
     id: 'biology-3up',
     category: 'Biology (Textbook)',
-    label: 'Biology: Membranes, Pathways, DNA, Neuron & Heart (5 Diagrams)',
-    meta: 'left width="48%" caption="Fig 2.1: Fluid Mosaic Phospholipid Bilayer"',
-    code: `domain bio
-size 520 200
-bilayer(from=[30, 100], to=[490, 100], spacing=16, wave=6)`,
-    markdown: `# Chapter 2: Cellular Membranes, Metabolism & Organ Physiology
+    label: 'Biology: Human Heart, Membranes, Pathways, DNA & Neuron (5 Diagrams)',
+    meta: 'center width="86%" caption="Figure 2.1: Interactive cardiovascular plate — hover structures in Preview or toggle quiz labels."',
+    code: `domain biology
+size 820 560
+theme light
+title "Human Heart — Anterior Frontal View"
+caption "Figure 2.1: Interactive cardiovascular plate — hover structures in Preview or toggle quiz labels."
 
-## 2.1 Fluid Mosaic Architecture of the Plasma Membrane
+heart(
+  view="anterior",
+  labels=true,
+  highlight=["left-ventricle", "aortic-arch"]
+)`,
+    markdown: `# Chapter 2: Human Anatomy, Cellular Membranes & Organ Physiology
 
-\`\`\`ad left width="48%" caption="Figure 2.1: Amphipathic Phospholipid Bilayer"
+## 2.1 Anterior Cardiovascular Anatomy & Systemic Outflow
+
+\`\`\`ad center width="86%" caption="Figure 2.1: Interactive cardiovascular plate — hover structures in Preview or toggle quiz labels."
+domain biology
+size 820 560
+theme light
+title "Human Heart — Anterior Frontal View"
+caption "Figure 2.1: Interactive cardiovascular plate — hover structures in Preview or toggle quiz labels."
+
+heart(
+  view="anterior",
+  labels=true,
+  highlight=["left-ventricle", "aortic-arch"]
+)
+\`\`\`
+
+Deoxygenated venous blood enters the **right atrium**, passes through the tricuspid valve into the **right ventricle**, and pumps via the pulmonary trunk to alveolar capillaries. Oxygenated blood returns to the **left atrium** and enters the thick-walled **left ventricle**, which generates high systolic pressure (\`~120 mmHg\`) to propel blood through the **aortic arch** to systemic tissues.
+
+---
+
+## 2.2 Fluid Mosaic Architecture of the Plasma Membrane
+
+\`\`\`ad left width="48%" caption="Figure 2.2: Amphipathic Phospholipid Bilayer"
 domain bio
 size 500 185
 bilayer(from=[30, 92], to=[470, 92], spacing=16, wave=6, proteins=true)
@@ -209,16 +237,7 @@ Rapid Na+ channel inactivation paired with delayed **K+ channel** activation res
 | Recovery | Gates reset | Returns to \`-70 mV\` | Absolute/relative refractory period |
 
 ---
-
-## 2.5 Four-Chamber Human Cardiac Circulation
-
-\`\`\`ad center width="86%" caption="Figure 2.5: Coronal Section Highlighting Systemic Outflow"
-domain bio
-size 600 320
-heart(chambers=true, highlight=["left-ventricle", "aorta"], title="Human Heart — Systemic Outflow")
-\`\`\`
-
-Deoxygenated venous blood enters the **right atrium**, passes through the tricuspid valve into the **right ventricle**, and pumps via pulmonary arteries to alveolar capillaries. Oxygenated blood returns to the **left atrium** and enters the thick-walled **left ventricle**, which generates high systolic pressure (\`~120 mmHg\`) to propel blood through the **aorta** to systemic tissues.`,
+`,
   },
   {
     id: 'math-3up',

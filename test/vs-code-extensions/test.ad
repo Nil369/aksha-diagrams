@@ -1,10 +1,45 @@
-domain physics
-size 600 210
-theme light
+h1("Energy Storage: Capacitors & Springs")
+p("Capacitors and springs look unrelated, yet both store energy in a displaced state and release it smoothly over time. Pairing a discharging **RC circuit** with a **mass-spring oscillator** reveals how identical differential equations govern both domains.")
 
-voltageSource([80, 150], [80, 50], type="dc", label="$V_{in}$")
-resistor([80, 50], [320, 50], label="$R = 10\\,\\Omega$")
-line([320, 50], [480, 50])
-line([480, 50], [480, 150])
-capacitor([480, 150], [260, 150], label="$C = 470\\,\\mu F$")
-line([260, 150], [80, 150])
+h2("1.1 Discharging RC Circuit")
+p("A capacitor charged to $V_0$ and connected across a resistor loses charge exponentially. Its terminal voltage obeys $v(t) = V_0 e^{-t/\tau}$, where the time constant $\tau = RC$ sets the decay rate. After $5\tau$, over 99.3% of the initial energy $\tfrac{1}{2}CV_0^2$ has dissipated as heat.")
+
+domain physics
+size 620 220
+theme light
+title "RC Discharge Loop"
+caption "Figure 1.1: Pre-charged capacitor $C$ discharging exponentially through resistor $R$ with $i(t) = -\tfrac{V_0}{R}e^{-t/\tau}$."
+
+capacitor([150, 155], [150, 50], label="$C = 100\,\mu\text{F}$")
+resistor([150, 50], [430, 50], label="$R = 2\,\text{k}\Omega$")
+line([430, 50], [520, 50])
+line([520, 50], [520, 155])
+line([520, 155], [150, 155])
+vector([240, 102], [430, 102], label="$i(t)$", color="#ef4444")
+math(335, 190, "\tau = RC = 0.2\,\text{s}", size=16)
+
+---
+
+h2("1.2 Mass-Spring System")
+p("A block of mass $m$ displaced by $x$ from equilibrium stores elastic potential energy $E = \tfrac{1}{2}kx^2$, the mechanical twin of capacitive energy $E = \tfrac{1}{2}CV^2$. Hooke's restoring force $F = -kx$ accelerates the block back toward equilibrium.")
+
+domain physics
+size 560 245
+theme blueprint
+title "Displaced Mass on a Spring"
+caption "Figure 1.2: Elastic potential energy $E = \tfrac{1}{2}kx^2$ stored in a stretched spring of stiffness $k$."
+
+wall(45, 45, 155, orientation="vertical")
+line([45, 162], [500, 162], dash="4,4", color="#64748b")
+line([215, 58], [215, 178], dash="3,3", color="#38bdf8")
+spring(from=[45, 128], to=[230, 128], coils=9, label="$k$")
+mass(230, 94, 86, 68, label="$m$")
+vector([316, 128], [450, 128], label="$x$", color="#22c55e")
+math(280, 212, "E = \tfrac{1}{2}kx^2 \quad (F = -kx)", size=17)
+
+---
+
+h3("1.3 The Electromechanical Analogy")
+p("Mapping the two systems term by term: capacitance $C$ acts like spring compliance $1/k$, voltage $v$ mirrors displacement $x$, and charge $q$ corresponds to restoring force $F$. Electrical resistance $R$ dissipates energy just as mechanical damping $b$ slows motion.")
+note("The first-order RC loop decays monotonically because it lacks inertia. Adding an inductor $L$ supplies electrical inertia equivalent to mass $m$, letting the circuit oscillate at natural frequency $\omega_0 = 1/\sqrt{LC}$, matching $\omega_0 = \sqrt{k/m}$.")
+

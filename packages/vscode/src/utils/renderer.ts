@@ -5,7 +5,9 @@ import {
   escapeHtml,
   parseFenceMeta,
   renderAd,
+  renderAdDocument,
   renderAdSync,
+  type RenderDocumentItem,
   type RenderOptions,
   type RenderResult,
 } from 'aksha-diagrams';
@@ -41,6 +43,17 @@ export async function renderAkshaDocument(
   const diagnostics = validateDiagram(source);
   const result = await renderAd(source, options, fenceMeta);
   return { result, diagnostics };
+}
+
+export async function renderAkshaMultiDocument(
+  source: string,
+  options: RenderOptions = {},
+  fenceMeta?: string
+): Promise<{ items: RenderDocumentItem[]; diagnostics: Diagnostic[] }> {
+  ensureVsCodeSvgDom();
+  const diagnostics = validateDiagram(source);
+  const items = await renderAdDocument(source, options, fenceMeta);
+  return { items, diagnostics };
 }
 
 export function renderAkshaDocumentSync(

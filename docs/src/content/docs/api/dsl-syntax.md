@@ -58,7 +58,51 @@ Top-level directives configure canvas dimensions, coordinate viewBox, theme toke
 | `theme` | — | `theme light`, `theme dark`, `theme blueprint`, `theme paper` | `default` (CSS variable adaptive) |
 | `padding` | — | `padding 32` | `24` (`18` for anatomy plates) |
 | `title` | — | `title "Reaction Coordinate"` | Omitted unless specified on figure |
+| `caption` | — | `caption "Figure 1.1: Activation barrier"` | Renders `<figcaption>` below `<figure>` |
+| `align` / `width` | — | `align center`, `width "85%"` | `center` / natural width |
+| `h1()`..`h4()` | `section`, `heading` | `h1("Title")`, `h2("Section")`, `h3("Sub")`, `h4("Minor")` | Multi-diagram `.ad` document headings |
+| `p()` | `prose` | `p("Explanatory body text between figures.")` | Multi-diagram `.ad` body paragraph |
+| `note()` | — | `note("Important: units are in SI.")` | Highlighted callout note block |
+| `---` / `===` / `divider()` | `hr()` | `---`, `divider()` | Splits independent diagram blocks AND renders a horizontal rule line (`<hr>`) in preview, HTML & PDF |
 | `direction` | — | `direction RIGHT`, `direction DOWN`, `direction LEFT`, `direction UP` | `RIGHT` (used by ELK `arch` graphs) |
+
+---
+
+## Multi-Diagram `.ad` Documents (`h1()`..`h4()`, `p()`, `note()`, `---`)
+
+Standalone `.ad` files act as structured technical documents ("Markdown on steroids"): you can interleave **headings (`h1`..`h4`)**, **plain body paragraphs (`p`)**, **callout notes (`note`)**, and **multiple independent diagram canvases** in one `.ad` script:
+
+```ad title="study-guide.ad"
+h1("Chapter 2: Cardiac Anatomy & Circuits")
+p("Use h1(), h2(), h3(), and h4() for document hierarchy, and p() for explanatory prose between figures.")
+h2("2.1 Cardiovascular Atlas Plate")
+h3("Anterior Frontal Orientation")
+h4("Highlighted Ventricular Outflow")
+
+domain biology
+size 820 560
+theme light
+title "Human Heart — Anterior Frontal View"
+caption "Figure 2.1: Interactive cardiovascular plate highlighting left ventricle & aortic arch."
+heart(view="anterior", labels=true, highlight=["left-ventricle", "aortic-arch"])
+
+---
+
+h2("2.2 RC Circuit Analog of Arterial Compliance")
+p("Vascular resistance and arterial compliance can be modeled directly using a Windkessel RC loop:")
+note("Notice each block keeps its own domain, size, theme, title, and caption without interfering with prior diagrams.")
+
+domain physics
+size 600 210
+theme paper
+title "Windkessel RC Model"
+caption "Figure 2.2: Series RC equivalent circuit."
+voltageSource([80, 150], [80, 50], type="dc", label="$P_{a}$")
+resistor([80, 50], [320, 50], label="$R_{p}$")
+capacitor([480, 150], [260, 150], label="$C_{a}$")
+```
+
+Render all blocks cleanly in JS/TS via [`renderAdDocument()`](/api/programmatic-api/) or [`renderAdDocumentHtml()`](/api/programmatic-api/), or export the entire notebook directly as an A4 **PDF** in the **Aksha Diagrams Studio** VS Code extension.
 
 ---
 

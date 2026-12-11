@@ -17,6 +17,24 @@ Explore multi-system human anatomy directly below—switch presets, inspect indi
   title="Human Anatomy Atlas — Multi-System Live Explorer"
   presets={[
     {
+      id: "heart-anterior",
+      label: "Human Heart — Anterior Frontal View",
+      preferredAlign: "center",
+      articleTitle: "Human Heart — Anterior Frontal View",
+      articleText: "Anterior cardiovascular plate highlighting the thick-walled left ventricle and aortic arch with interactive hover inspection and self-study quiz label toggling.",
+      code: `domain biology
+size 820 560
+theme light
+title "Human Heart — Anterior Frontal View"
+caption "Figure 2.1: Interactive cardiovascular plate — hover structures in Preview or toggle quiz labels."
+
+heart(
+  view="anterior",
+  labels=true,
+  highlight=["left-ventricle", "aortic-arch"]
+)`
+    },
+    {
       id: "urinary",
       label: "Urinary System (High Detail)",
       preferredAlign: "center",
@@ -120,15 +138,15 @@ anatomy(
     }
   ]}
   code={`domain biology
-size 900 680
+size 820 560
+theme light
+title "Human Heart — Anterior Frontal View"
+caption "Figure 2.1: Interactive cardiovascular plate — hover structures in Preview or toggle quiz labels."
 
-anatomy(
-  "human-urinary-system",
+heart(
   view="anterior",
   labels=true,
-  detail="high",
-  legend=true,
-  title="Human Urinary & Excretory System"
+  highlight=["left-ventricle", "aortic-arch"]
 )`}
 />
 

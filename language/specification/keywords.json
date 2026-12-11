@@ -50,6 +50,94 @@
       "examples": ["title \"Harmonic Oscillator\""]
     },
     {
+      "name": "caption",
+      "aliases": [],
+      "description": "Sets the figure caption (<figcaption>) displayed beneath the diagram in previews and HTML output.",
+      "syntax": "caption \"<text>\"",
+      "valueType": "string",
+      "examples": ["caption \"Figure 1.1: Series RC network with capacitive step response\""]
+    },
+    {
+      "name": "align",
+      "aliases": [],
+      "description": "Sets figure alignment (left, center, right) in Markdown and preview layouts.",
+      "syntax": "align left|center|right",
+      "valueType": "string",
+      "examples": ["align center", "align right"]
+    },
+    {
+      "name": "width",
+      "aliases": [],
+      "description": "Sets figure container display width (e.g. '75%' or '520px').",
+      "syntax": "width \"<cssWidth>\"",
+      "valueType": "string",
+      "examples": ["width \"80%\""]
+    },
+    {
+      "name": "h1",
+      "aliases": [],
+      "description": "Inserts a top-level H1 document heading inside a multi-diagram .ad file.",
+      "syntax": "h1(\"<headingText>\")",
+      "valueType": "string",
+      "examples": ["h1(\"Chapter 1: Mechanics & Circuits\")"]
+    },
+    {
+      "name": "h2",
+      "aliases": [],
+      "description": "Inserts an H2 document heading inside a multi-diagram .ad file.",
+      "syntax": "h2(\"<headingText>\")",
+      "valueType": "string",
+      "examples": ["h2(\"1.1 Series RC Circuits\")"]
+    },
+    {
+      "name": "h3",
+      "aliases": [],
+      "description": "Inserts an H3 subheading inside a multi-diagram .ad file.",
+      "syntax": "h3(\"<headingText>\")",
+      "valueType": "string",
+      "examples": ["h3(\"Step Response Analysis\")"]
+    },
+    {
+      "name": "h4",
+      "aliases": [],
+      "description": "Inserts an H4 minor subheading inside a multi-diagram .ad file.",
+      "syntax": "h4(\"<headingText>\")",
+      "valueType": "string",
+      "examples": ["h4(\"Boundary Conditions\")"]
+    },
+    {
+      "name": "p",
+      "aliases": ["prose"],
+      "description": "Inserts a body paragraph between headings and diagrams in a .ad document.",
+      "syntax": "p(\"<paragraphText>\")",
+      "valueType": "string",
+      "examples": ["p(\"Notice how current decays exponentially across the resistor.\")"]
+    },
+    {
+      "name": "divider",
+      "aliases": ["hr"],
+      "description": "Inserts a horizontal rule divider line (equivalent to Markdown '---') between diagrams and sections.",
+      "syntax": "divider()",
+      "valueType": "void",
+      "examples": ["divider()", "---"]
+    },
+    {
+      "name": "section",
+      "aliases": ["heading"],
+      "description": "Inserts a section heading inside a multi-diagram .ad document and cleanly separates diagram blocks.",
+      "syntax": "section \"<headingText>\"",
+      "valueType": "string",
+      "examples": ["section \"1.1 DC Circuit Analysis\""]
+    },
+    {
+      "name": "note",
+      "aliases": [],
+      "description": "Inserts an explanatory callout note between diagrams in a .ad document.",
+      "syntax": "note \"<text>\"",
+      "valueType": "string",
+      "examples": ["note \"Notice how the phase shifts by 90 degrees at resonance.\""]
+    },
+    {
       "name": "direction",
       "aliases": [],
       "description": "Sets the ELK automatic graph layout direction for architecture diagrams.",

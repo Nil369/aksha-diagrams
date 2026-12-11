@@ -492,6 +492,11 @@ export default defineConfig({
               slug: 'examples/playground',
               badge: { text: 'New', variant: 'success' },
             },
+            {
+              label: '1-Page Article: Energy Storage',
+              slug: 'examples/energy-storage',
+              badge: { text: 'New', variant: 'tip' },
+            },
             { label: 'All Diagrams Gallery', slug: 'examples/all-diagrams' },
             { label: 'Science & Engineering Showcase', slug: 'examples/science-and-engineering' },
             { label: 'Charts, Architecture & Visuals', slug: 'examples/charts-and-visuals' },

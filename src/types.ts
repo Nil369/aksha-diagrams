@@ -76,6 +76,12 @@ export interface DslCommand {
   children?: DslCommand[];
 }
 
+export interface AdProseBlock {
+  kind: 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'divider' | 'heading' | 'section' | 'note' | 'prose';
+  text: string;
+  line: number;
+}
+
 export interface ParsedAdScript {
   domain?: DiagramDomain;
   theme?: string;
@@ -83,6 +89,36 @@ export interface ParsedAdScript {
   height?: number;
   padding?: number;
   title?: string;
+  caption?: string;
+  align?: DiagramAlignment;
+  figWidth?: string;
   direction?: 'RIGHT' | 'DOWN' | 'LEFT' | 'UP';
   commands: DslCommand[];
+  startLine?: number;
+  endLine?: number;
+}
+
+export type AdDocumentItem =
+  | {
+      kind: 'prose';
+      prose: AdProseBlock;
+    }
+  | {
+      kind: 'diagram';
+      index: number;
+      parsed: ParsedAdScript;
+      rawSource: string;
+      startLine: number;
+      endLine: number;
+    };
+
+export interface RenderDocumentItem {
+  kind: 'prose' | 'diagram';
+  index?: number;
+  prose?: AdProseBlock;
+  result?: RenderResult;
+  title?: string;
+  caption?: string;
+  startLine?: number;
+  endLine?: number;
 }

@@ -1,7 +1,9 @@
 import type {
   DslCommand,
   DslValue,
+  ParsedAdScript,
   PointInput,
+  RenderDocumentItem,
   RenderOptions,
   RenderResult,
 } from '../types.js';
@@ -12,7 +14,8 @@ import {
   drawSchematicFallback,
 } from './fallback.js';
 import { parseFenceMeta } from './layout.js';
-import { parseAdScript } from './parser.js';
+import { renderInlineRichTextHtml } from './mathjax.js';
+import { parseAdDocument, parseAdScript } from './parser.js';
 import {
   drawBandDiagram,
   drawBattery,
@@ -2202,17 +2205,17 @@ function executeCommand(d: AkshaDiagram, cmd: DslCommand): void {
   }
 }
 
-function prepareDiagramOptions(
-  script: string,
+function prepareParsedDiagramOptions(
+  parsed: ParsedAdScript,
+  rawSource: string,
   options: RenderOptions = {},
   fenceMetaRaw?: string
 ) {
-  const parsed = parseAdScript(script);
   const meta = fenceMetaRaw !== undefined ? parseFenceMeta(fenceMetaRaw) : undefined;
   const mergedMeta = {
-    align: meta?.align ?? options.meta?.align ?? 'center',
-    width: meta?.width ?? options.meta?.width,
-    caption: meta?.caption ?? options.meta?.caption,
+    align: meta?.align ?? parsed.align ?? options.meta?.align ?? 'center',
+    width: meta?.width ?? parsed.figWidth ?? options.meta?.width,
+    caption: meta?.caption ?? parsed.caption ?? options.meta?.caption,
     theme: meta?.theme ?? options.theme ?? parsed.theme ?? options.meta?.theme,
     domain: meta?.domain ?? options.domain ?? parsed.domain ?? options.meta?.domain ?? 'core',
     className: meta?.className ?? options.meta?.className,
@@ -2250,11 +2253,157 @@ function prepareDiagramOptions(
     theme: mergedMeta.theme,
     domain: mergedMeta.domain,
     title: mergedMeta.title,
-    idSeed: options.idSeed ?? `${mergedMeta.raw}\n${script}`,
+    idSeed: options.idSeed ?? `${mergedMeta.raw}\n${rawSource}`,
     meta: mergedMeta,
   };
 
   return { parsed, renderOpts, mergedMeta };
+}
+
+function prepareDiagramOptions(
+  script: string,
+  options: RenderOptions = {},
+  fenceMetaRaw?: string
+) {
+  const parsed = parseAdScript(script);
+  return prepareParsedDiagramOptions(parsed, script, options, fenceMetaRaw);
+}
+
+/**
+ * Compiles a multi-diagram `.ad` document asynchronously into an ordered sequence
+ * of rendered diagram blocks and optional document prose blocks.
+ */
+export async function renderAdDocument(
+  script: string,
+  options: RenderOptions = {},
+  fenceMetaRaw?: string
+): Promise<RenderDocumentItem[]> {
+  const items = parseAdDocument(script);
+  const rendered: RenderDocumentItem[] = [];
+
+  for (const item of items) {
+    if (item.kind === 'prose') {
+      rendered.push({ kind: 'prose', prose: item.prose, startLine: item.prose.line, endLine: item.prose.line });
+      continue;
+    }
+
+    const { parsed, renderOpts, mergedMeta } = prepareParsedDiagramOptions(
+      item.parsed,
+      item.rawSource,
+      options,
+      fenceMetaRaw
+    );
+    const diagram = await AkshaDiagram.create(renderOpts);
+    if (parsed.direction) {
+      getArchState(diagram).direction = parsed.direction;
+    }
+    for (const cmd of parsed.commands) {
+      executeCommand(diagram, cmd);
+    }
+    await flushArchGraph(diagram);
+    const result = diagram.toResult(mergedMeta);
+    rendered.push({
+      kind: 'diagram',
+      index: item.index,
+      result,
+      title: mergedMeta.title,
+      caption: mergedMeta.caption,
+      startLine: item.startLine,
+      endLine: item.endLine,
+    });
+  }
+
+  return rendered;
+}
+
+/**
+ * Compiles a multi-diagram `.ad` document synchronously.
+ */
+export function renderAdDocumentSync(
+  script: string,
+  options: RenderOptions = {},
+  fenceMetaRaw?: string
+): RenderDocumentItem[] {
+  const items = parseAdDocument(script);
+  const rendered: RenderDocumentItem[] = [];
+
+  for (const item of items) {
+    if (item.kind === 'prose') {
+      rendered.push({ kind: 'prose', prose: item.prose, startLine: item.prose.line, endLine: item.prose.line });
+      continue;
+    }
+
+    const { parsed, renderOpts, mergedMeta } = prepareParsedDiagramOptions(
+      item.parsed,
+      item.rawSource,
+      options,
+      fenceMetaRaw
+    );
+    const diagram = new AkshaDiagram(renderOpts);
+    if (parsed.direction) {
+      getArchState(diagram).direction = parsed.direction;
+    }
+    for (const cmd of parsed.commands) {
+      executeCommand(diagram, cmd);
+    }
+    flushArchGraphSync(diagram);
+    const result = diagram.toResult(mergedMeta);
+    rendered.push({
+      kind: 'diagram',
+      index: item.index,
+      result,
+      title: mergedMeta.title,
+      caption: mergedMeta.caption,
+      startLine: item.startLine,
+      endLine: item.endLine,
+    });
+  }
+
+  return rendered;
+}
+
+function documentItemsToHtml(items: RenderDocumentItem[]): string {
+  const parts: string[] = [];
+  for (const item of items) {
+    if (item.kind === 'prose' && item.prose) {
+      const p = item.prose;
+      const txt = renderInlineRichTextHtml(p.text);
+      if (p.kind === 'h1') parts.push(`<h1 class="ad-doc-h1">${txt}</h1>`);
+      else if (p.kind === 'h2' || p.kind === 'section') parts.push(`<h2 class="ad-doc-h2">${txt}</h2>`);
+      else if (p.kind === 'h3' || p.kind === 'heading') parts.push(`<h3 class="ad-doc-h3">${txt}</h3>`);
+      else if (p.kind === 'h4') parts.push(`<h4 class="ad-doc-h4">${txt}</h4>`);
+      else if (p.kind === 'divider') parts.push('<hr class="ad-doc-divider" />');
+      else if (p.kind === 'note') parts.push(`<aside class="ad-doc-note"><strong>Note:</strong> ${txt}</aside>`);
+      else parts.push(`<p class="ad-doc-p">${txt}</p>`);
+    } else if (item.kind === 'diagram' && item.result) {
+      parts.push(item.result.html);
+    }
+  }
+  return `<article class="ad-document">\n${parts.join('\n')}\n</article>`;
+}
+
+/**
+ * Compiles a multi-diagram `.ad` document asynchronously into an HTML `<article>` containing headings (`h1`..`h4`), paragraphs (`p`), notes, and rendered `<figure>` diagrams.
+ */
+export async function renderAdDocumentHtml(
+  script: string,
+  options: RenderOptions = {},
+  fenceMetaRaw?: string
+): Promise<{ html: string; items: RenderDocumentItem[] }> {
+  const items = await renderAdDocument(script, options, fenceMetaRaw);
+  return { html: documentItemsToHtml(items), items };
+}
+
+/**
+ * Compiles a multi-diagram `.ad` document synchronously into an HTML `<article>` containing headings (`h1`..`h4`), paragraphs (`p`), notes, and rendered `<figure>` diagrams.
+ */
+export function renderAdDocumentHtmlSync(
+  script: string,
+  options: RenderOptions = {},
+  fenceMetaRaw?: string
+): { html: string; items: RenderDocumentItem[] } {
+  const items = renderAdDocumentSync(script, options, fenceMetaRaw);
+  return { html: documentItemsToHtml(items), items };
 }
 
 /**

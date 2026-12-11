@@ -6,8 +6,8 @@ export {
   type PhysicsNamespace,
   type SemiconductorsNamespace,
 } from './diagram.js';
-export { renderAd, renderAdSync } from './core/renderer.js';
-export { parseAdScript } from './core/parser.js';
+export { renderAd, renderAdSync, renderAdDocument, renderAdDocumentSync, renderAdDocumentHtml, renderAdDocumentHtmlSync } from './core/renderer.js';
+export { parseAdScript, parseAdDocument } from './core/parser.js';
 export {
   parseDiagram,
   validateDiagram,
@@ -20,7 +20,7 @@ export { parseFenceMeta, wrapFigure, escapeHtml } from './core/layout.js';
 export { ensureSvgDocument, getSvgDocumentSync } from './core/dom.js';
 export { fnv1aHash, createIdFactory } from './core/hash.js';
 export { resolveTheme, THEMES } from './core/themes.js';
-export { renderLatexToSvg } from './core/mathjax.js';
+export { renderLatexToSvg, renderInlineRichTextHtml } from './core/mathjax.js';
 export {
   drawCustomSvg,
   drawEmbedPath,
@@ -43,6 +43,8 @@ export * from './domains/data.js';
 export * from './domains/geo.js';
 
 export type {
+  AdDocumentItem,
+  AdProseBlock,
   DiagramAlignment,
   DiagramDomain,
   DslCommand,
@@ -51,6 +53,7 @@ export type {
   ParsedAdScript,
   Point2D,
   PointInput,
+  RenderDocumentItem,
   RenderOptions,
   RenderResult,
   ThemeName,

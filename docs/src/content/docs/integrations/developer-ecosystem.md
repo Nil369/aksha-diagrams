@@ -45,13 +45,13 @@ registerAkshaPrism(Prism);
 
 ## 5. VS Code Extension
 
-The extension lives in `packages/vscode/` (`aksha-diagrams-studio`) and packages as `aksha-diagrams-studio-1.0.0.vsix` (initial `v1.0.0` release):
+The extension lives in `packages/vscode/` (`aksha-diagrams-studio`) and is available on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=AkashHalderTechnologia.aksha-diagrams-studio) (`v1.0.1` / `aksha-diagrams-studio-1.0.1.vsix`):
 
 ```bash
-code --install-extension aksha-diagrams-studio-1.0.0.vsix
+code --install-extension AkashHalderTechnologia.aksha-diagrams-studio
 ```
 
-Install from the **VS Code Marketplace** or via Extensions (`Install from VSIX...`), then activate the custom `.ad` file icon theme via **File Icon Theme → Aksha Diagrams Icons**.
+Or install from VSIX (`Install from VSIX...`), then activate custom `.ad` + multi-language icons via **Preferences: File Icon Theme → Aksha Studio Icons**.
 
 ## 6. VS Code Live Preview & Commands
 
@@ -61,6 +61,7 @@ Open any `.ad` file and run:
 - **Aksha Diagrams: Refresh Preview** (`aksha-diagrams.refreshPreview`)
 - **Aksha Diagrams: Export as SVG** (`aksha-diagrams.exportSvg`)
 - **Aksha Diagrams: Export as PNG** (`aksha-diagrams.exportPng`)
+- **Aksha Diagrams: Export Document as PDF** (`aksha-diagrams.exportPdf`) *(exclusive to the VS Code extension — exports whole multi-diagram `.ad` notebooks with `h1()`..`h4()`, `p()`, titles, and captions as paginated A4 PDF)*
 - **Aksha Diagrams: Validate Document** (`aksha-diagrams.validate`)
 - **Aksha Diagrams: Insert Diagram Template** (`aksha-diagrams.insertTemplate`)
 - **Aksha Diagrams: Preview HTML Document** (`aksha-diagrams.previewHtml`)
@@ -147,7 +148,7 @@ For Neovim, JetBrains IDEs, and other LSP clients, use `@aksha-diagrams/language
 
 - **Unknown command or parameter warning**: Check the Problems panel (`aksha.validate`)—Aksha provides fuzzy quick-fix suggestions for typos.
 - **Preview doesn't show `arch` ELK layout**: Ensure `renderDiagram` / `renderAd` (async) is used where ELK layout is expected; synchronous `markdown-it` uses the deterministic layered layout fallback.
-- **`.ad` file icons not visible in VS Code**: Select **Preferences: File Icon Theme → Aksha Diagrams Icons**.
+- **`.ad` file icons not visible in VS Code**: Select **Preferences: File Icon Theme → Aksha Studio Icons**.
 
 ## 14. Contributing to Language Tooling
 

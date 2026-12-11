@@ -1,4 +1,5 @@
 import type { DiagramAlignment, DiagramDomain, FenceMeta } from '../types.js';
+import { renderInlineRichTextHtml } from './mathjax.js';
 
 const VALID_DOMAINS = new Set<DiagramDomain>([
   'core',
@@ -103,7 +104,7 @@ export function wrapFigure(svg: string, meta: FenceMeta): string {
     .join(' ');
 
   const captionHtml = meta.caption
-    ? `\n  <figcaption class="ad-caption">${escapeHtml(meta.caption)}</figcaption>`
+    ? `\n  <figcaption class="ad-caption">${renderInlineRichTextHtml(meta.caption)}</figcaption>`
     : '';
 
   return `<figure ${attrs}>\n  ${svg}${captionHtml}\n</figure>`;

@@ -11,14 +11,21 @@ export function isHtmlDocument(doc: vscode.TextDocument | undefined): doc is vsc
   return doc.languageId === 'html' || /\.html?$/i.test(doc.fileName);
 }
 
-export function getDefaultSvgUri(docUri: vscode.Uri): vscode.Uri {
+export function getDefaultSvgUri(docUri: vscode.Uri, suffix?: string): vscode.Uri {
   const parsed = path.parse(docUri.fsPath);
-  return vscode.Uri.file(path.join(parsed.dir, `${parsed.name}.svg`));
+  const tag = suffix ? `-${suffix}` : '';
+  return vscode.Uri.file(path.join(parsed.dir, `${parsed.name}${tag}.svg`));
 }
 
-export function getDefaultPngUri(docUri: vscode.Uri): vscode.Uri {
+export function getDefaultPngUri(docUri: vscode.Uri, suffix?: string): vscode.Uri {
   const parsed = path.parse(docUri.fsPath);
-  return vscode.Uri.file(path.join(parsed.dir, `${parsed.name}.png`));
+  const tag = suffix ? `-${suffix}` : '';
+  return vscode.Uri.file(path.join(parsed.dir, `${parsed.name}${tag}.png`));
+}
+
+export function getDefaultPdfUri(docUri: vscode.Uri): vscode.Uri {
+  const parsed = path.parse(docUri.fsPath);
+  return vscode.Uri.file(path.join(parsed.dir, `${parsed.name}.pdf`));
 }
 
 export function getDefaultPreviewTheme(): string {

@@ -2,7 +2,7 @@
   "name": "aksha-diagrams-studio",
   "displayName": "Aksha Diagrams Studio",
   "description": "Create, edit, validate, and preview publication-quality scientific, anatomical, statistical, and technical diagrams (.ad) directly in VS Code, Markdown, and HTML.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "AkashHalderTechnologia",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -50,6 +50,7 @@
     "onCommand:aksha-diagrams.refreshPreview",
     "onCommand:aksha-diagrams.exportSvg",
     "onCommand:aksha-diagrams.exportPng",
+    "onCommand:aksha-diagrams.exportPdf",
     "onCommand:aksha-diagrams.validate",
     "onCommand:aksha-diagrams.insertTemplate",
     "onCommand:aksha-diagrams.previewHtml"
@@ -89,7 +90,7 @@
     "iconThemes": [
       {
         "id": "aksha-icons",
-        "label": "Aksha Diagrams Icons",
+        "label": "Aksha Studio Icons",
         "path": "./icons/aksha-icon-theme.json"
       }
     ],
@@ -129,6 +130,12 @@
         "icon": "$(file-media)"
       },
       {
+        "command": "aksha-diagrams.exportPdf",
+        "title": "Export Document as PDF",
+        "category": "Aksha Diagrams",
+        "icon": "$(file-pdf)"
+      },
+      {
         "command": "aksha-diagrams.validate",
         "title": "Validate Document",
         "category": "Aksha Diagrams",
@@ -165,6 +172,11 @@
           "group": "navigation@3"
         },
         {
+          "command": "aksha-diagrams.exportPdf",
+          "when": "resourceLangId == aksha",
+          "group": "navigation@4"
+        },
+        {
           "command": "aksha-diagrams.previewHtml",
           "when": "resourceLangId == html",
           "group": "navigation@1"
@@ -189,6 +201,10 @@
         },
         {
           "command": "aksha-diagrams.exportPng",
+          "when": "true"
+        },
+        {
+          "command": "aksha-diagrams.exportPdf",
           "when": "true"
         },
         {

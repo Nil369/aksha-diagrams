@@ -1,4 +1,4 @@
-import { parseAdScript } from '../core/parser.js';
+import { parseAdDocument, parseAdScript } from '../core/parser.js';
 import { renderAd, renderAdSync } from '../core/renderer.js';
 import type { DslCommand, DslValue, ParsedAdScript, RenderOptions, RenderResult } from '../types.js';
 import {
@@ -37,6 +37,8 @@ export interface CompletionItem {
   detail?: string;
   documentation?: string;
   insertText?: string;
+  snippetText?: string;
+  triggerSignatureHelp?: boolean;
   sortPriority?: string;
 }
 
@@ -414,6 +416,9 @@ export function validateDiagram(source: string): Diagnostic[] {
 
     // Top-level directive validation when outside blocks and outside multiline calls/arrays
     if (!wasInsideCallOrArray && (openBlocks.length === 0 || (opensGroup && !/^group/i.test(trimmed)))) {
+      if (/^(-{3,}|={3,})$/.test(trimmed)) {
+        continue;
+      }
       const match = trimmed.match(/^([a-zA-Z_][\w-]*)(?:\s*=\s*|\s+|\s*\()([\s\S]*)$/);
       if (match) {
         const dirName = match[1].toLowerCase();
@@ -508,6 +513,36 @@ export function validateDiagram(source: string): Diagnostic[] {
               message: '`size` requires two positive numbers: `size <width> <height>`.',
             });
           }
+        } else if (dirName === 'align') {
+          const val = rest.replace(/^align\s*=\s*/i, '').replace(/^["']|["']$/g, '').trim().toLowerCase();
+          if (val && !['left', 'right', 'center'].includes(val)) {
+            const span = findTokenColumn(rawLine, val);
+            diagnostics.push({
+              line: lineNo,
+              startCol: span.start,
+              endCol: span.end,
+              severity: 'warning',
+              code: 'INVALID_VALUE_TYPE',
+              message: `Unknown alignment \`${val}\`. Expected \`left\`, \`right\`, or \`center\`.`,
+              suggestions: ['center', 'left', 'right'],
+            });
+          }
+        } else if (
+          dirName === 'caption' ||
+          dirName === 'width' ||
+          dirName === 'h1' ||
+          dirName === 'h2' ||
+          dirName === 'h3' ||
+          dirName === 'h4' ||
+          dirName === 'p' ||
+          dirName === 'divider' ||
+          dirName === 'hr' ||
+          dirName === 'section' ||
+          dirName === 'heading' ||
+          dirName === 'note' ||
+          dirName === 'prose'
+        ) {
+          // Document-level metadata & prose directives are handled by parseAdDocument
         } else if (dirName === 'viewbox') {
           const nums = rest.split(/[\s,]+/).filter(Boolean).map(Number);
           if (nums.length < 2 || nums.some((n) => !Number.isFinite(n))) {
@@ -561,125 +596,129 @@ export function validateDiagram(source: string): Diagnostic[] {
     });
   }
 
-  // 2. Semantic validation using parseAdScript
-  const parsed = parseAdScript(source);
-  const allCommands = flattenCommands(parsed.commands);
+  // 2. Semantic validation using parseAdDocument (supports multi-diagram .ad documents)
+  const docItems = parseAdDocument(source);
   const knownNames = LANGUAGE_SPEC.primitives.flatMap((p) => [p.name, ...(p.aliases ?? [])]);
-  const fullCanvasCommands: DslCommand[] = [];
 
-  for (let cmdIdx = 0; cmdIdx < allCommands.length; cmdIdx++) {
-    const cmd = allCommands[cmdIdx];
-    const nextCmdLine =
-      cmdIdx + 1 < allCommands.length ? allCommands[cmdIdx + 1].line - 1 : lines.length;
-    const rawLine = lines[cmd.line - 1] ?? '';
-    const prim = PRIMITIVE_BY_NAME.get(cmd.name.toLowerCase());
+  for (const item of docItems) {
+    if (item.kind !== 'diagram') continue;
+    const allCommands = flattenCommands(item.parsed.commands);
+    const fullCanvasCommands: DslCommand[] = [];
 
-    if (!prim) {
-      const span = findTokenColumn(rawLine, cmd.name);
-      const suggestions = closestMatches(cmd.name, knownNames, 3, 3);
-      diagnostics.push({
-        line: cmd.line,
-        startCol: span.start,
-        endCol: span.end,
-        severity: 'warning',
-        code: 'UNKNOWN_COMMAND',
-        message: `Unknown Aksha command \`${cmd.name}\`.${suggestions.length ? ` Did you mean ${suggestions.map((s) => `\`${s}\``).join(', ')}?` : ''}`,
-        suggestions,
-      });
-      continue;
-    }
+    for (let cmdIdx = 0; cmdIdx < allCommands.length; cmdIdx++) {
+      const cmd = allCommands[cmdIdx];
+      const nextCmdLine =
+        cmdIdx + 1 < allCommands.length ? allCommands[cmdIdx + 1].line - 1 : item.endLine;
+      const rawLine = lines[cmd.line - 1] ?? '';
+      const prim = PRIMITIVE_BY_NAME.get(cmd.name.toLowerCase());
 
-    if (prim.isFullCanvas) {
-      fullCanvasCommands.push(cmd);
-    }
-
-    // Validate kwargs names and value types
-    const allParamKeys = Object.entries(prim.params).flatMap(([k, v]) => [k, ...(v.aliases ?? [])]);
-    const providedCanonical = new Set<string>();
-
-    for (let idx = 0; idx < cmd.args.length && idx < prim.args.length; idx++) {
-      const argName = prim.args[idx];
-      providedCanonical.add(argName);
-      const spec = prim.params[argName];
-      if (spec) {
-        const res = checkValueType(cmd.args[idx], spec);
-        if (!res.ok) {
-          const span = findTokenColumn(rawLine, cmd.name);
-          diagnostics.push({
-            line: cmd.line,
-            startCol: span.start,
-            endCol: rawLine.trimEnd().length,
-            severity: 'error',
-            code: res.suggestions ? 'INVALID_ENUM_VALUE' : 'INVALID_VALUE_TYPE',
-            message: `Invalid value for positional argument \`${argName}\` in \`${prim.name}\`: expected ${res.expected}.`,
-            suggestions: res.suggestions,
-          });
-        }
-      }
-    }
-
-    for (const [kwKey, kwVal] of Object.entries(cmd.kwargs)) {
-      const resolved = resolveParamSpec(prim, kwKey);
-      if (!resolved) {
-        const loc = findTokenInRange(lines, cmd.line, nextCmdLine, kwKey);
-        const sugg = closestMatches(kwKey, allParamKeys, 3, 3);
-        diagnostics.push({
-          line: loc.line,
-          startCol: loc.start,
-          endCol: loc.end,
-          severity: 'warning',
-          code: 'UNKNOWN_PARAMETER',
-          message: `Unknown parameter \`${kwKey}\` for \`${prim.name}\`.${sugg.length ? ` Did you mean ${sugg.map((s) => `\`${s}\``).join(', ')}?` : ''}`,
-          suggestions: sugg,
-        });
-        continue;
-      }
-
-      providedCanonical.add(resolved.canonical);
-      const res = checkValueType(kwVal, resolved.spec);
-      if (!res.ok) {
-        const loc = findTokenInRange(lines, cmd.line, nextCmdLine, kwKey);
-        diagnostics.push({
-          line: loc.line,
-          startCol: loc.start,
-          endCol: loc.lineText.trimEnd().length,
-          severity: 'error',
-          code: res.suggestions ? 'INVALID_ENUM_VALUE' : 'INVALID_VALUE_TYPE',
-          message: `Invalid value for parameter \`${kwKey}\` in \`${prim.name}\`: expected ${res.expected}.`,
-          suggestions: res.suggestions,
-        });
-      }
-    }
-
-    // Check required params
-    for (const [paramName, spec] of Object.entries(prim.params)) {
-      if (spec.required && !providedCanonical.has(paramName)) {
+      if (!prim) {
         const span = findTokenColumn(rawLine, cmd.name);
+        const suggestions = closestMatches(cmd.name, knownNames, 3, 3);
         diagnostics.push({
           line: cmd.line,
           startCol: span.start,
           endCol: span.end,
           severity: 'warning',
-          code: 'MISSING_REQUIRED_PARAM',
-          message: `Command \`${prim.name}\` expects parameter \`${paramName}\`.`,
+          code: 'UNKNOWN_COMMAND',
+          message: `Unknown Aksha command \`${cmd.name}\`.${suggestions.length ? ` Did you mean ${suggestions.map((s) => `\`${s}\``).join(', ')}?` : ''}`,
+          suggestions,
         });
+        continue;
+      }
+
+      if (prim.isFullCanvas) {
+        fullCanvasCommands.push(cmd);
+      }
+
+      // Validate kwargs names and value types
+      const allParamKeys = Object.entries(prim.params).flatMap(([k, v]) => [k, ...(v.aliases ?? [])]);
+      const providedCanonical = new Set<string>();
+
+      for (let idx = 0; idx < cmd.args.length && idx < prim.args.length; idx++) {
+        const argName = prim.args[idx];
+        providedCanonical.add(argName);
+        const spec = prim.params[argName];
+        if (spec) {
+          const res = checkValueType(cmd.args[idx], spec);
+          if (!res.ok) {
+            const span = findTokenColumn(rawLine, cmd.name);
+            diagnostics.push({
+              line: cmd.line,
+              startCol: span.start,
+              endCol: rawLine.trimEnd().length,
+              severity: 'error',
+              code: res.suggestions ? 'INVALID_ENUM_VALUE' : 'INVALID_VALUE_TYPE',
+              message: `Invalid value for positional argument \`${argName}\` in \`${prim.name}\`: expected ${res.expected}.`,
+              suggestions: res.suggestions,
+            });
+          }
+        }
+      }
+
+      for (const [kwKey, kwVal] of Object.entries(cmd.kwargs)) {
+        const resolved = resolveParamSpec(prim, kwKey);
+        if (!resolved) {
+          const loc = findTokenInRange(lines, cmd.line, nextCmdLine, kwKey);
+          const sugg = closestMatches(kwKey, allParamKeys, 3, 3);
+          diagnostics.push({
+            line: loc.line,
+            startCol: loc.start,
+            endCol: loc.end,
+            severity: 'warning',
+            code: 'UNKNOWN_PARAMETER',
+            message: `Unknown parameter \`${kwKey}\` for \`${prim.name}\`.${sugg.length ? ` Did you mean ${sugg.map((s) => `\`${s}\``).join(', ')}?` : ''}`,
+            suggestions: sugg,
+          });
+          continue;
+        }
+
+        providedCanonical.add(resolved.canonical);
+        const res = checkValueType(kwVal, resolved.spec);
+        if (!res.ok) {
+          const loc = findTokenInRange(lines, cmd.line, nextCmdLine, kwKey);
+          diagnostics.push({
+            line: loc.line,
+            startCol: loc.start,
+            endCol: loc.lineText.trimEnd().length,
+            severity: 'error',
+            code: res.suggestions ? 'INVALID_ENUM_VALUE' : 'INVALID_VALUE_TYPE',
+            message: `Invalid value for parameter \`${kwKey}\` in \`${prim.name}\`: expected ${res.expected}.`,
+            suggestions: res.suggestions,
+          });
+        }
+      }
+
+      // Check required params
+      for (const [paramName, spec] of Object.entries(prim.params)) {
+        if (spec.required && !providedCanonical.has(paramName)) {
+          const span = findTokenColumn(rawLine, cmd.name);
+          diagnostics.push({
+            line: cmd.line,
+            startCol: span.start,
+            endCol: span.end,
+            severity: 'warning',
+            code: 'MISSING_REQUIRED_PARAM',
+            message: `Command \`${prim.name}\` expects parameter \`${paramName}\`.`,
+          });
+        }
       }
     }
-  }
 
-  if (fullCanvasCommands.length > 1) {
-    for (let idx = 1; idx < fullCanvasCommands.length; idx++) {
-      const cmd = fullCanvasCommands[idx];
-      const rawLine = lines[cmd.line - 1] ?? '';
-      const span = findTokenColumn(rawLine, cmd.name);
-      diagnostics.push({
-        line: cmd.line,
-        startCol: span.start,
-        endCol: span.end,
-        severity: 'info',
-        code: 'MULTIPLE_FULL_CANVAS',
-        message: `\`${cmd.name}\` renders a full-canvas figure; stacking multiple full-canvas diagrams in one \`.ad\` block may overlap.`,
-      });
+    if (fullCanvasCommands.length > 1) {
+      for (let idx = 1; idx < fullCanvasCommands.length; idx++) {
+        const cmd = fullCanvasCommands[idx];
+        const rawLine = lines[cmd.line - 1] ?? '';
+        const span = findTokenColumn(rawLine, cmd.name);
+        diagnostics.push({
+          line: cmd.line,
+          startCol: span.start,
+          endCol: span.end,
+          severity: 'info',
+          code: 'MULTIPLE_FULL_CANVAS',
+          message: `\`${cmd.name}\` renders a full-canvas figure; separate diagrams with \`---\` or a new \`domain\` directive.`,
+        });
+      }
     }
   }
 
@@ -697,7 +736,11 @@ export function getCompletions(
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const currentLine = lines[line] ?? '';
   const beforeCursor = currentLine.slice(0, character);
-  const parsed = parseAdScript(source);
+  const oneBased = line + 1;
+  const activeBlock = parseAdDocument(source).find(
+    (item) => item.kind === 'diagram' && oneBased >= item.startLine && oneBased <= item.endLine
+  );
+  const parsed = activeBlock && activeBlock.kind === 'diagram' ? activeBlock.parsed : parseAdScript(source);
   const activeDomain = parsed.domain;
 
   // 1. After `domain ` or `domain=`
@@ -808,11 +851,34 @@ export function getCompletions(
             ? ` [${LANGUAGE_SPEC.enums[spec.enum].join(' | ')}]`
             : '';
         let insertVal = `${paramName}=`;
-        if (spec.type === 'point') insertVal = `${paramName}=[0, 0]`;
-        else if (spec.type === 'range') insertVal = `${paramName}=[-5, 5]`;
-        else if (spec.type === 'boolean') insertVal = `${paramName}=true`;
-        else if (spec.type === 'string' || spec.type === 'color' || spec.type === 'latex' || spec.type === 'mathExpr' || spec.type === 'smiles' || spec.type === 'enum') {
+        let snippetVal = `${paramName}=\${1}`;
+        if (spec.type === 'point') {
+          insertVal = `${paramName}=[0, 0]`;
+          snippetVal = `${paramName}=[\${1:0}, \${2:0}]`;
+        } else if (spec.type === 'range') {
+          insertVal = `${paramName}=[-5, 5]`;
+          snippetVal = `${paramName}=[\${1:-5}, \${2:5}]`;
+        } else if (spec.type === 'boolean') {
+          insertVal = `${paramName}=true`;
+          snippetVal = `${paramName}=\${1|true,false|}`;
+        } else if (spec.type === 'enum' && spec.enum && LANGUAGE_SPEC.enums[spec.enum]) {
+          const choices = LANGUAGE_SPEC.enums[spec.enum].slice(0, 12).join(',');
           insertVal = `${paramName}=""`;
+          snippetVal = `${paramName}="\${1|${choices}|}"`;
+        } else if (spec.type === 'array') {
+          insertVal = `${paramName}=[]`;
+          snippetVal = `${paramName}=[\${1}]`;
+        } else if (spec.type === 'number') {
+          const defVal = spec.default !== undefined ? String(spec.default) : '0';
+          insertVal = `${paramName}=${defVal}`;
+          snippetVal = `${paramName}=\${1:${defVal}}`;
+        } else if (spec.type === 'color') {
+          insertVal = `${paramName}=""`;
+          snippetVal = `${paramName}="\${1:#2563eb}"`;
+        } else if (spec.type === 'string' || spec.type === 'latex' || spec.type === 'mathExpr' || spec.type === 'smiles') {
+          const defStr = typeof spec.default === 'string' ? spec.default : '';
+          insertVal = `${paramName}=""`;
+          snippetVal = `${paramName}="\${1:${defStr}}"`;
         }
 
         items.push({
@@ -821,6 +887,7 @@ export function getCompletions(
           detail: `${spec.type}${enumHint}${defaultSuffix}`,
           documentation: spec.description,
           insertText: insertVal,
+          snippetText: snippetVal,
         });
       }
       return items;
@@ -831,12 +898,33 @@ export function getCompletions(
   const items: CompletionItem[] = [];
 
   for (const dir of LANGUAGE_SPEC.directives) {
+    let dirSnippet = `${dir.name} \${1}`;
+    const lowerDir = dir.name.toLowerCase();
+    if (lowerDir === 'domain') dirSnippet = `domain \${1|${LANGUAGE_SPEC.domains.map((d) => d.id).join(',')}|}`;
+    else if (lowerDir === 'theme') dirSnippet = `theme \${1|${LANGUAGE_SPEC.literals.themes.join(',')}|}`;
+    else if (lowerDir === 'direction') dirSnippet = `direction \${1|${LANGUAGE_SPEC.literals.directions.join(',')}|}`;
+    else if (lowerDir === 'size') dirSnippet = 'size ${1:800} ${2:520}';
+    else if (lowerDir === 'padding') dirSnippet = 'padding ${1:24}';
+    else if (lowerDir === 'viewbox') dirSnippet = 'viewBox ${1:0} ${2:0} ${3:800} ${4:520}';
+    else if (lowerDir === 'align') dirSnippet = 'align ${1|center,left,right|}';
+    else if (lowerDir === 'width') dirSnippet = 'width "${1:80%}"';
+    else if (lowerDir === 'h1' || lowerDir === 'h2' || lowerDir === 'h3' || lowerDir === 'h4') {
+      dirSnippet = `${dir.name}("\${1:Heading}")`;
+    } else if (lowerDir === 'p') {
+      dirSnippet = 'p("${1:Paragraph text.}")';
+    } else if (lowerDir === 'divider' || lowerDir === 'hr') {
+      dirSnippet = 'divider()';
+    } else if (lowerDir === 'title' || lowerDir === 'caption' || lowerDir === 'section' || lowerDir === 'note') {
+      dirSnippet = `${dir.name} "\${1:${dir.name}}"`;
+    }
+
     items.push({
       label: dir.name,
       kind: 'keyword',
       detail: `Directive (${dir.syntax})`,
       documentation: `${dir.description}\n\nExamples: ${dir.examples.join(', ')}`,
       insertText: `${dir.name} `,
+      snippetText: dirSnippet,
       sortPriority: `0_${dir.name}`,
     });
   }
@@ -848,6 +936,7 @@ export function getCompletions(
       detail: 'Block keyword',
       documentation: blk.description,
       insertText: blk.name === 'group' ? 'group(x=0, y=0) {\n  \n}' : blk.name,
+      snippetText: blk.name === 'group' ? 'group(x=${1:0}, y=${2:0}) {\n\t$0\n}' : blk.name,
       sortPriority: `0_${blk.name}`,
     });
   }
@@ -855,12 +944,53 @@ export function getCompletions(
   for (const prim of LANGUAGE_SPEC.primitives) {
     const isActiveDomain = activeDomain && prim.domain === activeDomain;
     const priorityPrefix = isActiveDomain ? '1_' : '2_';
+    let primSnippet: string;
+    if (prim.isBlock) {
+      primSnippet = `${prim.name}(x=\${1:0}, y=\${2:0}) {\n\t$0\n}`;
+    } else if (prim.args.length > 0) {
+      let tabIdx = 1;
+      const snippetArgs = prim.args.slice(0, 4).map((argName) => {
+        const p = prim.params[argName];
+        const idx = tabIdx++;
+        if (!p) return `\${${idx}:${argName}}`;
+        if (p.type === 'point') return `[$\{${idx}:100}, $\{${tabIdx++}:100}]`;
+        if (p.type === 'range') return `[$\{${idx}:-5}, $\{${tabIdx++}:5}]`;
+        if (p.type === 'boolean') return `\${${idx}|true,false|}`;
+        if (p.type === 'enum' && p.enum && LANGUAGE_SPEC.enums[p.enum]) {
+          return `"\${${idx}|${LANGUAGE_SPEC.enums[p.enum].slice(0, 8).join(',')}|}"`;
+        }
+        if (p.type === 'number') return `\${${idx}:${p.default ?? 0}}`;
+        if (p.type === 'array') return `[$\{${idx}}]`;
+        return `"\${${idx}:${typeof p.default === 'string' ? p.default : argName}}"`;
+      });
+      primSnippet = `${prim.name}(${snippetArgs.join(', ')})\$0`;
+    } else {
+      const topParamEntries = Object.entries(prim.params).slice(0, 2);
+      if (topParamEntries.length > 0) {
+        let tabIdx = 1;
+        const kwSnippets = topParamEntries.map(([k, p]) => {
+          const idx = tabIdx++;
+          if (p.type === 'enum' && p.enum && LANGUAGE_SPEC.enums[p.enum]) {
+            return `${k}="\${${idx}|${LANGUAGE_SPEC.enums[p.enum].slice(0, 6).join(',')}|}"`;
+          }
+          if (p.type === 'boolean') return `${k}=\${${idx}|true,false|}`;
+          if (p.type === 'array') return `${k}=[$\{${idx}}]`;
+          return `${k}=\${${idx}:${JSON.stringify(p.default ?? '')}}`;
+        });
+        primSnippet = `${prim.name}(${kwSnippets.join(', ')})\$0`;
+      } else {
+        primSnippet = `${prim.name}(\$0)`;
+      }
+    }
+
     items.push({
       label: prim.name,
       kind: 'function',
       detail: `[${prim.domain}] (${prim.args.join(', ')})`,
       documentation: `${prim.description}\n\nExample:\n\`\`\`ad\n${prim.example}\n\`\`\``,
       insertText: prim.isBlock ? `${prim.name}(x=0, y=0) {\n  \n}` : `${prim.name}()`,
+      snippetText: primSnippet,
+      triggerSignatureHelp: true,
       sortPriority: `${priorityPrefix}${prim.name}`,
     });
   }

@@ -40,8 +40,16 @@ export class AkshaCompletionProvider implements vscode.CompletionItemProvider {
       if (item.documentation) {
         ci.documentation = new vscode.MarkdownString(item.documentation);
       }
-      if (item.insertText) {
+      if (item.snippetText) {
+        ci.insertText = new vscode.SnippetString(item.snippetText);
+      } else if (item.insertText) {
         ci.insertText = item.insertText;
+      }
+      if (item.triggerSignatureHelp) {
+        ci.command = {
+          command: 'editor.action.triggerParameterHints',
+          title: 'Trigger Parameter Hints',
+        };
       }
       if (item.sortPriority) {
         ci.sortText = item.sortPriority;

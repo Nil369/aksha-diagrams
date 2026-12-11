@@ -63,10 +63,16 @@ Looking for more inspiration? Explore the [Examples Gallery](./examples/all-diag
   </TabItem>
   <TabItem label=".ad File Format" icon="document">
 ```ad title="oscillator.ad"
-# Standalone .ad file (edit & preview live in VS Code)
+# Standalone .ad notebook (Markdown + Diagrams in one file!)
+h1("Chapter 1: Classical Oscillations")
+p("Mix h1()-h4() headings, p() paragraphs, note() callouts, and multiple diagrams inside a single .ad file.")
+h2("1.1 Harmonic Oscillator")
+
 domain physics
 size 520 260
 theme blueprint
+title "Harmonic Oscillator"
+caption "Figure 1.1: Spring-mass restoring force F = -kx."
 
 wall(40, 50, 160, orientation="vertical")
 spring(

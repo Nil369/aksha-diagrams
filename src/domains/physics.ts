@@ -374,9 +374,12 @@ export function drawResistor(
   });
 
   if (opts.label) {
-    const lx = (p1.x + p2.x) / 2 - nx * (amp + 14);
-    const ly = (p1.y + p2.y) / 2 - ny * (amp + 14);
-    d.smartText(lx, ly, opts.label, { fontSize: 12.5, fill: stroke });
+    const isVertical = Math.abs(nx) > 0.7;
+    const dist = isVertical ? amp + 10 : amp + 14;
+    const lx = (p1.x + p2.x) / 2 - nx * dist;
+    const ly = (p1.y + p2.y) / 2 - ny * dist;
+    const anchor = isVertical ? (nx > 0 ? 'end' : 'start') : 'middle';
+    d.smartText(lx, ly, opts.label, { fontSize: 12.5, fill: stroke, anchor });
   }
 }
 
@@ -437,9 +440,13 @@ export function drawCapacitor(
     );
 
     if (opts.label) {
-      d.smartText(mx - nx * (plateHalf + 14), my - ny * (plateHalf + 14), opts.label, {
+      const isVertical = Math.abs(nx) > 0.7;
+      const dist = isVertical ? plateHalf + 10 : plateHalf + 14;
+      const anchor = isVertical ? (nx > 0 ? 'end' : 'start') : 'middle';
+      d.smartText(mx - nx * dist, my - ny * dist, opts.label, {
         fontSize: 12.5,
         fill: stroke,
+        anchor,
       });
     }
   });

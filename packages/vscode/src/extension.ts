@@ -1,6 +1,7 @@
 import type MarkdownIt from 'markdown-it';
 import * as vscode from 'vscode';
 import { markdownItAkshaDiagrams } from 'aksha-diagrams/markdown-it';
+import { exportPdfCommand } from './commands/export-pdf.js';
 import { exportPngCommand } from './commands/export-png.js';
 import { exportSvgCommand } from './commands/export-svg.js';
 import {
@@ -44,6 +45,7 @@ export function activate(context: vscode.ExtensionContext) {
     ['aksha-diagrams.refreshPreview', () => refreshPreviewCommand(previewManager)],
     ['aksha-diagrams.exportSvg', () => exportSvgCommand(previewManager)],
     ['aksha-diagrams.exportPng', () => exportPngCommand(previewManager)],
+    ['aksha-diagrams.exportPdf', () => exportPdfCommand(previewManager)],
     ['aksha-diagrams.validate', () => validateDocumentCommand(diagnosticProvider)],
     ['aksha-diagrams.insertTemplate', () => insertTemplateCommand()],
     ['aksha-diagrams.previewHtml', () => previewHtmlCommand(previewManager)],

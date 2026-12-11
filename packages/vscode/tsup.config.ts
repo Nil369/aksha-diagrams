@@ -11,9 +11,10 @@ export default defineConfig({
   target: 'node18',
   shims: true,
   dts: false,
-  sourcemap: true,
+  sourcemap: false,
   clean: true,
-  minify: false,
+  minify: true,
+  treeshake: true,
   external: ['vscode'],
   noExternal: [/^(?!vscode$).*$/],
   async onSuccess() {

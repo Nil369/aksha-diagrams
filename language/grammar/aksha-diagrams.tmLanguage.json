@@ -101,7 +101,7 @@
         },
         {
           "name": "keyword.control.directive.aksha",
-          "match": "(?i)\\b(?:direction|viewBox|padding|domain|canvas|theme|title|size)\\b"
+          "match": "(?i)\\b(?:direction|viewBox|padding|caption|divider|section|heading|domain|canvas|theme|title|align|width|prose|size|note|h1|h2|h3|h4|hr|p)\\b"
         }
       ]
     },

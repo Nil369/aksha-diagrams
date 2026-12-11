@@ -1,4 +1,4 @@
-import type { DiagramDomain, DslCommand, DslValue, ParsedAdScript } from '../types.js';
+import type { AdDocumentItem, AdProseBlock, DiagramAlignment, DiagramDomain, DslCommand, DslValue, ParsedAdScript } from '../types.js';
 
 const DOMAIN_HINTS: Record<string, DiagramDomain> = {
   wall: 'physics',
@@ -237,7 +237,16 @@ function parseDslValue(raw: string): DslValue {
     (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
   ) {
     const inner = trimmed.slice(1, -1);
-    return inner.replace(/\\(["'\\])/g, '$1').replace(/\\n/g, '\n');
+    const unescaped = inner.replace(/\\(["'\\])/g, '$1');
+    // Convert `\n` line breaks only outside `$...$` math spans so LaTeX commands
+    // like `\neq`, `\nu`, `\nabla`, or `\notin` are preserved intact.
+    if (!unescaped.includes('$')) {
+      return unescaped.replace(/\\n/g, '\n');
+    }
+    return unescaped
+      .split(/(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$)/g)
+      .map((seg, idx) => (idx % 2 === 1 ? seg : seg.replace(/\\n/g, '\n')))
+      .join('');
   }
 
   // Booleans / null
@@ -459,28 +468,101 @@ function collectLogicalStatements(script: string): LogicalStatement[] {
   return statements;
 }
 
+const DOMAIN_ALIASES: Record<string, DiagramDomain> = {
+  semiconductors: 'physics',
+  semiconductor: 'physics',
+  electronics: 'physics',
+  biology: 'bio',
+  chemistry: 'chem',
+  mathematics: 'math',
+  maths: 'math',
+  architecture: 'arch',
+  geology: 'geo',
+  dataviz: 'data',
+};
+
+const SEPARATOR_RE = /^(-{3,}|={3,})$/;
+
 /**
- * Parses a forgiving line-based `.ad` script (including multiline calls and arrays)
- * into structured commands and diagram metadata.
+ * Parses a multi-diagram `.ad` document ("Markdown on steroids") into ordered
+ * diagram blocks and optional document prose blocks (`section`, `heading`, `note`, `prose`).
+ *
+ * New diagram blocks start automatically when encountering `---` / `===` separators OR
+ * a new top-level `domain` directive after drawing commands already exist in the current block.
  */
-export function parseAdScript(script: string): ParsedAdScript {
-  const result: ParsedAdScript = {
-    commands: [],
+export function parseAdDocument(script: string): AdDocumentItem[] {
+  const sourceLines = script.replace(/\r\n?/g, '\n').split('\n');
+  const statements = collectLogicalStatements(script);
+  const items: AdDocumentItem[] = [];
+
+  interface ActiveBlock {
+    parsed: ParsedAdScript;
+    stack: DslCommand[][];
+    inferredDomain?: DiagramDomain;
+    hasContent: boolean;
+    hasDrawCommands: boolean;
+    startLine: number;
+    endLine: number;
+  }
+
+  const createBlock = (startLine: number): ActiveBlock => {
+    const parsed: ParsedAdScript = { commands: [], startLine, endLine: startLine };
+    return {
+      parsed,
+      stack: [parsed.commands],
+      hasContent: false,
+      hasDrawCommands: false,
+      startLine,
+      endLine: startLine,
+    };
   };
 
-  const stack: DslCommand[][] = [result.commands];
-  const statements = collectLogicalStatements(script);
-  let inferredDomain: DiagramDomain | undefined;
+  let diagramIndex = 0;
+  let active = createBlock(1);
+
+  const flushActive = (endLineHint?: number) => {
+    if (!active.hasContent && active.parsed.commands.length === 0) return;
+    if (!active.parsed.domain && active.inferredDomain) {
+      active.parsed.domain = active.inferredDomain;
+    }
+    const endLine = Math.max(active.startLine, endLineHint ?? active.endLine);
+    active.parsed.startLine = active.startLine;
+    active.parsed.endLine = endLine;
+    diagramIndex++;
+    items.push({
+      kind: 'diagram',
+      index: diagramIndex,
+      parsed: active.parsed,
+      rawSource: sourceLines.slice(active.startLine - 1, endLine).join('\n'),
+      startLine: active.startLine,
+      endLine,
+    });
+  };
 
   for (const stmt of statements) {
     const lineNo = stmt.line;
     const trimmed = stmt.text;
     if (!trimmed) continue;
 
+    if (active.stack.length === 1 && SEPARATOR_RE.test(trimmed)) {
+      flushActive(Math.max(active.startLine, lineNo - 1));
+      items.push({
+        kind: 'prose',
+        prose: {
+          kind: 'divider',
+          text: '',
+          line: lineNo,
+        },
+      });
+      active = createBlock(Math.min(sourceLines.length, lineNo + 1));
+      continue;
+    }
+
     if (trimmed === '}' || trimmed.toLowerCase() === 'end') {
-      if (stack.length > 1) {
-        stack.pop();
+      if (active.stack.length > 1) {
+        active.stack.pop();
       }
+      active.endLine = Math.max(active.endLine, lineNo);
       continue;
     }
 
@@ -490,78 +572,180 @@ export function parseAdScript(script: string): ParsedAdScript {
     const { cmd, opensBlock } = parsed;
     const lower = cmd.name.toLowerCase();
 
-    // Top-level header directives
-    if (stack.length === 1) {
+const PROSE_DIRECTIVES = new Set<AdProseBlock['kind']>([
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'p',
+  'divider',
+  'section',
+  'heading',
+  'note',
+  'prose',
+]);
+
+    if (active.stack.length === 1) {
+      if (lower === 'divider' || lower === 'hr' || PROSE_DIRECTIVES.has(lower as AdProseBlock['kind'])) {
+        if (active.hasDrawCommands || active.hasContent) {
+          flushActive(Math.max(active.startLine, lineNo - 1));
+          active = createBlock(Math.min(sourceLines.length, lineNo + 1));
+        }
+        if (lower === 'divider' || lower === 'hr') {
+          items.push({
+            kind: 'prose',
+            prose: {
+              kind: 'divider',
+              text: '',
+              line: lineNo,
+            },
+          });
+        } else {
+          const text = String(cmd.kwargs.text ?? cmd.kwargs[lower] ?? cmd.args[0] ?? '').trim();
+          if (text) {
+            items.push({
+              kind: 'prose',
+              prose: {
+                kind: lower as AdProseBlock['kind'],
+                text,
+                line: lineNo,
+              },
+            });
+          }
+        }
+        active.startLine = Math.min(sourceLines.length, lineNo + 1);
+        active.endLine = active.startLine;
+        continue;
+      }
+
+      if (lower === 'domain' && active.hasDrawCommands) {
+        flushActive(Math.max(active.startLine, lineNo - 1));
+        active = createBlock(lineNo);
+      }
+
       if (lower === 'domain') {
+        if (!active.hasContent && active.parsed.commands.length === 0) {
+          active.startLine = lineNo;
+        }
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
         const rawDomain = String(cmd.kwargs.domain ?? cmd.args[0] ?? '').toLowerCase();
-        const domainAliases: Record<string, DiagramDomain> = {
-          semiconductors: 'physics',
-          semiconductor: 'physics',
-          electronics: 'physics',
-          biology: 'bio',
-          chemistry: 'chem',
-          mathematics: 'math',
-          maths: 'math',
-          architecture: 'arch',
-          geology: 'geo',
-          dataviz: 'data',
-        };
-        const d = domainAliases[rawDomain] ?? (rawDomain as DiagramDomain);
-        if (VALID_DOMAINS.has(d)) result.domain = d;
+        const d = DOMAIN_ALIASES[rawDomain] ?? (rawDomain as DiagramDomain);
+        if (VALID_DOMAINS.has(d)) active.parsed.domain = d;
         continue;
       }
       if (lower === 'theme') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
         const t = String(cmd.kwargs.theme ?? cmd.args[0] ?? '').trim();
-        if (t) result.theme = t;
+        if (t) active.parsed.theme = t;
         continue;
       }
       if (lower === 'size' || lower === 'canvas') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
         const w = Number(cmd.kwargs.width ?? cmd.kwargs.w ?? cmd.args[0]);
         const h = Number(cmd.kwargs.height ?? cmd.kwargs.h ?? cmd.args[1]);
-        if (Number.isFinite(w) && w > 0) result.width = w;
-        if (Number.isFinite(h) && h > 0) result.height = h;
+        if (Number.isFinite(w) && w > 0) active.parsed.width = w;
+        if (Number.isFinite(h) && h > 0) active.parsed.height = h;
         continue;
       }
       if (lower === 'viewbox') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
         const w = Number(cmd.args[2] ?? cmd.args[0]);
         const h = Number(cmd.args[3] ?? cmd.args[1]);
-        if (Number.isFinite(w) && w > 0) result.width = w;
-        if (Number.isFinite(h) && h > 0) result.height = h;
+        if (Number.isFinite(w) && w > 0) active.parsed.width = w;
+        if (Number.isFinite(h) && h > 0) active.parsed.height = h;
         continue;
       }
       if (lower === 'padding') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
         const p = Number(cmd.args[0] ?? cmd.kwargs.padding);
-        if (Number.isFinite(p) && p >= 0) result.padding = p;
+        if (Number.isFinite(p) && p >= 0) active.parsed.padding = p;
         continue;
       }
       if (lower === 'title') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
         const title = String(cmd.kwargs.title ?? cmd.args[0] ?? '');
-        if (title) result.title = title;
+        if (title) active.parsed.title = title;
+        continue;
+      }
+      if (lower === 'caption') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
+        const caption = String(cmd.kwargs.caption ?? cmd.args[0] ?? '');
+        if (caption) active.parsed.caption = caption;
+        continue;
+      }
+      if (lower === 'align') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
+        const a = String(cmd.kwargs.align ?? cmd.args[0] ?? '').toLowerCase();
+        if (a === 'left' || a === 'right' || a === 'center') {
+          active.parsed.align = a as DiagramAlignment;
+        }
+        continue;
+      }
+      if (lower === 'width') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
+        const w = String(cmd.kwargs.width ?? cmd.args[0] ?? '').trim();
+        if (w) active.parsed.figWidth = w;
         continue;
       }
       if (lower === 'direction') {
+        if (!active.hasContent && active.parsed.commands.length === 0) active.startLine = lineNo;
+        active.hasContent = true;
+        active.endLine = Math.max(active.endLine, lineNo);
         const dir = String(cmd.args[0] ?? cmd.kwargs.direction ?? '').toUpperCase();
         if (dir === 'RIGHT' || dir === 'DOWN' || dir === 'LEFT' || dir === 'UP') {
-          result.direction = dir;
+          active.parsed.direction = dir;
         }
         continue;
       }
     }
 
-    if (!inferredDomain && DOMAIN_HINTS[lower]) {
-      inferredDomain = DOMAIN_HINTS[lower];
+    if (!active.hasContent && active.parsed.commands.length === 0) {
+      active.startLine = lineNo;
+    }
+    active.hasContent = true;
+    active.hasDrawCommands = true;
+    active.endLine = Math.max(active.endLine, lineNo);
+
+    if (!active.inferredDomain && DOMAIN_HINTS[lower]) {
+      active.inferredDomain = DOMAIN_HINTS[lower];
     }
 
-    stack[stack.length - 1].push(cmd);
+    active.stack[active.stack.length - 1].push(cmd);
 
     if (opensBlock && cmd.children) {
-      stack.push(cmd.children);
+      active.stack.push(cmd.children);
     }
   }
 
-  if (!result.domain && inferredDomain) {
-    result.domain = inferredDomain;
-  }
+  flushActive(sourceLines.length);
+  return items;
+}
 
-  return result;
+/**
+ * Parses a forgiving line-based `.ad` script (including multiline calls and arrays)
+ * into structured commands and diagram metadata (returns the first diagram block
+ * when the document contains multiple separated diagrams).
+ */
+export function parseAdScript(script: string): ParsedAdScript {
+  const firstDiagram = parseAdDocument(script).find(
+    (item): item is Extract<AdDocumentItem, { kind: 'diagram' }> => item.kind === 'diagram'
+  );
+  return firstDiagram ? firstDiagram.parsed : { commands: [] };
 }

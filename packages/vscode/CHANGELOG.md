@@ -1,6 +1,27 @@
 # Changelog
 
-All notable features in the initial **v1.0.0** release of the **Aksha Diagrams** VS Code extension are documented below.
+All notable features and fixes for **Aksha Diagrams Studio** (`aksha-diagrams-studio`) are documented below.
+
+## [1.0.1] - 2026-12-11
+
+### Fixes & Studio Upgrades
+
+- **Multi-Diagram `.ad` Document Engine ("Markdown on Steroids")**:
+  - Added full multi-diagram `.ad` document parsing (`parseAdDocument`, `renderAdDocument`, `renderAdDocumentHtml`): author complete documents in a single `.ad` file with **`h1()`**, **`h2()`**, **`h3()`**, **`h4()`** headings, **`p()`** paragraphs, **`divider()`** / `---` horizontal rule lines, `section`/`note` callouts, `caption`, and automatic splits at new `domain` headers.
+  - Updated semantic diagnostics and autocomplete so each diagram block in a multi-diagram `.ad` file is validated independently with accurate line jumps.
+- **Exclusive Whole-Document PDF Export**:
+  - Added **Export PDF** (`aksha-diagrams.exportPdf`) directly in Preview and Command Palette to paginate and export single figures or complete multi-diagram `.ad` documents (including `h1()`..`h4()`, `p()`, titles, captions, and theme backgrounds) as crisp A4 PDFs.
+- **Figure Titles & Captions (`figcaption`)**:
+  - Fixed `title "..."` and `caption "..."` rendering in both single-diagram and multi-diagram `.ad` previews (`<figcaption>`) as well as `renderAd()` HTML output.
+- **Per-Canvas Individual Export & Inspect Modal**:
+  - Every diagram card in the multi-diagram preview now exposes its own **`SVG ↓`**, **`PNG ↓`**, **`Copy`**, and **`Inspect`** buttons right on the canvas card to export individual high-DPI PNGs (`<name>-figN.png`) or standalone SVGs (`<name>-figN.svg`) cleanly.
+  - Upgraded Command Palette `Export SVG` / `Export PNG` with a quick picker (plus one-click **Export all figures as separate SVGs**) on multi-diagram files.
+- **Python-Style Function IntelliSense & Expanded `.ad` Snippets**:
+  - Upgraded completions in `.ad` files to insert `vscode.SnippetString` tabstops (`${1:placeholder}` + enum choices) and automatically trigger live parameter signature help when completing any primitive function (`heart`, `spring`, `resistor`, `violinPlot`, etc.).
+  - Added `h1`..`h4`, `p`, `ad-notebook`, `ad-bio-heart`, `ad-bio-anatomy`, and `ad-data-violin` templates (`165` snippets in [aksha-diagrams.json](snippets/aksha-diagrams.json)).
+- **Aksha Studio Icons Theme & Compact Bundle (`~9.9 MB`)**:
+  - Renamed icon theme to **Aksha Studio Icons**, powered by official SVGs from [techicons.dev](https://techicons.dev/) across 40+ programming languages & tools (GitHub, Python, Node.js, Go, TypeScript, React, JavaScript, HTML5, CSS3, Sass, C/C++/C#, Java, Rust, PHP, Ruby, Swift, Kotlin, Dart, Scala, R, Lua, GraphQL, Docker, Vue/Svelte/Astro, Markdown, `README.md`, YAML, JSON, XML, Bash, VS Code, PostgreSQL/SQL), plus dedicated `.env`, `node_modules`, `.github`, and Python `env`/`venv` folder icons while keeping `.ad` / `.aksha` mapped to Aksha's custom vector icon (`aksha-ad.svg`).
+  - Reduced the minified extension bundle size from `19.38 MB` to `~9.9 MB` via lossless lazy RFC-1951 anatomy pack compression & production minification.
 
 ## [1.0.0] - 2026-12-11
 

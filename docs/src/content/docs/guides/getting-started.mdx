@@ -244,7 +244,53 @@ Directives set global diagram parameters before primitives execute (`directive v
 | `theme` | Built-in palette (`default`, `light`, `dark`, `blueprint`, `paper`) | `theme paper` |
 | `padding` | Canvas outer margin in pixels (`24` default, `18` for anatomy plates) | `padding 32` |
 | `title` | Diagram heading / figure metadata | `title "Harmonic Oscillator"` |
+| `caption` | Figure caption rendered below `<figure>` | `caption "Figure 1.1: Spring-mass model"` |
+| `align` / `width` | Figure float alignment & width | `align right`, `width "48%"` |
+| `h1()`..`h4()`, `p()` | Headings and plain-text paragraphs inside multi-diagram `.ad` notebooks | `h1("Chapter 1")`, `p("Body text...")` |
+| `divider()` / `---` | Draws a horizontal rule divider line (like Markdown `---`) and separates diagram canvases | `divider()`, `---` |
+| `note()` / `section()` | Callout notes & section headers between figures | `note("Key formula: F = -kx")` |
 | `direction` | Layout direction for `arch` ELK graphs (`RIGHT`, `DOWN`, `LEFT`, `UP`) | `direction DOWN` |
+
+### 1b. Multi-Diagram `.ad` Documents (`h1`..`h4`, `p`, Captions & `---`)
+
+Standalone `.ad` files support authoring complete technical documents—combining **`h1()`..`h4()` headings**, **`p()` paragraphs**, **`note()` callouts**, **`title`**, **`caption`**, and multiple independent diagrams separated by `---` or new `domain ...` headers:
+
+```ad title="mechanics-notebook.ad"
+h1("Chapter 1: Classical Oscillations & Circuits")
+p("This .ad notebook pairs explanatory prose with multiple independent diagrams compiled cleanly via renderAdDocument() or renderAdDocumentHtml().")
+
+h2("1.1 Series RC Step Response")
+domain physics
+size 600 210
+theme light
+title "Series RC Network"
+caption "Figure 1.1: DC excitation of a series RC loop."
+voltageSource([80, 150], [80, 50], type="dc", label="$V_{in}$")
+resistor([80, 50], [320, 50], label="$R = 10\\,\\Omega$")
+capacitor([480, 150], [260, 150], label="$C = 470\\,\\mu F$")
+
+---
+# or explicitly: divider()
+
+h2("1.2 Simple Harmonic Motion")
+p("Restoring force obeys Hooke's law $F = -kx$, giving angular frequency $\\omega_0 = \\sqrt{k/m}$.")
+domain physics
+size 520 260
+theme blueprint
+title "Harmonic Oscillator"
+caption "Figure 1.2: Mass-spring equilibrium geometry."
+wall(40, 50, 160, orientation="vertical")
+spring(from=[40, 130], to=[210, 130], coils=9, label="$k$")
+mass(210, 96, 86, 68, label="$m$")
+```
+
+Compile multi-diagram `.ad` notebooks programmatically with `parseAdDocument()`, `renderAdDocument()`, or `renderAdDocumentHtml()`:
+
+```ts
+import { renderAdDocumentHtml } from 'aksha-diagrams';
+
+const { html, items } = await renderAdDocumentHtml(notebookSource);
+```
 
 ### 2. Three Calling Syntaxes & Multiline Blocks
 

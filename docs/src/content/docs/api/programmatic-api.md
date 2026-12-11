@@ -55,6 +55,25 @@ diagram.mathematics
 const { svg, html, domain, theme, warnings } = await diagram.render();
 ```
 
+### Multi-Diagram `.ad` Notebooks (`parseAdDocument`, `renderAdDocument`, `renderAdDocumentHtml`)
+
+```ts
+import {
+  parseAdDocument,
+  renderAdDocument,
+  renderAdDocumentSync,
+  renderAdDocumentHtml,
+  renderAdDocumentHtmlSync,
+} from 'aksha-diagrams';
+
+// Splits automatically on `---`, `===`, `h1()`..`h4()`, `p()`, `note()`, or new `domain` headers:
+const blocks = parseAdDocument(notebookSource);
+
+// Renders all diagram blocks + prose blocks in document order:
+const items = await renderAdDocument(notebookSource);
+const { html } = await renderAdDocumentHtml(notebookSource);
+```
+
 ### Synchronous & Raw DSL Compiler
 
 ```ts
